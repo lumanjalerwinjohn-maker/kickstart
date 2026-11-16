@@ -1,0 +1,27 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /kickstart/
+
+    # Allow direct access to uploads, images
+    RewriteRule ^uploads/(.*)$ uploads/$1 [L]
+    RewriteRule ^images/(.*)$ images/$1 [L]
+
+    # Map frontend/uploads and frontend/images to root directories
+    RewriteRule ^frontend/uploads/(.*)$ uploads/$1 [L]
+    RewriteRule ^frontend/images/(.*)$ images/$1 [L]
+
+    # Route backend endpoints whether called from root or from frontend
+    RewriteRule ^backend/(.*)$ backend/$1 [L,QSA]
+    RewriteRule ^(chat_api\.php|mobile_api\.php|oauth\.php|upload_avatar\.php|complete\.php|sync_to_firestore\.php)$ backend/$1 [L,QSA]
+    RewriteRule ^frontend/(chat_api\.php|mobile_api\.php|oauth\.php|upload_avatar\.php|complete\.php|sync_to_firestore\.php)$ backend/$1 [L,QSA]
+
+    # Route root request / to frontend/index.php
+    RewriteRule ^$ frontend/index.php [L]
+
+    # Route frontend pages requested at root level to frontend/
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/kickstart/frontend/$1 -f
+    RewriteRule ^(.*)$ frontend/$1 [L,QSA]
+</IfModule>
+

@@ -1,0 +1,667 @@
+/* Shared responsive layout for Kickstart pages */
+html,
+body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+}
+
+img,
+video,
+iframe,
+canvas {
+    max-width: 100%;
+}
+
+.app,
+.main,
+.content,
+main,
+section,
+article {
+    min-width: 0;
+}
+
+.content {
+    width: 100%;
+    max-width: 1300px;
+}
+
+button,
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+.table-responsive,
+.checklist-wrap,
+.comparison-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.roster-table,
+.history-table,
+.checklist-table,
+.comp-table,
+.lb-table {
+    max-width: 100%;
+}
+
+@media (max-width: 900px) {
+    .topbar {
+        padding-left: 64px;
+    }
+
+    .sidebar {
+        width: min(300px, 84vw);
+        transform: translateX(-100%);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        top: max(12px, env(safe-area-inset-top));
+        left: max(12px, env(safe-area-inset-left));
+    }
+
+    .sidebar-overlay.open {
+        display: block;
+    }
+
+    .main {
+        margin-left: 0;
+    }
+
+    .content {
+        padding: 24px 22px;
+    }
+
+    .lesson-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stat-cards-grid,
+    .stats-grid,
+    .stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .roster-table,
+    .history-table,
+    .lb-table {
+        min-width: 700px;
+    }
+
+    .checklist-table,
+    .comp-table {
+        min-width: 640px;
+    }
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        height: auto;
+        min-height: 64px;
+        padding: 10px 14px 10px 64px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .topbar-custom,
+    .topbar-stats {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .topbar-custom {
+        gap: 10px;
+    }
+
+    .topbar-stats {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .topbar-pill {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .content {
+        padding: 20px 16px;
+    }
+
+    .welcome-header,
+    .section-header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .hero-banner-new,
+    .welcome-banner,
+    .coach-welcome-card,
+    .equip-hero,
+    .rules-hero,
+    .lb-hero {
+        padding: 24px;
+        border-radius: 20px;
+    }
+
+    .lesson-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .drills-grid,
+    .lessons-grid,
+    .gear-grid,
+    .rule-cards-grid,
+    .badges-grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        gap: 14px;
+    }
+
+    .podium-container {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .filter-bar,
+    .filter-actions {
+        width: 100%;
+        align-items: stretch;
+    }
+
+    .filter-actions {
+        flex-wrap: wrap;
+    }
+
+    .search-box {
+        min-width: min(100%, 240px);
+        flex: 1 1 220px;
+    }
+
+    .sort-select {
+        min-height: 42px;
+    }
+
+    .pitch-board-card,
+    .tactics-card,
+    .feature-card,
+    .edit-card {
+        padding: 20px;
+    }
+
+    .chat-app-container {
+        height: calc(100dvh - 92px);
+        max-height: calc(100dvh - 92px);
+        min-height: 0;
+        margin-top: 0;
+    }
+
+    .chat-stream {
+        padding: 16px;
+    }
+
+    .msg-row {
+        max-width: 92%;
+    }
+
+    .modal-overlay,
+    .chat-modal-overlay {
+        align-items: flex-start;
+        overflow-y: auto;
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .modal-box,
+    .chat-modal-box {
+        width: 100%;
+        max-width: 640px;
+        max-height: calc(100dvh - 20px);
+        margin: auto;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 560px) {
+    .content {
+        padding: 16px 12px;
+    }
+
+    .topbar {
+        padding-right: 12px;
+    }
+
+    .topbar-name {
+        max-width: 125px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .topbar-custom {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topbar-stats {
+        width: 100%;
+    }
+
+    .hero-banner-new,
+    .welcome-banner,
+    .coach-welcome-card,
+    .equip-hero,
+    .rules-hero,
+    .lb-hero,
+    .tier-status-banner,
+    .rank-card,
+    .pitch-board-card,
+    .tactics-card,
+    .feature-card,
+    .edit-card {
+        padding: 18px;
+        border-radius: 18px;
+    }
+
+    .hero-heading,
+    .hero-headline,
+    .welcome-heading,
+    .welcome-text-side h1,
+    .lb-hero-title,
+    .equip-hero-title,
+    .rules-hero-title {
+        font-size: clamp(22px, 7vw, 30px);
+        line-height: 1.2;
+    }
+
+    .lesson-cards,
+    .drills-grid,
+    .lessons-grid,
+    .gear-grid,
+    .rule-cards-grid,
+    .badges-grid,
+    .stat-cards-grid,
+    .stats-grid,
+    .stats-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .filter-tabs,
+    .format-tabs,
+    .tier-pill-row {
+        max-width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-tabs > *,
+    .format-tabs > *,
+    .tier-pill-row > * {
+        flex: 0 0 auto;
+    }
+
+    .filter-bar,
+    .filter-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-actions > *,
+    .filter-actions select,
+    .filter-actions button {
+        width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .hero-btn-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .hero-btn-lime,
+    .hero-btn-ghost,
+    .btn-continue {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .kit-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .form-row-2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .feature-card-header,
+    .board-toolbar,
+    .contacts-title-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .chat-app-container {
+        height: calc(100dvh - 84px);
+        max-height: calc(100dvh - 84px);
+        border-radius: 14px;
+    }
+
+    .chat-stream {
+        padding: 12px;
+    }
+
+    .chat-input-bar {
+        padding: 10px;
+    }
+
+    .chat-form {
+        gap: 8px;
+    }
+
+    .chat-input-box {
+        min-width: 0;
+        padding: 10px 12px;
+    }
+
+    .btn-send {
+        padding: 0 14px;
+    }
+
+    .msg-row {
+        max-width: 96%;
+    }
+
+    .modal-footer,
+    .chat-modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .modal-footer > *,
+    .chat-modal-footer > * {
+        flex: 1 1 auto;
+    }
+
+    .table-responsive,
+    .checklist-wrap,
+    .comparison-table-wrap {
+        border-radius: 14px;
+    }
+
+    .roster-table,
+    .history-table,
+    .lb-table {
+        min-width: 660px;
+    }
+
+    .checklist-table,
+    .comp-table {
+        min-width: 600px;
+    }
+
+    .checklist-table th,
+    .checklist-table td,
+    .comp-table th,
+    .comp-table td,
+    .roster-table th,
+    .roster-table td,
+    .history-table th,
+    .history-table td,
+    .lb-table th,
+    .lb-table td {
+        padding: 10px 12px;
+    }
+
+    .page-container {
+        width: 100%;
+        max-width: 520px;
+        padding: 24px 14px;
+        margin-inline: auto !important;
+    }
+
+    .glass-card {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .badges-container-center {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 380px) {
+    .content {
+        padding-inline: 10px;
+    }
+
+    .topbar-user {
+        gap: 6px;
+        padding-right: 7px;
+    }
+
+    .topbar-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .hero-banner-new,
+    .welcome-banner,
+    .coach-welcome-card,
+    .equip-hero,
+    .rules-hero,
+    .lb-hero,
+    .tier-status-banner,
+    .rank-card,
+    .pitch-board-card,
+    .tactics-card,
+    .feature-card,
+    .edit-card {
+        padding: 15px;
+    }
+
+    .kit-meta {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .kit-meta .km-box[style*="grid-column"] {
+        grid-column: auto !important;
+    }
+
+    .chat-app-container {
+        height: calc(100dvh - 84px);
+        max-height: calc(100dvh - 84px);
+    }
+}
+
+@media (max-height: 700px) {
+    body.is-signup {
+        overflow-y: auto !important;
+    }
+
+    body.is-signup .page-container {
+        min-height: 100dvh;
+        height: auto;
+        justify-content: flex-start;
+        padding-top: max(18px, env(safe-area-inset-top));
+        padding-bottom: max(18px, env(safe-area-inset-bottom));
+    }
+
+    body.is-signup .glass-card {
+        padding: 20px 16px;
+    }
+}
+/* Profile photo crop dialog */
+.profile-crop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    overflow-y: auto;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, .78);
+    backdrop-filter: blur(8px);
+}
+
+.profile-crop-overlay.active {
+    display: flex;
+}
+
+.profile-crop-dialog {
+    width: min(100%, 460px);
+    max-height: 94dvh;
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid rgba(184, 255, 101, .3);
+    border-radius: 20px;
+    background: #0c1d16;
+    color: #fff;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .65);
+}
+
+.profile-crop-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.profile-crop-header h2 {
+    margin: 0;
+    color: #fff;
+    font-size: 18px;
+}
+
+.profile-crop-header p {
+    margin: 5px 0 0;
+    color: rgba(255, 255, 255, .68);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.profile-crop-close {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.profile-crop-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 360px);
+    aspect-ratio: 1;
+    margin: 0 auto 18px;
+    overflow: hidden;
+    border: 2px solid rgba(184, 255, 101, .65);
+    border-radius: 50%;
+    background: #071510;
+    box-shadow: 0 0 0 5px rgba(184, 255, 101, .08);
+}
+
+#profileCropCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    touch-action: none;
+    cursor: grab;
+}
+
+#profileCropCanvas.is-dragging {
+    cursor: grabbing;
+}
+
+.profile-crop-zoom-label {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 auto 20px;
+    color: rgba(255, 255, 255, .86);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.profile-crop-zoom-label input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #b8ff65;
+}
+
+.profile-crop-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.profile-crop-actions button {
+    min-height: 42px;
+    padding: 0 17px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.profile-crop-cancel {
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+}
+
+.profile-crop-apply {
+    border: 0;
+    background: #b8ff65;
+    color: #071510;
+}
+
+.profile-crop-apply:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+@media (max-width: 480px) {
+    .profile-crop-dialog {
+        padding: 18px 15px;
+        border-radius: 16px;
+    }
+
+    .profile-crop-stage {
+        width: min(100%, 320px);
+    }
+
+    .profile-crop-actions button {
+        flex: 1;
+    }
+}

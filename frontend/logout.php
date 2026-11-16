@@ -1,0 +1,17 @@
+<?php
+require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
+
+if (isset($_SESSION['user_id']) && isset($conn) && $conn) {
+    $logoutUserId = (int)$_SESSION['user_id'];
+    // Set last_seen to NULL so user shows as offline
+    $stmt = @$conn->prepare("UPDATE users SET last_seen = NULL WHERE id = ?");
+    if ($stmt) {
+        $stmt->bind_param("i", $logoutUserId);
+        $stmt->execute();
+    }
+}
+
+logoutUser();
+header("Location: login.php?msg=logged_out");
+exit();
+
