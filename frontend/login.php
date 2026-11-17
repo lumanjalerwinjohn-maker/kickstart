@@ -6,7 +6,7 @@ $error = '';
 $activeForm = $_GET['form'] ?? 'signin';
 $redirectParam = trim($_GET['redirect'] ?? ($_POST['redirect'] ?? ''));
 
-function getSafeRedirectUrl($target, $default) {
+function getSafeRedirectUrl(string $target, string $default): string {
     if (!empty($target)) {
         if (preg_match('#^/kickstart/([a-zA-Z0-9_\-\./]+\.php(?:\?[a-zA-Z0-9_\-\.=&%]*)?)$#', $target)) {
             return $target;
@@ -68,7 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
 
-            if ($user && password_verify($password, $user['password'])) {
+            if ($user && !empty($user['password']) && password_verify($password, (string)$user['password'])) {
                 session_regenerate_id(true);
                 loginUser($user);
                 $uRole = $user['role'] ?? 'player';

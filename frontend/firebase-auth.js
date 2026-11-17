@@ -67,6 +67,9 @@ if (missingConfig) {
         }
         const provider = new FacebookAuthProvider();
         provider.addScope('email');
+        provider.setCustomParameters({
+            auth_type: 'reauthenticate'
+        });
         return provider;
     }
 
@@ -155,12 +158,19 @@ if (missingConfig) {
             headers: { Accept: 'application/json' },
             body: formData
         });
-        const data = await response.json().catch(() => ({}));
+        const rawText = await response.text();
+        let data = {};
+        try {
+            data = JSON.parse(rawText);
+        } catch (e) {
+            console.error('Non-JSON response from oauth.php:', rawText);
+        }
         if (data.code === 'email_verification_required' && flow.provider !== 'facebook') {
             return requestEmailVerification(user, flow);
         }
         if (!response.ok || !data.success || !data.redirect) {
-            throw new Error(data.error || 'Could not connect this provider account to Kickstart.');
+            const errorMsg = data.error || (rawText && rawText.length < 150 ? rawText : 'Could not connect this provider account to Kickstart.');
+            throw new Error(errorMsg);
         }
 
         localStorage.removeItem(verificationStorageKey);
@@ -180,6 +190,9 @@ if (missingConfig) {
         setButtonBusy(button, true);
 
         try {
+            try {
+                await auth.signOut();
+            } catch (_) {}
             const provider = createProvider(flow.provider);
             const result = await signInWithPopup(auth, provider);
             const redirected = await createKickstartSession(result.user, flow);

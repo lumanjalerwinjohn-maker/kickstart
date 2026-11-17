@@ -35,6 +35,9 @@ desktop.ini
 tmp/
 temp/
 cache/
+.firebase/
+.agents/
+skills-lock.json
 
 # User uploads (keep directory, ignore contents)
 uploads/*

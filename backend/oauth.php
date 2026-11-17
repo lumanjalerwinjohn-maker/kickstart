@@ -276,8 +276,10 @@ if (!$linkedUser) {
     );
 
     if (!$stmtNew->execute()) {
+        $execErr = $stmtNew->error ?: $conn->error;
         $stmtNew->close();
-        oauthRespond(500, ['success' => false, 'error' => 'Could not create the Kickstart account.']);
+        error_log('Kickstart OAuth registration failed: ' . $execErr);
+        oauthRespond(500, ['success' => false, 'error' => 'Could not create the Kickstart account' . ($execErr ? ': ' . $execErr : '.')]);
     }
 
     $linkedUser = [

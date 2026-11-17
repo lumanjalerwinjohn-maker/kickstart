@@ -639,6 +639,18 @@ include __DIR__ . '/sidebar.php';
                             <span style="line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>Equipment:</strong> <?= htmlspecialchars($d['equipment']) ?></span>
                         </div>
 
+                        <!-- Matched DIY Equipment Indicator on Card -->
+                        <?php 
+                        $diyList = getDiyEquipmentAlternatives($d['equipment']); 
+                        $primaryDiy = $diyList[0] ?? null;
+                        if ($primaryDiy):
+                        ?>
+                        <div class="dcard-diy" style="margin-top:5px;display:flex;align-items:center;gap:6px;background:rgba(45,212,191,0.08);border:1px dashed rgba(45,212,191,0.3);border-radius:8px;padding:4px 8px;font-size:11.5px;color:var(--mint);">
+                            <span style="font-size:12px;flex-shrink:0;"><?= $primaryDiy['icon'] ?></span>
+                            <span style="line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><strong>DIY Alt:</strong> <?= htmlspecialchars($primaryDiy['name']) ?></span>
+                        </div>
+                        <?php endif; ?>
+
                         <?php if ($isUnlocked): ?>
                             <button class="btn-view-drill"
                                     type="button"
@@ -720,6 +732,21 @@ include __DIR__ . '/sidebar.php';
                     <span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;">🔄 Target Reps &amp; Volume</span>
                     <strong style="display:block;color:#fff;font-size:13.5px;margin-top:2px;" id="dReps"></strong>
                 </div>
+            </div>
+
+            <!-- Matched DIY Equipment Blueprint Box in Modal -->
+            <div id="dDiyBox" style="background:linear-gradient(135deg,rgba(45,212,191,0.08),rgba(184,255,101,0.04));border:1px solid rgba(45,212,191,0.3);border-radius:14px;padding:14px;margin-bottom:16px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:4px;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-size:15px;">🔨</span>
+                        <span style="font-size:11.5px;color:var(--mint);font-weight:800;text-transform:uppercase;letter-spacing:0.4px;">No Official Gear? Use DIY Alternatives:</span>
+                    </div>
+                    <a href="equipment.php" target="_blank" style="font-size:11px;color:var(--mint);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;gap:3px;opacity:0.9;">
+                        <span>View DIY Blueprint</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
+                <div id="dDiyList" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
 
             <h4 style="font-size:13px;font-weight:800;color:var(--green);text-transform:uppercase;margin-bottom:8px;">💡 Coach Pro Tips</h4>
@@ -810,6 +837,66 @@ function buildEmbedUrl(videoVal) {
     return 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?' + query;
 }
 
+function getDiyAlternatives(equipStr) {
+    const eq = (equipStr || '').toLowerCase();
+    const list = [];
+    if (eq.includes('cone') || eq.includes('slalom') || eq.includes('marker')) {
+        list.push({
+            icon: '🧴',
+            name: '5x Plastic Water Bottles (1.0m Slalom)',
+            official: 'Training Cones',
+            desc: 'Fill 500ml or 1L water bottles 1/3 with sand/water for weight so they do not tip in the wind. Space in a straight line for weaves.',
+            blueprint: '1.0m (3.3ft) spacing in straight line'
+        });
+    }
+    if (eq.includes('ladder') || eq.includes('agility')) {
+        list.push({
+            icon: '🪜',
+            name: 'Chalk / Tape Agility Ladder',
+            official: 'Speed & Agility Ladder',
+            desc: 'Draw 8-10 squares (40x40cm each) using sidewalk chalk on pavement or driveway, or lay bamboo sticks/tape on grass.',
+            blueprint: '40cm (16in) squares x 3.2m total'
+        });
+    }
+    if (eq.includes('rebound') || eq.includes('wall') || eq.includes('bench') || eq.includes('partner')) {
+        list.push({
+            icon: '🧱',
+            name: 'Backyard Brick / Concrete Wall',
+            official: 'Rebounder Net / Partner',
+            desc: 'Any outdoor solid wall or heavy wooden bench. Stand 3 meters back and mark a 60cm x 30cm target zone at ankle level.',
+            blueprint: 'Stand 3.0m back, 60x30cm chalk box'
+        });
+    }
+    if (eq.includes('goal') || eq.includes('target') || eq.includes('gate')) {
+        list.push({
+            icon: '🎒',
+            name: '2 Backpacks / Gallon Containers Gate',
+            official: 'Mini Training Goal / Target Gate',
+            desc: 'Set 2 school backpacks, gallon water jugs, or stones 1.5m (5ft) apart to create precision target posts.',
+            blueprint: '1.5m (5ft) gate width, shoot from 10-12m'
+        });
+    }
+    if (eq.includes('grid') || eq.includes('box') || eq.includes('square') || eq.includes('channel')) {
+        list.push({
+            icon: '🔲',
+            name: '4-Shoe Turning Corner Box',
+            official: 'Grid Training Cones',
+            desc: 'Place 4 shoes, socks, or clean rocks at the 4 corners of a 2x2m square to practice Cruyff turns, step-overs, and quick cuts.',
+            blueprint: '2.0m x 2.0m (6.5ft x 6.5ft) square'
+        });
+    }
+    if (list.length === 0) {
+        list.push({
+            icon: '🎾',
+            name: 'Tennis Ball & Mesh Bag Tether',
+            official: 'Solo Touch Trainer',
+            desc: 'Put a football inside a mesh laundry bag with a 1m waist string, or use a tennis ball to build rapid first touch.',
+            blueprint: 'Household items'
+        });
+    }
+    return list;
+}
+
 function openDrillModal(name, cat, diff, time, reps, equip, desc, tips, img, videoId) {
     document.getElementById('dTitle').textContent = name;
     document.getElementById('dCat').textContent = cat;
@@ -820,6 +907,25 @@ function openDrillModal(name, cat, diff, time, reps, equip, desc, tips, img, vid
     document.getElementById('dDesc').textContent = desc;
     document.getElementById('dTips').textContent = tips;
     document.getElementById('dImg').src = img;
+
+    // Render Matched DIY Equipment Alternatives in Modal
+    const diyItems = getDiyAlternatives(equip);
+    const dDiyList = document.getElementById('dDiyList');
+    if (dDiyList) {
+        dDiyList.innerHTML = diyItems.map(item => `
+            <div style="background:rgba(0,0,0,0.3);border:1px solid rgba(45,212,191,0.25);border-radius:10px;padding:9px 12px;display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:20px;flex-shrink:0;margin-top:2px;">${item.icon}</span>
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                        <strong style="color:#fff;font-size:13px;">${item.name}</strong>
+                        <span style="font-size:10px;color:var(--mint);background:rgba(45,212,191,0.15);padding:1px 6px;border-radius:4px;font-weight:700;">Replaces: ${item.official}</span>
+                    </div>
+                    <p style="font-size:12px;color:#cbd5e1;line-height:1.45;margin-top:3px;margin-bottom:3px;">${item.desc}</p>
+                    <span style="font-size:11px;color:var(--green);font-weight:700;">📐 Setup: ${item.blueprint}</span>
+                </div>
+            </div>
+        `).join('');
+    }
 
     const vBox = document.getElementById('dVideoBox');
     const vIframe = document.getElementById('dIframe');

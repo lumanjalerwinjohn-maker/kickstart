@@ -194,12 +194,12 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             font-size: 16px;
             font-weight: 800;
             color: var(--green);
-            overflow: hidden;
         }
         .contact-avatar-wrap img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border-radius: 50%;
         }
         .contact-avatar-wrap.group-avatar {
             background: linear-gradient(135deg, #1d4ed8, #0f766e);
@@ -234,6 +234,36 @@ $firstName = explode(' ', trim($user['full_name']))[0];
         }
 
         .online-dot.offline { background: #64748b; }
+        .header-online-dot {
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 13px;
+            height: 13px;
+            background: #22c55e;
+            border: 2.5px solid #071510;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+            z-index: 10;
+        }
+        .header-online-dot.offline {
+            background: #64748b;
+            box-shadow: none;
+        }
+        .msg-online-dot {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border: 2px solid #071510;
+            border-radius: 50%;
+            z-index: 4;
+        }
+        .msg-online-dot.offline {
+            background: #64748b;
+        }
         .contact-presence {
             font-size: 10px;
             font-weight: 700;
@@ -1428,16 +1458,41 @@ let isSending = false;
 function updateDirectHeaderStatus(contact) {
     const status = document.getElementById('headerStatus');
     const statusText = document.getElementById('headerStatusText');
+    const headerAvatar = document.getElementById('headerAvatar');
     if (!status || !statusText) return;
     status.style.display = 'flex';
     if (!contact) {
-        status.className = 'chat-target-status';
-        statusText.textContent = '';
+        status.className = 'chat-target-status offline';
+        statusText.innerHTML = '<span style="color:#94a3b8;font-weight:600;">⚪ Offline</span>';
+        headerAvatar?.querySelector('.header-online-dot')?.remove();
         return;
     }
     const isOnline = Boolean(contact.is_online && contact.is_online !== '0' && contact.is_online !== 0);
-    status.className = `chat-target-status${isOnline ? '' : ' offline'}`;
-    statusText.textContent = isOnline ? 'Online' : 'Offline';
+    status.className = `chat-target-status${isOnline ? ' online' : ' offline'}`;
+    statusText.innerHTML = isOnline 
+        ? '<span style="color:#22c55e;font-weight:700;">🟢 Online Now</span>' 
+        : '<span style="color:#94a3b8;font-weight:600;">⚪ Offline</span>';
+
+    if (headerAvatar) {
+        headerAvatar.querySelector('.header-online-dot')?.remove();
+        headerAvatar.style.position = 'relative';
+        const dot = document.createElement('span');
+        dot.className = `header-online-dot ${isOnline ? 'online' : 'offline'}`;
+        dot.title = isOnline ? 'Online Now' : 'Offline';
+        headerAvatar.appendChild(dot);
+    }
+}
+
+function updateGroupHeaderStatus(group) {
+    const status = document.getElementById('headerStatus');
+    const statusText = document.getElementById('headerStatusText');
+    const headerAvatar = document.getElementById('headerAvatar');
+    if (!status || !statusText) return;
+    status.style.display = 'flex';
+    status.className = 'chat-target-status group-status';
+    const onlineCount = contactsData.filter(c => Boolean(c.is_online && c.is_online !== '0' && c.is_online !== 0)).length;
+    statusText.innerHTML = `<span style="color:#22c55e;font-weight:700;">🟢 ${onlineCount} Online</span> <span style="color:var(--text-muted);font-size:11px;">(Kickstart Squad)</span>`;
+    headerAvatar?.querySelector('.header-online-dot')?.remove();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -1457,7 +1512,9 @@ async function loadChatData(initial = false) {
 
         renderChatSidebar();
         if (activeChatType === 'direct') {
-            updateDirectHeaderStatus(contactsData.find(contact => contact.id === activeChatId));
+            updateDirectHeaderStatus(contactsData.find(contact => Number(contact.id) === Number(activeChatId)));
+        } else if (activeChatType === 'group') {
+            updateGroupHeaderStatus(groupsData.find(g => Number(g.id) === Number(activeChatId)));
         }
 
         const countEl = document.getElementById('totalChatsCount');
@@ -1657,9 +1714,7 @@ function selectChat(type, id, switchMobile = true) {
 
         headerGroupInfoBtn.classList.remove('is-hidden');
         headerGroupInfoBtn.style.setProperty('display', 'inline-flex', 'important');
-        headerStatus.style.display = 'none';
-        headerStatus.className = 'chat-target-status';
-        headerStatusText.textContent = '';
+        updateGroupHeaderStatus(group);
         headerStatus.onclick = null;
         headerStatus.onkeydown = null;
         headerStatus.removeAttribute('role');
@@ -1934,15 +1989,24 @@ function createMessageElement(msg, isGroup = false) {
         const roleClass = (senderRole === 'coach' || senderRole === 'admin') ? 'coach' : 'player';
         const roleLabel = (senderRole === 'coach' || senderRole === 'admin') ? 'Coach' : `#${senderJersey || 10}`;
 
+        let senderIsOnline = false;
+        const sId = Number(msg.sender_id || (activeContact ? activeContact.id : 0));
+        const senderContact = contactsData.find(c => Number(c.id) === sId);
+        if (senderContact) {
+            senderIsOnline = Boolean(senderContact.is_online && senderContact.is_online !== '0' && senderContact.is_online !== 0);
+        }
+
         div.innerHTML = `
-            <div class="msg-sender-avatar" title="${escapeHtml(senderName || '')}">
+            <div class="msg-sender-avatar" style="position:relative;" title="${escapeHtml(senderName || '')} (${senderIsOnline ? 'Online' : 'Offline'})">
                 ${avatarContent}
+                <span class="msg-online-dot ${senderIsOnline ? 'online' : 'offline'}" title="${senderIsOnline ? 'Online' : 'Offline'}"></span>
             </div>
             <div class="msg-content-wrap">
                 ${isGroup ? `
                 <div class="msg-sender-name ${roleClass}">
                     <span>${escapeHtml(senderName || 'Member')}</span>
                     <span style="font-size:9px;opacity:0.8;font-weight:700;">[${roleLabel}]</span>
+                    ${senderIsOnline ? '<span style="color:#22c55e;font-size:9px;font-weight:800;margin-left:4px;">● Online</span>' : ''}
                 </div>
                 ` : ''}
                 <div class="msg-bubble">
