@@ -42,3 +42,5 @@ skills-lock.json
 # User uploads (keep directory, ignore contents)
 uploads/*
 !uploads/.gitkeep
+
+.vercel
