@@ -112,8 +112,8 @@ $firstName = explode(' ', trim($user['full_name']))[0];
 $todayDate = date('l, M j');
 
 // Profile picture path resolution
-$hasCustomPic = !empty($user['profile_picture']) && kickstartHasUpload($user['profile_picture']);
-$profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_picture']) : null;
+$profilePicSrc = kickstartAvatarUrl($user['profile_picture'] ?? null);
+$hasCustomPic = !empty($profilePicSrc);
 $userInitials = strtoupper(substr($firstName, 0, 1) . substr(explode(' ', trim($user['full_name']))[1] ?? '', 0, 1));
 if (empty($userInitials)) $userInitials = 'AM';
 ?>

@@ -2001,7 +2001,7 @@ function createMessageElement(msg, isGroup = false) {
                 <div class="msg-sender-name ${roleClass}">
                     <span>${escapeHtml(senderName || 'Member')}</span>
                     <span style="font-size:9px;opacity:0.8;font-weight:700;">[${roleLabel}]</span>
-                    ${senderIsOnline ? '<span style="color:#22c55e;font-size:9px;font-weight:800;margin-left:4px;">â— Online</span>' : ''}
+                    ${senderIsOnline ? '<span style="color:#22c55e;font-size:9px;font-weight:800;margin-left:4px;">● Online</span>' : ''}
                 </div>
                 ` : ''}
                 <div class="msg-bubble">

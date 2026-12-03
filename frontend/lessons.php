@@ -189,8 +189,8 @@ if (empty($lessons) && isset($firestore)) {
 
 $totalLessons = count($lessons);
 
-$hasCustomPic = !empty($user['profile_picture']) && kickstartHasUpload($user['profile_picture']);
-$profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_picture']) : null;
+$profilePicSrc = kickstartAvatarUrl($user['profile_picture'] ?? null);
+$hasCustomPic = !empty($profilePicSrc);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -1057,7 +1057,7 @@ function setModalBtn(done) {
         btn.textContent = '✓ Completed (Tap to undo)';
         btn.className = 'btn-mark done';
     } else {
-        btn.textContent = 'â—‹ Mark as Completed (+35 XP)';
+        btn.textContent = '○ Mark as Completed (+35 XP)';
         btn.className = 'btn-mark not-done';
     }
 }
@@ -1118,4 +1118,3 @@ document.addEventListener('keydown', function(e) {
 
 </body>
 </html>
-
