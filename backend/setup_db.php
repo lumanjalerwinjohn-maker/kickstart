@@ -455,5 +455,7 @@ foreach ($diyDrills as $dd) {
     }
 }
 
-echo "Database and seed tables configured successfully!\n";
+if (!defined('KICKSTART_SKIP_AUTO_SEED')) {
+    echo "Database and seed tables configured successfully!\n";
+}
 
