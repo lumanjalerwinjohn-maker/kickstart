@@ -11,7 +11,7 @@ if ($isCoach) {
     exit();
 }
 
-/* ── Progress statistics ── */
+/* â”€â”€ Progress statistics â”€â”€ */
 $totalLessons = 18;
 $completed = 0;
 $inReview = 0;
@@ -36,7 +36,7 @@ if ($conn) {
 }
 $pct = round(($completed / $totalLessons) * 100);
 
-/* ── Rank & Level Journey Calculation ── */
+/* â”€â”€ Rank & Level Journey Calculation â”€â”€ */
 $xp = (int)($user['xp'] ?? 0);
 $rank = 'Rookie Baller';
 $nextRank = 'Rising Playmaker';
@@ -57,7 +57,7 @@ if ($xp >= 800) {
 }
 $xpPct = min(100, round(($xp / $nextXP) * 100));
 
-/* ── Lessons (First 3 for "Start with the basics") ── */
+/* â”€â”€ Lessons (First 3 for "Start with the basics") â”€â”€ */
 $timeMap = [
     1 => "5 min", 2 => "7 min", 3 => "6 min", 4 => "8 min", 5 => "10 min",
     6 => "12 min", 7 => "10 min", 8 => "8 min", 9 => "9 min", 10 => "11 min"
@@ -124,7 +124,7 @@ if (empty($userInitials)) $userInitials = 'AM';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kickstart — Overview</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         /* Breadcrumb and Topbar Additions */
         .topbar-custom {
@@ -214,9 +214,11 @@ if (empty($userInitials)) $userInitials = 'AM';
 
         /* Hero Card Banner */
         .hero-banner-new {
-            background: radial-gradient(circle at 82% 50%, rgba(184, 255, 101, 0.15), transparent 55%),
-                        linear-gradient(135deg, #0d3121 0%, #081d14 100%);
-            border: 1px solid rgba(184, 255, 101, 0.25);
+            background: radial-gradient(circle at 85% 30%, rgba(243, 178, 51, 0.25), transparent 60%),
+                        linear-gradient(135deg, rgba(104, 19, 51, 0.82) 0%, rgba(35, 10, 20, 0.88) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(243, 178, 51, 0.32);
             border-radius: 24px;
             padding: 38px 42px;
             display: grid;
@@ -226,7 +228,7 @@ if (empty($userInitials)) $userInitials = 'AM';
             position: relative;
             overflow: hidden;
             margin-bottom: 24px;
-            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
         }
         @media(max-width: 900px){
             .hero-banner-new {
@@ -286,13 +288,13 @@ if (empty($userInitials)) $userInitials = 'AM';
             border-radius: 24px;
             text-decoration: none;
             transition: all 0.2s ease;
-            box-shadow: 0 8px 24px rgba(184, 255, 101, 0.3);
+            box-shadow: 0 8px 24px rgba(243, 178, 51, 0.35);
             border: none;
             cursor: pointer;
         }
         .hero-btn-lime:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(184, 255, 101, 0.45);
+            box-shadow: 0 12px 28px rgba(243, 178, 51, 0.5);
         }
         .hero-btn-ghost {
             display: inline-flex;
@@ -339,7 +341,7 @@ if (empty($userInitials)) $userInitials = 'AM';
         }
         .home-stat-card:hover {
             transform: translateY(-2px);
-            border-color: rgba(184, 255, 101, 0.35);
+            border-color: rgba(243, 178, 51, 0.4);
         }
         .stat-icon-box {
             width: 46px;
@@ -351,9 +353,9 @@ if (empty($userInitials)) $userInitials = 'AM';
             flex-shrink: 0;
         }
         .box-green {
-            background: rgba(184, 255, 101, 0.16);
-            color: var(--green);
-            border: 1px solid rgba(184, 255, 101, 0.3);
+            background: rgba(243, 178, 51, 0.16);
+            color: var(--gold);
+            border: 1px solid rgba(243, 178, 51, 0.35);
         }
         .box-blue {
             background: rgba(96, 165, 250, 0.16);
@@ -487,7 +489,7 @@ if (empty($userInitials)) $userInitials = 'AM';
         }
         .basic-lesson-item:hover {
             background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(184, 255, 101, 0.35);
+            border-color: rgba(243, 178, 51, 0.4);
             transform: translateX(3px);
         }
         .basic-thumb {
@@ -530,9 +532,9 @@ if (empty($userInitials)) $userInitials = 'AM';
             gap: 8px;
             padding: 6px 14px;
             border-radius: 16px;
-            background: rgba(184, 255, 101, 0.12);
-            color: var(--green);
-            border: 1px solid rgba(184, 255, 101, 0.25);
+            background: rgba(243, 178, 51, 0.16);
+            color: var(--gold);
+            border: 1px solid rgba(243, 178, 51, 0.35);
             font-size: 12.5px;
             font-weight: 800;
             align-self: flex-start;
@@ -545,7 +547,7 @@ if (empty($userInitials)) $userInitials = 'AM';
         }
         .level-bar-fill {
             height: 100%;
-            background: linear-gradient(90deg, var(--green), #fef08a);
+            background: linear-gradient(90deg, var(--gold), #fbbf24);
             border-radius: 12px;
             transition: width 0.6s ease;
         }
@@ -633,9 +635,9 @@ include __DIR__ . '/sidebar.php';
         <div class="content">
 
             <?php if ($isCoach): ?>
-                <div style="background:rgba(184,255,101,0.12);border:1px solid rgba(184,255,101,0.3);border-radius:14px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;color:#dcfce7;">
+                <div style="background:rgba(243,178,51,0.14);border:1px solid rgba(243,178,51,0.35);border-radius:14px;padding:12px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;color:#fff6f8;">
                     <div><strong>Coach Access Active:</strong> You can review and verify players' activities and promote levels.</div>
-                    <a href="coach.php" style="color:var(--green);font-weight:700;text-decoration:underline;">Coach Panel &rarr;</a>
+                    <a href="coach.php" style="color:var(--gold);font-weight:700;text-decoration:underline;">Coach Panel &rarr;</a>
                 </div>
             <?php endif; ?>
 
@@ -756,9 +758,9 @@ include __DIR__ . '/sidebar.php';
             </section>
 
             <!-- Remote Coaching Messenger Banner -->
-            <div style="background:linear-gradient(135deg, rgba(13,49,33,0.85), rgba(7,21,16,0.9));border:1px solid rgba(45,212,191,0.3);border-radius:18px;padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,0.25);">
+            <div style="background:linear-gradient(135deg, rgba(104,19,51,0.78), rgba(20,8,16,0.85));border:1px solid rgba(243,178,51,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:18px;padding:16px 22px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:0 8px 24px rgba(0,0,0,0.35);">
                 <div style="display:flex;align-items:center;gap:14px;">
-                    <div style="width:44px;height:44px;border-radius:12px;background:rgba(45,212,191,0.15);border:1px solid rgba(45,212,191,0.35);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">
+                    <div style="width:44px;height:44px;border-radius:12px;background:rgba(243,178,51,0.15);border:1px solid rgba(243,178,51,0.35);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">
                         💬
                     </div>
                     <div>
@@ -766,11 +768,11 @@ include __DIR__ . '/sidebar.php';
                             Stay in touch with your Coach &amp; Teammates from anywhere
                         </div>
                         <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-                            Practicing far from the pitch? Join the Academy Groupchat, chat with fellow players, ask your coach questions, and receive tactical tips remotely.
+                            Practicing far from the pitch? Join the Kickstart Groupchat, chat with fellow players, ask your coach questions, and receive tactical tips remotely.
                         </div>
                     </div>
                 </div>
-                <a href="chat.php" style="background:rgba(45,212,191,0.2);border:1px solid rgba(45,212,191,0.45);color:#2dd4bf;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease;">
+                <a href="chat.php" style="background:rgba(243,178,51,0.18);border:1px solid rgba(243,178,51,0.45);color:#f3b233;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease;">
                     <span>Open Messenger</span>
                     <span>&rarr;</span>
                 </a>
@@ -905,7 +907,7 @@ include __DIR__ . '/sidebar.php';
 </div>
 
 <script>
-/* ───── Dropdown Handling ───── */
+/* â”€â”€â”€â”€â”€ Dropdown Handling â”€â”€â”€â”€â”€ */
 const topbarUser = document.getElementById('topbarUser');
 const userDropdown = document.getElementById('userDropdown');
 
@@ -922,7 +924,7 @@ if (topbarUser && userDropdown) {
     });
 }
 
-/* ───── Lesson Modal ───── */
+/* â”€â”€â”€â”€â”€ Lesson Modal â”€â”€â”€â”€â”€ */
 let activeLessonId = null;
 let activeDone = false;
 

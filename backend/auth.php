@@ -18,7 +18,6 @@ function kickstartHasUpload($filename) {
 }
 
 require_once __DIR__ . '/database.php';
-require_once __DIR__ . '/firestore_db.php';
 
 /**
  * Update user's last_seen timestamp in database (online presence)
@@ -54,18 +53,6 @@ function getCurrentUser($conn = null) {
                 touchUserPresence($conn, $userId);
                 return $row;
             }
-        }
-    }
-    
-    // 2. Direct Cloud Firestore Provider Fallback
-    global $firestore;
-    if (!$firestore && class_exists('FirestoreDB')) {
-        $firestore = new FirestoreDB();
-    }
-    if ($firestore) {
-        $doc = $firestore->getDocument('users', (string)$userId);
-        if ($doc['code'] === 200 && !empty($doc['data']['fields'])) {
-            return FirestoreDB::documentToAssoc($doc['data']);
         }
     }
     

@@ -1,6 +1,5 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /kickstart/
 
     # Allow direct access to uploads, images
     RewriteRule ^uploads/(.*)$ uploads/$1 [L]
@@ -21,6 +20,7 @@
     # Route frontend pages requested at root level to frontend/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/frontend/$1 -f [OR]
     RewriteCond %{DOCUMENT_ROOT}/kickstart/frontend/$1 -f
     RewriteRule ^(.*)$ frontend/$1 [L,QSA]
 </IfModule>

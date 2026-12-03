@@ -41,36 +41,101 @@ html, body {
 }
 
 /* =========================================================
-   CLEAN FULL-BLEED BACKGROUND IMAGES WITH SMOOTH CROSSFADE
+   CINEMATIC LIVE FOOTBALL BACKGROUND VIDEO WITH AMBIENT GLOW
 ========================================================= */
-.bg-layer {
+.video-bg-container {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(1.02);
+    overflow: hidden;
+    background-color: #0c0409;
 }
 
-.bg-signin {
-    background-image: url('images/login_clean_bg.jpg');
-    opacity: 1;
+.bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%) scale(1.05);
+    object-fit: cover;
+    filter: brightness(0.68) contrast(1.12) saturate(1.2);
+    pointer-events: none;
+    transition: filter 0.8s ease, transform 1.2s ease;
 }
 
-.bg-signup {
-    background-image: url('images/signup_kid10_bg.jpg');
-    opacity: 0;
+body.is-signup .bg-video {
+    filter: brightness(0.62) contrast(1.15) saturate(1.25);
+    transform: translate(-50%, -50%) scale(1.08);
 }
 
-/* Cinematic dark vignette overlay */
-.bg-overlay {
-    position: fixed;
+/* Atmospheric MSU Maroon & Gold Gradient Overlays */
+.video-overlay {
+    position: absolute;
     inset: 0;
     z-index: 1;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.7) 100%);
+    background:
+        radial-gradient(circle at 18% 22%, rgba(104, 19, 51, 0.72) 0%, transparent 60%),
+        radial-gradient(circle at 82% 78%, rgba(13, 148, 136, 0.52) 0%, transparent 55%),
+        radial-gradient(circle at 50% 50%, rgba(243, 178, 51, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, rgba(12, 4, 9, 0.62) 0%, rgba(20, 7, 16, 0.68) 50%, rgba(10, 3, 8, 0.82) 100%);
     pointer-events: none;
+}
+
+/* Discreet Video Control Pill (Bottom Right) */
+.video-control-pill {
+    position: fixed;
+    bottom: 20px;
+    right: 22px;
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(20, 7, 16, 0.75);
+    border: 1px solid rgba(243, 178, 51, 0.35);
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 8px 16px;
+    border-radius: 24px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    transition: all 0.25s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.video-control-pill:hover {
+    background: rgba(104, 19, 51, 0.9);
+    border-color: rgba(243, 178, 51, 0.6);
+    color: #f3b233;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(104, 19, 51, 0.55);
+}
+
+.video-control-pill.is-paused {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.video-control-icon {
+    font-size: 11px;
+    line-height: 1;
+}
+
+@media (max-width: 600px) {
+    .video-control-pill {
+        bottom: 12px;
+        right: 14px;
+        padding: 6px 12px;
+        font-size: 10.5px;
+    }
 }
 
 /* =========================================================
@@ -104,42 +169,49 @@ html, body {
 .brand-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 14px;
 }
 
 .brand-icon-wrap {
     position: relative;
     width: 48px;
     height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    filter: drop-shadow(0 0 16px rgba(243, 178, 51, 0.35));
 }
 
 .brand-icon-svg {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 0 16px rgba(20, 184, 166, 0.65));
+    object-fit: contain;
+    display: block;
 }
 
 .brand-title {
     font-family: 'Montserrat', sans-serif;
-    font-size: 34px;
+    font-size: 24px;
     font-weight: 900;
     font-style: italic;
-    letter-spacing: 0.5px;
-    line-height: 1;
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+    white-space: nowrap;
 }
 
 .brand-title .brand-kick { color: #ffffff; }
-.brand-title .brand-start { color: #2dd4bf; }
+.brand-title .brand-start { color: #f3b233; }
 
 .brand-tagline {
-    margin-top: 6px;
-    font-size: 11px;
+    margin-top: 8px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 3px;
-    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 1.8px;
+    color: #2dd4bf;
     text-transform: uppercase;
 }
 
@@ -1148,16 +1220,82 @@ body.is-signup .signup-card-header {
 body.is-signup .divider-row {
     margin: 10px 0;
 }
+/* Smooth, tactile feedback for sign-in and sign-up actions */
+.btn-primary-action {
+    isolation: isolate;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.24s ease, filter 0.24s ease;
+}
+
+.btn-primary-action::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: -35%;
+    bottom: -35%;
+    left: -42%;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: translateX(-220%) skewX(-18deg);
+    transition: transform 0.68s cubic-bezier(0.2, 0.75, 0.25, 1);
+    pointer-events: none;
+}
+
+.btn-primary-action:hover {
+    transform: translateY(-2px) scale(1.012);
+    filter: brightness(1.04);
+}
+
+.btn-primary-action:hover::before {
+    transform: translateX(560%) skewX(-18deg);
+}
+
+.btn-primary-action:active {
+    transform: translateY(0) scale(0.985);
+    filter: brightness(0.98);
+}
+
+.btn-primary-action:focus-visible {
+    outline: 3px solid rgba(184, 255, 101, 0.72);
+    outline-offset: 4px;
+}
+
+.btn-primary-action .submit-button-content,
+.btn-primary-action .submit-button-loading {
+    z-index: 1;
+}
+
+.btn-primary-action.is-loading::before {
+    opacity: 0;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary-action,
+    .btn-primary-action::before {
+        transition: none !important;
+    }
+
+    .btn-primary-action:hover,
+    .btn-primary-action:active {
+        transform: none;
+        filter: none;
+    }
+}
 </style>
 <link rel="stylesheet" href="responsive.css?v=1">
 </head>
 
 <body class="">
 
-<!-- CLEAN FULL-BLEED BACKGROUND LAYERS (CROSSFADE ANIMATION) -->
-<div class="bg-layer bg-signin" id="bgSignin"></div>
-<div class="bg-layer bg-signup" id="bgSignup"></div>
-<div class="bg-overlay"></div>
+<!-- CINEMATIC LIVE FOOTBALL BACKGROUND VIDEO WITH AMBIENT GLOW -->
+<div class="video-bg-container" id="videoBgContainer">
+    <video id="bgVideo" class="bg-video" autoplay loop muted playsinline poster="images/highlights_poster.jpg" preload="auto">
+        <source src="videos/cinematic_penalty.mp4" type="video/mp4">
+        <source src="videos/aesthetic_football.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+</div>
 
 <div class="page-container">
 
@@ -1167,14 +1305,14 @@ body.is-signup .divider-row {
     <div class="brand-header-center">
         <div class="brand-row">
             <div class="brand-icon-wrap">
-                <img src="images/logo.svg" alt="Kickstart Logo" class="brand-icon-svg" style="width:48px;height:48px;border-radius:12px;object-fit:contain;">
+                <img src="images/logo.svg" alt="Kickstart Logo" class="brand-icon-svg">
             </div>
             <div class="brand-title">
-                <span class="brand-kick">Kick</span><span class="brand-start">start</span>
+                <span class="brand-kick">Kickstart </span><span class="brand-start">Football Academy</span>
             </div>
         </div>
         <div class="brand-tagline">
-            LEARN <span>/</span> PRACTICE <span>/</span> IMPROVE
+            LEARN / PRACTICE / IMPROVE
         </div>
     </div>
 
@@ -1330,14 +1468,6 @@ body.is-signup .divider-row {
                         <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                     </svg>
                     Continue with Google
-                </a>
-
-                <!-- Facebook Button -->
-                <a href="javascript:void(0)" class="btn-facebook-pill" onclick="startKickstartOAuth('facebook', 'signin', this); return false;">
-                    <svg viewBox="0 0 24 24" fill="#1877F2">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    Continue with Facebook
                 </a>
 
                 <!-- Switch to Signup -->
@@ -1504,12 +1634,6 @@ body.is-signup .divider-row {
                     </svg>
                     Continue with Google
                 </a>
-                <a href="javascript:void(0)" class="btn-facebook-pill" onclick="startKickstartOAuth('facebook', 'signup', this); return false;">
-                    <svg viewBox="0 0 24 24" fill="#1877F2">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    Continue with Facebook
-                </a>
 
                 <!-- Switch to Login -->
                 <p class="footer-switch-text">
@@ -1533,11 +1657,10 @@ body.is-signup .divider-row {
                 </div>
 
                 <div class="reset-help-box" role="note">
-                    <strong>Signed in with Google or Facebook?</strong>
-                    Recover your account directly with the provider you used. Kickstart cannot reset a Google or Facebook password.
+                    <strong>Signed in with Google?</strong>
+                    Recover your account directly with Google. Kickstart cannot reset a Google password.
                     <div class="provider-recovery-links">
                         <a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener noreferrer">Recover Google Account</a>
-                        <a href="https://www.facebook.com/login/identify/" target="_blank" rel="noopener noreferrer">Recover Facebook Account</a>
                     </div>
                 </div>
 
@@ -1772,6 +1895,40 @@ window.startKickstartOAuth = async function(providerName, mode, button) {
         alert(err.message.replace('Firebase: ', ''));
     }
 };
+
+// Live Background Video Control
+const bgVideo = document.getElementById('bgVideo');
+const videoToggleBtn = document.getElementById('videoToggleBtn');
+const videoIcon = document.getElementById('videoIcon');
+const videoText = document.getElementById('videoText');
+if (bgVideo && videoToggleBtn) {
+    videoToggleBtn.addEventListener('click', function() {
+        if (bgVideo.paused) {
+            bgVideo.play().then(function() {
+                if (videoIcon) videoIcon.textContent = '⏸';
+                if (videoText) videoText.textContent = 'Academy Pitch';
+                videoToggleBtn.classList.remove('is-paused');
+            }).catch(function(err) {
+                console.log('Video play prevented:', err);
+            });
+        } else {
+            bgVideo.pause();
+            if (videoIcon) videoIcon.textContent = '▶';
+            if (videoText) videoText.textContent = 'Paused';
+            videoToggleBtn.classList.add('is-paused');
+        }
+    });
+
+    const resumeOnFirstTouch = function() {
+        if (bgVideo.paused) {
+            bgVideo.play().catch(function(){});
+        }
+        window.removeEventListener('touchstart', resumeOnFirstTouch);
+        window.removeEventListener('click', resumeOnFirstTouch);
+    };
+    window.addEventListener('touchstart', resumeOnFirstTouch, { passive: true, once: true });
+    window.addEventListener('click', resumeOnFirstTouch, { once: true });
+}
 </script>
 </body>
 </html>

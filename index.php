@@ -1,4 +1,4 @@
 <?php
-// Kickstart Football Academy - Main Entry Point
+// Kickstart - Main Entry Point
 header("Location: frontend/index.php");
 exit();

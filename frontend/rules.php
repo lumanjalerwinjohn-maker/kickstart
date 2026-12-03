@@ -15,7 +15,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Football Rules (11-a-side &amp; 7-a-side) — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         /* Hero Banner */
         .rules-hero {

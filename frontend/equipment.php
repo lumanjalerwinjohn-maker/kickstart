@@ -13,21 +13,21 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Football Equipment &amp; Gear Guide — 11-a-side &amp; 7-a-side — Kickstart</title>
+    <title>Football Equipment &amp; Gear Guide — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         /* Hero Banner */
         .equip-hero {
-            background: radial-gradient(circle at 10% 15%, rgba(184, 255, 101, 0.18), transparent 50%),
-                        radial-gradient(circle at 90% 85%, rgba(245, 158, 11, 0.15), transparent 45%),
-                        linear-gradient(135deg, rgba(20, 52, 38, 0.85), rgba(7, 21, 16, 0.95));
-            border: 1px solid var(--border);
+            background: radial-gradient(circle at 10% 15%, rgba(243, 178, 51, 0.22), transparent 50%),
+                        linear-gradient(135deg, rgba(104, 19, 51, 0.82), rgba(35, 10, 20, 0.9));
+            border: 1px solid rgba(243, 178, 51, 0.3);
             border-radius: 24px;
             padding: 28px 32px;
             margin-bottom: 26px;
             backdrop-filter: blur(20px);
-            box-shadow: 0 16px 45px rgba(0,0,0,0.35);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.45);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -361,7 +361,7 @@ include __DIR__ . '/sidebar.php';
             <!-- Gear Cards Grid -->
             <div class="gear-grid" id="gearGrid">
 
-                <!-- ── DIY 1: Bottle Cones & Markers ── -->
+                <!-- â”€â”€ DIY 1: Bottle Cones & Markers â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🧴</div>
@@ -380,7 +380,7 @@ include __DIR__ . '/sidebar.php';
                     </div>
                 </div>
 
-                <!-- ── DIY 2: Chalk Agility Ladder ── -->
+                <!-- â”€â”€ DIY 2: Chalk Agility Ladder â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🪜</div>
@@ -399,7 +399,7 @@ include __DIR__ . '/sidebar.php';
                     </div>
                 </div>
 
-                <!-- ── DIY 3: Rebounder Wall ── -->
+                <!-- â”€â”€ DIY 3: Rebounder Wall â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🧱</div>
@@ -412,13 +412,13 @@ include __DIR__ . '/sidebar.php';
                     </div>
                     <div class="gear-specs">
                         <div>Passing distance: <strong>Stand 3.0 meters (10 feet) back</strong></div>
-                        <div>Wall target zone: <strong>60 cm wide × 30 cm high (2ft × 1ft)</strong></div>
-                        <div>Tilt angle (if board): <strong>80° backward tilt for ground roll</strong></div>
+                        <div>Wall target zone: <strong>60 cm wide Ã— 30 cm high (2ft Ã— 1ft)</strong></div>
+                        <div>Tilt angle (if board): <strong>80Â° backward tilt for ground roll</strong></div>
                         <div>Associated Drill: <strong>Drill #13: DIY Wall Rebound &amp; Cushion</strong></div>
                     </div>
                 </div>
 
-                <!-- ── DIY 4: Backpack Mini-Goals ── -->
+                <!-- â”€â”€ DIY 4: Backpack Mini-Goals â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🎒</div>
@@ -437,26 +437,26 @@ include __DIR__ . '/sidebar.php';
                     </div>
                 </div>
 
-                <!-- ── DIY 5: 4-Shoe Turning Box ── -->
+                <!-- â”€â”€ DIY 5: 4-Shoe Turning Box â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🔲</div>
                         <span class="gear-badge badge-diy">DIY Grid Marker</span>
                     </div>
-                    <div class="gear-title">4-Corner Turning Box (2.0m × 2.0m)</div>
+                    <div class="gear-title">4-Corner Turning Box (2.0m Ã— 2.0m)</div>
                     <div class="gear-target">Alternative for: Grid Training Cones</div>
                     <div class="gear-desc">
                         Place 4 old shoes, socks, or clean rocks at the 4 corners of a square. Dribble toward the center, execute a quick Cruyff turn, step-over, or pull-back, and explode out.
                     </div>
                     <div class="gear-specs">
-                        <div>Square dimensions: <strong>2.0 meters × 2.0 meters (6.5ft × 6.5ft)</strong></div>
+                        <div>Square dimensions: <strong>2.0 meters Ã— 2.0 meters (6.5ft Ã— 6.5ft)</strong></div>
                         <div>Diagonal distance: <strong>2.8 meters (9.2 ft) across center</strong></div>
                         <div>Focus skills: <strong>Cruyff turn, Inside hook, Drag-back</strong></div>
                         <div>Associated Drill: <strong>Drill #15: DIY 4-Shoe Turning Box</strong></div>
                     </div>
                 </div>
 
-                <!-- ── DIY 6: Ball Net & Tennis Ball ── -->
+                <!-- â”€â”€ DIY 6: Ball Net & Tennis Ball â”€â”€ -->
                 <div class="gear-card" data-cat="diy">
                     <div class="gear-top">
                         <div class="gear-icon-box">🎾</div>

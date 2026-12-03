@@ -23,7 +23,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messenger — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <link rel="stylesheet" href="responsive.css?v=1">
     <style>
         .chat-app-container {
@@ -40,7 +40,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             margin-top: 10px;
         }
 
-        /* ──── Left Panel: Messenger Sidebar ──── */
+        /* â”€â”€â”€â”€ Left Panel: Messenger Sidebar â”€â”€â”€â”€ */
         .chat-contacts-panel {
             display: flex;
             flex-direction: column;
@@ -332,7 +332,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             text-align: center;
         }
 
-        /* ──── Right Panel: Chat Arena ──── */
+        /* â”€â”€â”€â”€ Right Panel: Chat Arena â”€â”€â”€â”€ */
         .chat-arena-panel {
             display: flex;
             flex-direction: column;
@@ -447,7 +447,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             gap: 6px;
         }
 
-        /* ── Standardized Header Buttons (Back & Refresh & Members) ── */
+        /* â”€â”€ Standardized Header Buttons (Back & Refresh & Members) â”€â”€ */
         .mobile-back-btn,
         .chat-header-action {
             display: inline-flex;
@@ -943,11 +943,11 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             background: rgba(255, 255, 255, 0.05);
         }
 
-        /* ════════════════════════════════════════════════════
+        /* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
            RESPONSIVE DESIGN (Laptop, Tablet, Mobile)
-           ════════════════════════════════════════════════════ */
+           â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-        /* ── Tablet Landscape & Compact Laptops (851px - 1100px) ── */
+        /* â”€â”€ Tablet Landscape & Compact Laptops (851px - 1100px) â”€â”€ */
         @media (max-width: 1100px) {
             .chat-app-container {
                 grid-template-columns: 300px 1fr;
@@ -963,7 +963,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             }
         }
 
-        /* ── Tablet Portrait & Large Mobile Screens (<= 850px) ── */
+        /* â”€â”€ Tablet Portrait & Large Mobile Screens (<= 850px) â”€â”€ */
         @media (max-width: 850px) {
             .chat-app-container {
                 grid-template-columns: 1fr;
@@ -1030,7 +1030,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             }
         }
 
-        /* ── Standard Mobile Phones (<= 600px) ── */
+        /* â”€â”€ Standard Mobile Phones (<= 600px) â”€â”€ */
         @media (max-width: 600px) {
             .content {
                 padding: 4px 6px !important;
@@ -1155,7 +1155,7 @@ $firstName = explode(' ', trim($user['full_name']))[0];
             }
         }
 
-        /* ── Compact / Small Mobile Phones (<= 440px) ── */
+        /* â”€â”€ Compact / Small Mobile Phones (<= 440px) â”€â”€ */
         @media (max-width: 440px) {
             .chat-arena-header {
                 padding: 6px 8px !important;
@@ -1231,7 +1231,7 @@ include __DIR__ . '/sidebar.php';
 
             <div class="chat-app-container" id="chatAppContainer">
 
-                <!-- ── LEFT: Contacts & Groups Sidebar ── -->
+                <!-- â”€â”€ LEFT: Contacts & Groups Sidebar â”€â”€ -->
                 <aside class="chat-contacts-panel">
                     <div class="contacts-header">
                         <div class="contacts-title-row" style="margin-bottom:8px;">
@@ -1275,7 +1275,7 @@ include __DIR__ . '/sidebar.php';
                     </div>
                 </aside>
 
-                <!-- ── RIGHT: Chat Arena ── -->
+                <!-- â”€â”€ RIGHT: Chat Arena â”€â”€ -->
                 <main class="chat-arena-panel">
 
                     <!-- Header -->
@@ -1351,7 +1351,7 @@ include __DIR__ . '/sidebar.php';
     </div><!-- /main -->
 </div><!-- /app -->
 
-<!-- ── MODAL: Create New Group Chat ── -->
+<!-- â”€â”€ MODAL: Create New Group Chat â”€â”€ -->
 <div class="chat-modal-overlay" id="createGroupModal">
     <div class="chat-modal-box">
         <div class="chat-modal-head">
@@ -1410,7 +1410,7 @@ include __DIR__ . '/sidebar.php';
     </div>
 </div>
 
-<!-- ── MODAL: View Group Members ── -->
+<!-- â”€â”€ MODAL: View Group Members â”€â”€ -->
 <div class="chat-modal-overlay" id="groupInfoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalName">
     <div class="chat-modal-box">
         <div class="chat-modal-head">
@@ -1432,11 +1432,6 @@ include __DIR__ . '/sidebar.php';
         </div>
     </div>
 </div>
-
-<!-- ── Firebase Frontend SDK & Client ── -->
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script src="firebase_config.js"></script>
 
 <script>
 const currentUserId = <?= $userId ?>;
@@ -1491,7 +1486,7 @@ function updateGroupHeaderStatus(group) {
     status.style.display = 'flex';
     status.className = 'chat-target-status group-status';
     const onlineCount = contactsData.filter(c => Boolean(c.is_online && c.is_online !== '0' && c.is_online !== 0)).length;
-    statusText.innerHTML = `<span style="color:#22c55e;font-weight:700;">🟢 ${onlineCount} Online</span> <span style="color:var(--text-muted);font-size:11px;">(Kickstart Squad)</span>`;
+    statusText.innerHTML = `<span style="color:#22c55e;font-weight:700;">🟢 ${onlineCount} Online</span> <span style="color:var(--text-muted);font-size:11px;">(Kickstart Academy Squad)</span>`;
     headerAvatar?.querySelector('.header-online-dot')?.remove();
 }
 
@@ -1500,7 +1495,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pollTimer = setInterval(pollActiveChat, 2500);
 });
 
-/* ── Fetch Contacts and Groups ── */
+/* â”€â”€ Fetch Contacts and Groups â”€â”€ */
 async function loadChatData(initial = false) {
     try {
         const res = await fetch('chat_api.php?action=contacts');
@@ -1548,7 +1543,7 @@ async function loadChatData(initial = false) {
     }
 }
 
-/* ── Filter Tabs ── */
+/* â”€â”€ Filter Tabs â”€â”€ */
 function setChatFilter(filter) {
     currentFilter = filter;
     document.querySelectorAll('.chat-filter-btn').forEach(btn => btn.classList.remove('active'));
@@ -1562,7 +1557,7 @@ function filterChatList() {
     renderChatSidebar();
 }
 
-/* ── Render Contacts & Groups Sidebar ── */
+/* â”€â”€ Render Contacts & Groups Sidebar â”€â”€ */
 function renderChatSidebar() {
     const container = document.getElementById('contactsList');
     if (!container) return;
@@ -1681,7 +1676,7 @@ function renderChatSidebar() {
     }).join('');
 }
 
-/* ── Select Chat (Direct or Group) ── */
+/* â”€â”€ Select Chat (Direct or Group) â”€â”€ */
 function selectChat(type, id, switchMobile = true) {
     activeChatType = type;
     activeChatId = id;
@@ -1862,7 +1857,7 @@ function showContactsView() {
     document.getElementById('chatAppContainer').classList.remove('chat-active-mobile');
 }
 
-/* ── Load Messages for Active Chat ── */
+/* â”€â”€ Load Messages for Active Chat â”€â”€ */
 async function loadActiveMessages(fullReload = false) {
     if (!activeChatId || activeChatType === 'none') return;
 
@@ -1936,7 +1931,7 @@ async function loadActiveMessages(fullReload = false) {
     }
 }
 
-/* ── Periodic Poller ── */
+/* â”€â”€ Periodic Poller â”€â”€ */
 async function pollActiveChat() {
     if (!activeChatId || activeChatType === 'none') return;
     await loadActiveMessages(false);
@@ -1955,7 +1950,7 @@ function refreshActiveChat() {
     loadChatData(false);
 }
 
-/* ── Create Message Element (Messenger Style) ── */
+/* â”€â”€ Create Message Element (Messenger Style) â”€â”€ */
 function createMessageElement(msg, isGroup = false) {
     const div = document.createElement('div');
     div.className = `msg-row ${msg.is_me ? 'outgoing' : 'incoming'}`;
@@ -2006,7 +2001,7 @@ function createMessageElement(msg, isGroup = false) {
                 <div class="msg-sender-name ${roleClass}">
                     <span>${escapeHtml(senderName || 'Member')}</span>
                     <span style="font-size:9px;opacity:0.8;font-weight:700;">[${roleLabel}]</span>
-                    ${senderIsOnline ? '<span style="color:#22c55e;font-size:9px;font-weight:800;margin-left:4px;">● Online</span>' : ''}
+                    ${senderIsOnline ? '<span style="color:#22c55e;font-size:9px;font-weight:800;margin-left:4px;">â— Online</span>' : ''}
                 </div>
                 ` : ''}
                 <div class="msg-bubble">
@@ -2049,7 +2044,7 @@ function scrollToBottom() {
     }
 }
 
-/* ── Send Message ── */
+/* â”€â”€ Send Message â”€â”€ */
 async function handleSend(e) {
     if (e) e.preventDefault();
     if (!activeChatId || activeChatType === 'none') {
@@ -2148,7 +2143,7 @@ function insertQuickEmoji(emoji) {
     input.focus();
 }
 
-/* ── Create Group Modal ── */
+/* â”€â”€ Create Group Modal â”€â”€ */
 async function openCreateGroupModal() {
     const modal = document.getElementById('createGroupModal');
     if (modal) modal.classList.add('active');
@@ -2256,13 +2251,13 @@ async function handleCreateGroupSubmit(e) {
     }
 }
 
-/* ── Group Members Info Modal ── */
+/* â”€â”€ Group Members Info Modal â”€â”€ */
 function openGroupInfoModal() {
     if (!activeGroupMeta || activeChatType !== 'group') return;
 
     document.getElementById('infoModalName').textContent = activeGroupMeta.name;
     document.getElementById('infoModalEmoji').textContent = activeGroupMeta.avatar_emoji || '⚽';
-    document.getElementById('infoModalDesc').textContent = activeGroupMeta.description || 'Official Kickstart Academy group chat.';
+    document.getElementById('infoModalDesc').textContent = activeGroupMeta.description || 'Official Kickstart group chat.';
     document.getElementById('infoModalCount').textContent = activeGroupMeta.member_count || (activeGroupMeta.members ? activeGroupMeta.members.length : 0);
 
     const listContainer = document.getElementById('infoModalMembersList');

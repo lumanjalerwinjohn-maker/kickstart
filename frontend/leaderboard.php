@@ -135,21 +135,21 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Academy Leaderboard — Kickstart Football</title>
+    <title>Academy Leaderboard — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         /* Hero Banner */
         .lb-hero {
-            background: radial-gradient(circle at 10% 15%, rgba(184, 255, 101, 0.18), transparent 50%),
-                        radial-gradient(circle at 90% 85%, rgba(116, 230, 189, 0.15), transparent 45%),
-                        linear-gradient(135deg, rgba(20, 52, 38, 0.85), rgba(7, 21, 16, 0.95));
-            border: 1px solid var(--border);
+            background: radial-gradient(circle at 10% 15%, rgba(243, 178, 51, 0.22), transparent 50%),
+                        linear-gradient(135deg, rgba(104, 19, 51, 0.82), rgba(35, 10, 20, 0.9));
+            border: 1px solid rgba(243, 178, 51, 0.3);
             border-radius: 24px;
             padding: 28px 32px;
             margin-bottom: 26px;
             backdrop-filter: blur(20px);
-            box-shadow: 0 16px 45px rgba(0,0,0,0.35);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 16px 45px rgba(0,0,0,0.45);
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -628,7 +628,7 @@ include __DIR__ . '/sidebar.php';
             <div class="lb-hero">
                 <div>
                     <div class="lb-hero-title">
-                        <span>🏆</span> Kickstart Academy Leaderboard
+                        <span>🏆</span> Kickstart Leaderboard
                     </div>
                     <p class="lb-hero-desc">
                         Official standings ranked by <strong>unlocked Difficulty Level</strong> and <strong>Total Experience Points (XP)</strong>. Earn XP through lessons and complete evidence assessments with your coach to climb to the top!
@@ -636,12 +636,12 @@ include __DIR__ . '/sidebar.php';
                 </div>
                 <div style="display:flex;gap:12px;flex-wrap:wrap;">
                     <?php if (!$isCoach): ?>
-                        <a href="lessons.php" style="background:var(--green);color:#071510;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(184,255,101,0.25);display:inline-flex;align-items:center;gap:6px;">
+                        <a href="lessons.php" style="background:var(--green);color:#071510;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(243,178,51,0.35);display:inline-flex;align-items:center;gap:6px;">
                             <span>⚽ Train &amp; Earn XP</span>
                             <span>&rarr;</span>
                         </a>
                     <?php else: ?>
-                        <a href="coach.php" style="background:var(--green);color:#071510;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(184,255,101,0.25);display:inline-flex;align-items:center;gap:6px;">
+                        <a href="coach.php" style="background:var(--green);color:#071510;text-decoration:none;font-weight:800;font-size:13.5px;padding:12px 20px;border-radius:14px;box-shadow:0 6px 20px rgba(243,178,51,0.35);display:inline-flex;align-items:center;gap:6px;">
                             <span>📋 Coach Assessment Hub</span>
                             <span>&rarr;</span>
                         </a>
@@ -977,11 +977,6 @@ include __DIR__ . '/sidebar.php';
         </div><!-- /content -->
     </div><!-- /main -->
 </div><!-- /app -->
-
-<!-- ── Firebase Frontend SDK & Client ── -->
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-<script src="firebase_config.js"></script>
 
 <script>
 function filterLeaderboardTable() {

@@ -4,7 +4,7 @@ require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../back
 $user   = requireAuth($conn);
 $userId = (int)$user['id'];
 
-/* ── Calculations ── */
+/* â”€â”€ Calculations â”€â”€ */
 $totalLessons = 18;
 $completed = 0;
 $pct = 0;
@@ -83,7 +83,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Progress &amp; Level Milestones — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .stats-row {
             display: grid;
@@ -99,11 +99,12 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
 
         .stat-card {
-            background: rgba(14, 33, 26, 0.7);
+            background: var(--glass-card);
             border: 1px solid var(--border);
             border-radius: 18px;
             padding: 18px 20px;
             backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
         }
         .stat-card small {
             display: block;
@@ -122,9 +123,11 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 
         /* Rank Progress Card */
         .rank-card {
-            background: radial-gradient(circle at 80% 20%, rgba(184, 255, 101, 0.15), transparent 60%),
-                        linear-gradient(135deg, #0f3a2b, #071912);
-            border: 1px solid var(--border);
+            background: radial-gradient(circle at 80% 20%, rgba(243, 178, 51, 0.22), transparent 60%),
+                        linear-gradient(135deg, rgba(104, 19, 51, 0.82), rgba(35, 10, 20, 0.9));
+            border: 1px solid rgba(243, 178, 51, 0.3);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 20px;
             padding: 26px 30px;
             color: #fff;
@@ -334,7 +337,7 @@ include __DIR__ . '/sidebar.php';
                         <?= htmlspecialchars($user['level_name']) ?>
                     </div>
                     <div style="margin-top:10px;">
-                        <a href="leaderboard.php" style="background:rgba(184,255,101,0.15);border:1px solid rgba(184,255,101,0.3);color:var(--green);font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+                        <a href="leaderboard.php" style="background:rgba(243,178,51,0.18);border:1px solid rgba(243,178,51,0.4);color:var(--gold);font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
                             <span>🏆 View Academy Leaderboard</span>
                             <span>&rarr;</span>
                         </a>

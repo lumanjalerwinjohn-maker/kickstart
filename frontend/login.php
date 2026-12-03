@@ -1,8 +1,14 @@
 <?php
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
-$firebaseWebConfig = require file_exists(__DIR__ . '/../backend/firebase_web_config.php') ? __DIR__ . '/../backend/firebase_web_config.php' : __DIR__ . '/firebase_web_config.php';
+require_once file_exists(__DIR__ . '/../backend/mailer.php') ? __DIR__ . '/../backend/mailer.php' : __DIR__ . '/mailer.php';
+require_once file_exists(__DIR__ . '/../backend/password_reset_helper.php') ? __DIR__ . '/../backend/password_reset_helper.php' : __DIR__ . '/password_reset_helper.php';
+$googleCfgPath = file_exists(__DIR__ . '/../backend/google_config.php') ? __DIR__ . '/../backend/google_config.php' : __DIR__ . '/google_config.php';
+$googleCfg = file_exists($googleCfgPath) ? (array)(require $googleCfgPath) : [];
+$googleClientId = trim((string)($googleCfg['client_id'] ?? ''));
 
 $error = '';
+$resetError = '';
+$resetSuccess = '';
 $activeForm = $_GET['form'] ?? 'signin';
 $redirectParam = trim($_GET['redirect'] ?? ($_POST['redirect'] ?? ''));
 
@@ -23,7 +29,8 @@ if (!in_array($activeForm, ['signin', 'signup', 'reset'], true)) {
 }
 
 if (isset($_SESSION['user_id'])) {
-    $defaultDest = (isset($_SESSION['role']) && in_array($_SESSION['role'], ['coach', 'admin'], true)) ? 'coach.php' : 'index.php';
+    $uRole = $_SESSION['role'] ?? 'player';
+    $defaultDest = ($uRole === 'admin') ? 'admin.php' : (($uRole === 'coach') ? 'coach.php' : 'index.php');
     header('Location: ' . getSafeRedirectUrl($redirectParam, $defaultDest));
     exit;
 }
@@ -34,7 +41,13 @@ if (isset($_SESSION['user_id'])) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? 'signin';
-    $activeForm = ($action === 'signup') ? 'signup' : 'signin';
+    if ($action === 'signup') {
+        $activeForm = 'signup';
+    } elseif ($action === 'forgot_password') {
+        $activeForm = 'reset';
+    } else {
+        $activeForm = 'signin';
+    }
 
     /* ---------------- SIGN IN ---------------- */
     if ($activeForm === 'signin') {
@@ -43,29 +56,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($identifier === '' || $password === '') {
             $error = 'Please enter your username/email and password.';
+        } elseif (!$conn) {
+            $error = 'Database connection is unavailable. If you just updated php.ini, please Stop and Start Apache in XAMPP.';
         } else {
             $user = null;
-            if ($conn) {
-                $stmt = @$conn->prepare(
-                    "SELECT id, username, email, full_name, avatar, profile_picture, password, role
-                     FROM users
-                     WHERE username = ? OR email = ?
-                     LIMIT 1"
-                );
-                if ($stmt) {
-                    $stmt->bind_param('ss', $identifier, $identifier);
-                    $stmt->execute();
-                    $user = $stmt->get_result()->fetch_assoc();
-                    $stmt->close();
-                }
-            }
-
-            // Cloud Firestore Fallback
-            if (!$user && isset($firestore)) {
-                $fUser = $firestore->findUserByIdentifier($identifier);
-                if ($fUser) {
-                    $user = $fUser;
-                }
+            $stmt = @$conn->prepare(
+                "SELECT id, username, email, full_name, avatar, profile_picture, password, role
+                 FROM users
+                 WHERE username = ? OR email = ?
+                 LIMIT 1"
+            );
+            if ($stmt) {
+                $stmt->bind_param('ss', $identifier, $identifier);
+                $stmt->execute();
+                $user = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
             }
 
             if ($user && !empty($user['password']) && password_verify($password, (string)$user['password'])) {
@@ -74,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $uRole = $user['role'] ?? 'player';
                 $_SESSION['role'] = $uRole;
 
-                $defaultDest = ($uRole === 'coach' || $uRole === 'admin') ? 'coach.php' : 'index.php';
+                $defaultDest = ($uRole === 'admin') ? 'admin.php' : (($uRole === 'coach') ? 'coach.php' : 'index.php');
                 header('Location: ' . getSafeRedirectUrl($redirectParam, $defaultDest));
                 exit;
             }
@@ -92,6 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $position = $_POST['position'] ?? 'Midfielder';
         $role = $_POST['role'] ?? 'player';
 
+        // Public sign-up is restricted to player and coach; admin accounts are created inside admin.php
         if (!in_array($role, ['player', 'coach'], true)) {
             $role = 'player';
         }
@@ -141,7 +147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
                 $displayName = !empty($fullName) ? $fullName : $username;
                 $initial = strtoupper(substr($displayName, 0, 1));
-                $level = ($role === 'coach') ? 'UEFA Certified Coach' : 'Level 1: First Touches';
+                $level = ($role === 'coach') ? 'UEFA Certified Coach' : (($role === 'admin') ? 'Head Administrator' : 'Level 1: First Touches');
 
                 $registered = false;
                 $newId = null;
@@ -178,9 +184,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'profile_picture' => null,
                     'role' => $role,
                     'level_name' => $level,
-                    'xp' => ($role === 'coach') ? 0 : 450,
+                    'xp' => ($role === 'coach' || $role === 'admin') ? 0 : 450,
                     'streak_days' => 1,
-                    'unlocked_tier' => 'Easy',
+                    'unlocked_tier' => ($role === 'admin') ? 'Pro' : 'Easy',
                     'created_at' => date('Y-m-d H:i:s')
                 ];
 
@@ -192,12 +198,76 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 loginUser($newUser);
                 $_SESSION['role'] = $role;
 
-                if ($role === 'coach' || $role === 'admin') {
+                if ($role === 'admin') {
+                    header('Location: admin.php');
+                } elseif ($role === 'coach') {
                     header('Location: coach.php');
                 } else {
                     header('Location: index.php');
                 }
                 exit;
+            }
+        }
+    }
+
+    /* ---------------- FORGOT PASSWORD (EMAIL TOKEN) ---------------- */
+    elseif ($action === 'forgot_password') {
+        $identifier = trim($_POST['reset_identifier'] ?? '');
+        if ($identifier === '') {
+            $resetError = 'Please enter your registered email address or username.';
+        } elseif (!$conn) {
+            $resetError = 'Database connection is unavailable right now. Please try again later.';
+        } elseif (!isSmtpConfigured()) {
+            $resetError = 'Email delivery is not configured yet. Please set your SMTP credentials in backend/mail_config.php before deploying.';
+        } else {
+            ensurePasswordResetsTable($conn);
+
+            $stmt = @$conn->prepare("SELECT id, username, email, full_name FROM users WHERE email = ? OR username = ? LIMIT 1");
+            $foundUser = null;
+            if ($stmt) {
+                $stmt->bind_param('ss', $identifier, $identifier);
+                $stmt->execute();
+                $foundUser = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
+            }
+
+            if ($foundUser && filter_var($foundUser['email'], FILTER_VALIDATE_EMAIL)) {
+                $userId = (int)$foundUser['id'];
+                $rawToken = bin2hex(random_bytes(32));
+                $tokenHash = hash('sha256', $rawToken);
+                $expiresAt = date('Y-m-d H:i:s', time() + 900); // 15 minutes
+                $now = date('Y-m-d H:i:s');
+
+                // Invalidate any previous unused reset tokens for this user
+                $inv = @$conn->prepare("UPDATE password_resets SET used_at = ? WHERE user_id = ? AND used_at IS NULL");
+                if ($inv) {
+                    $inv->bind_param('si', $now, $userId);
+                    $inv->execute();
+                    $inv->close();
+                }
+
+                $ins = @$conn->prepare(
+                    "INSERT INTO password_resets (user_id, email, token_hash, expires_at) VALUES (?, ?, ?, ?)"
+                );
+                if ($ins) {
+                    $ins->bind_param('isss', $userId, $foundUser['email'], $tokenHash, $expiresAt);
+                    if ($ins->execute()) {
+                        $ins->close();
+                        $resetUrl = buildPasswordResetUrl($rawToken);
+                        $displayName = !empty($foundUser['full_name']) ? $foundUser['full_name'] : $foundUser['username'];
+                        $mailRes = sendPasswordResetEmail($foundUser['email'], $displayName, $resetUrl);
+                        if (!$mailRes['sent']) {
+                            error_log('Password reset email failed: ' . ($mailRes['error'] ?? 'unknown'));
+                            $resetError = 'Unable to send reset email right now. Please verify your SMTP configuration.';
+                        }
+                    } else {
+                        $ins->close();
+                    }
+                }
+            }
+
+            if ($resetError === '') {
+                $resetSuccess = 'If an account matching that email or username exists, a password reset link has been sent. Please check your inbox and spam folder.';
             }
         }
     }
@@ -209,7 +279,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#06130d">
-<title>Kickstart | Football Training Platform</title>
+<title>Kickstart — Football Training Platform</title>
 <link rel="icon" type="image/svg+xml" href="images/logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -226,13 +296,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 :root {
-    --neon-green: #78f526;
-    --neon-glow: rgba(120, 245, 38, 0.45);
-    --lime-gradient: linear-gradient(90deg, #78f526, #a6ff54);
-    --card-bg: rgba(14, 30, 22, 0.72);
-    --card-border: rgba(255, 255, 255, 0.18);
+    --neon-green: #f3b233;
+    --neon-glow: rgba(243, 178, 51, 0.45);
+    --lime-gradient: linear-gradient(90deg, #f3b233, #fbbf24);
+    --card-bg: rgba(26, 9, 20, 0.82);
+    --card-border: rgba(243, 178, 51, 0.28);
     --input-bg: rgba(255, 255, 255, 0.08);
-    --input-border: rgba(255, 255, 255, 0.15);
+    --input-border: rgba(243, 178, 51, 0.22);
 }
 
 html, body {
@@ -240,42 +310,108 @@ html, body {
     min-height: 100vh;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: #ffffff;
-    background-color: #06110a;
+    background-color: #0c0409;
     overflow-x: hidden;
     position: relative;
 }
 
 /* =========================================================
-   CLEAN FULL-BLEED BACKGROUND IMAGES WITH SMOOTH CROSSFADE
+   CINEMATIC LIVE FOOTBALL BACKGROUND VIDEO WITH AMBIENT GLOW
 ========================================================= */
-.bg-layer {
+.video-bg-container {
     position: fixed;
     inset: 0;
     z-index: 0;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: scale(1.02);
+    overflow: hidden;
+    background-color: #0c0409;
 }
 
-.bg-signin {
-    background-image: url('images/login_clean_bg.jpg');
-    opacity: 1;
+.bg-video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    transform: translate(-50%, -50%) scale(1.05);
+    object-fit: cover;
+    filter: brightness(0.55) contrast(1.18) saturate(0.88);
+    pointer-events: none;
+    transition: filter 0.8s ease, transform 1.2s ease;
 }
 
-.bg-signup {
-    background-image: url('images/signup_kid10_bg.jpg');
-    opacity: 0;
+body.is-signup .bg-video {
+    filter: brightness(0.48) contrast(1.22) saturate(0.84);
+    transform: translate(-50%, -50%) scale(1.08);
 }
 
-/* Cinematic dark vignette overlay */
-.bg-overlay {
-    position: fixed;
+/* Atmospheric MSU Maroon & Gold Gradient Overlays */
+.video-overlay {
+    position: absolute;
     inset: 0;
     z-index: 1;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.35) 0%, rgba(0, 0, 0, 0.7) 100%);
+    background:
+        radial-gradient(circle at 50% 45%, rgba(104, 19, 51, 0.35) 0%, rgba(12, 4, 9, 0.78) 78%),
+        radial-gradient(circle at 18% 22%, rgba(104, 19, 51, 0.76) 0%, transparent 58%),
+        radial-gradient(circle at 82% 78%, rgba(13, 148, 136, 0.45) 0%, transparent 52%),
+        radial-gradient(circle at 50% 15%, rgba(243, 178, 51, 0.16) 0%, transparent 48%),
+        linear-gradient(180deg, rgba(12, 4, 9, 0.58) 0%, rgba(20, 7, 16, 0.64) 50%, rgba(10, 3, 8, 0.86) 100%);
     pointer-events: none;
+}
+
+/* Discreet Video Control Pill (Bottom Right) */
+.video-control-pill {
+    position: fixed;
+    bottom: 20px;
+    right: 22px;
+    z-index: 25;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(20, 7, 16, 0.75);
+    border: 1px solid rgba(243, 178, 51, 0.35);
+    color: #fff;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    padding: 8px 16px;
+    border-radius: 24px;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    transition: all 0.25s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.video-control-pill:hover {
+    background: rgba(104, 19, 51, 0.9);
+    border-color: rgba(243, 178, 51, 0.6);
+    color: #f3b233;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(104, 19, 51, 0.55);
+}
+
+.video-control-pill.is-paused {
+    border-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.video-control-icon {
+    font-size: 11px;
+    line-height: 1;
+}
+
+@media (max-width: 600px) {
+    .video-control-pill {
+        bottom: 12px;
+        right: 14px;
+        padding: 6px 12px;
+        font-size: 10.5px;
+    }
 }
 
 /* =========================================================
@@ -309,42 +445,49 @@ html, body {
 .brand-row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 14px;
 }
 
 .brand-icon-wrap {
     position: relative;
     width: 48px;
     height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    filter: drop-shadow(0 0 16px rgba(243, 178, 51, 0.35));
 }
 
 .brand-icon-svg {
     width: 100%;
     height: 100%;
-    filter: drop-shadow(0 0 16px rgba(20, 184, 166, 0.65));
+    object-fit: contain;
+    display: block;
 }
 
 .brand-title {
     font-family: 'Montserrat', sans-serif;
-    font-size: 34px;
+    font-size: 24px;
     font-weight: 900;
     font-style: italic;
-    letter-spacing: 0.5px;
-    line-height: 1;
+    letter-spacing: 0.3px;
+    line-height: 1.1;
+    white-space: nowrap;
 }
 
 .brand-title .brand-kick { color: #ffffff; }
-.brand-title .brand-start { color: #2dd4bf; }
+.brand-title .brand-start { color: #f3b233; }
 
 .brand-tagline {
-    margin-top: 6px;
-    font-size: 11px;
+    margin-top: 8px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 3px;
-    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 1.8px;
+    color: #2dd4bf;
     text-transform: uppercase;
 }
 
@@ -404,7 +547,7 @@ html, body {
     right: -40px;
     width: 160px;
     height: 160px;
-    background: radial-gradient(circle, rgba(120, 245, 38, 0.38) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(243, 178, 51, 0.35) 0%, transparent 70%);
     pointer-events: none;
     z-index: 0;
 }
@@ -416,7 +559,7 @@ html, body {
     left: -40px;
     width: 140px;
     height: 140px;
-    background: radial-gradient(circle, rgba(120, 245, 38, 0.16) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(104, 19, 51, 0.45) 0%, transparent 70%);
     pointer-events: none;
     z-index: 0;
 }
@@ -612,45 +755,48 @@ html, body {
 }
 
 .form-view.view-active.enter-from-right {
-    animation: formEnterFromRight 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+    animation: formEnterFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .form-view.view-active.enter-from-left {
-    animation: formEnterFromLeft 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+    animation: formEnterFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .form-view.fading-out {
     display: block;
-    animation: formFadeOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    will-change: transform, opacity;
+    animation: formFadeOut 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
     pointer-events: none;
 }
 
 .form-view.fading-out.exit-to-left {
-    animation: formExitToLeft 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+    will-change: transform, opacity;
+    animation: formExitToLeft 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 .form-view.fading-out.exit-to-right {
-    animation: formExitToRight 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+    will-change: transform, opacity;
+    animation: formExitToRight 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
 }
 
 @keyframes formEnterFromRight {
-    0% { opacity: 0; transform: translateX(28px) translateY(5px) scale(.985); filter: blur(3px); }
-    72% { opacity: 1; transform: translateX(-3px) translateY(0) scale(1); filter: blur(0); }
-    100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); filter: blur(0); }
+    0% { opacity: 0; transform: translate3d(24px, 4px, 0) scale(0.985); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes formEnterFromLeft {
-    0% { opacity: 0; transform: translateX(-28px) translateY(5px) scale(.985); filter: blur(3px); }
-    72% { opacity: 1; transform: translateX(3px) translateY(0) scale(1); filter: blur(0); }
-    100% { opacity: 1; transform: translateX(0) translateY(0) scale(1); filter: blur(0); }
+    0% { opacity: 0; transform: translate3d(-24px, 4px, 0) scale(0.985); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 
 @keyframes formExitToLeft {
-    to { opacity: 0; transform: translateX(-22px) scale(.985); filter: blur(2px); }
+    to { opacity: 0; transform: translate3d(-18px, 0, 0) scale(0.985); }
 }
 
 @keyframes formExitToRight {
-    to { opacity: 0; transform: translateX(22px) scale(.985); filter: blur(2px); }
+    to { opacity: 0; transform: translate3d(18px, 0, 0) scale(0.985); }
 }
 
 @keyframes formFadeIn {
@@ -675,25 +821,7 @@ html, body {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .glass-card.kick-to-signup,
-    .glass-card.kick-to-signin,
-    .glass-card.kick-to-signup .form-transition-ball,
-    .glass-card.kick-to-signin .form-transition-ball {
-        animation: none !important;
-    }
-
-    .form-transition-ball {
-        display: none;
-    }
-
-    .form-view.view-active.enter-from-right,
-    .form-view.view-active.enter-from-left,
-    .form-view.fading-out.exit-to-left,
-    .form-view.fading-out.exit-to-right {
-        animation-duration: 0.01ms;
-    }
-}
+/* Keep Sign In / Sign Up slide & kick-ball transition active */
 
 /* =========================================================
    INPUT CONTROLS (PILL-SHAPED GLASS FIELDS)
@@ -911,6 +1039,18 @@ html, body {
     line-height: 1.6;
 }
 
+.alert-error {
+    margin: 0 0 16px;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: rgba(255, 107, 107, 0.12);
+    border: 1px solid rgba(255, 107, 107, 0.4);
+    color: #ffb3b3;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
 .reset-help-box strong {
     display: block;
     margin-bottom: 4px;
@@ -932,10 +1072,10 @@ html, body {
     justify-content: center;
     min-height: 40px;
     padding: 8px 12px;
-    border: 1px solid rgba(120, 245, 38, 0.3);
+    border: 1px solid rgba(243, 178, 51, 0.3);
     border-radius: 10px;
-    background: rgba(120, 245, 38, 0.08);
-    color: #b8ff65;
+    background: rgba(243, 178, 51, 0.08);
+    color: #f3b233;
     font-size: 12px;
     font-weight: 800;
     text-align: center;
@@ -944,17 +1084,17 @@ html, body {
 }
 
 .provider-recovery-links a:hover {
-    background: rgba(120, 245, 38, 0.16);
-    border-color: rgba(120, 245, 38, 0.6);
+    background: rgba(243, 178, 51, 0.16);
+    border-color: rgba(243, 178, 51, 0.6);
     transform: translateY(-1px);
 }
 
 .verification-status {
     margin: 14px 0;
     padding: 12px 14px;
-    border: 1px solid rgba(120, 245, 38, 0.24);
+    border: 1px solid rgba(243, 178, 51, 0.24);
     border-radius: 12px;
-    background: rgba(120, 245, 38, 0.07);
+    background: rgba(243, 178, 51, 0.07);
     color: rgba(255, 255, 255, 0.82);
     font-size: 13px;
     line-height: 1.55;
@@ -963,7 +1103,7 @@ html, body {
 .verification-email {
     display: block;
     margin-top: 5px;
-    color: #b8ff65;
+    color: #f3b233;
     font-weight: 800;
     overflow-wrap: anywhere;
 }
@@ -1107,32 +1247,48 @@ html, body {
 }
 
 .btn-google-pill {
+    position: relative;
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: rgba(255, 255, 255, 0.85);
+    background: #131314;
+    border: 1px solid #5f6368;
+    color: #e3e3e3;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
+    letter-spacing: 0.2px;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.2s, border-color 0.2s;
+    margin-bottom: 12px;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .btn-google-pill:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.25);
+    background: #1e1f20;
+    border-color: #8e918f;
+    transform: translateY(-1px);
 }
 
-.btn-google-pill svg {
-    width: 17px;
-    height: 17px;
+.btn-google-pill .g-circle {
+    position: absolute;
+    left: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-google-pill .g-circle svg {
+    width: 18px;
+    height: 18px;
 }
 
 .btn-facebook-pill {
@@ -1282,6 +1438,14 @@ html, body {
 /* =========================================================
    RESPONSIVE DESIGN
 ========================================================= */
+@media (max-width: 768px) {
+    .glass-card {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        background: rgba(20, 7, 15, 0.88);
+    }
+}
+
 @media (max-width: 520px) {
     .page-container {
         padding: 24px 14px;
@@ -1293,12 +1457,17 @@ html, body {
     }
 
     .brand-title {
-        font-size: 28px;
+        font-size: 19px;
     }
 
     .brand-icon-wrap {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .brand-tagline {
+        font-size: 9.5px;
+        letter-spacing: 1.2px;
     }
 
     .badges-container-center {
@@ -1353,26 +1522,92 @@ body.is-signup .signup-card-header {
 body.is-signup .divider-row {
     margin: 10px 0;
 }
+/* Smooth, tactile feedback for sign-in and sign-up actions */
+.btn-primary-action {
+    isolation: isolate;
+    overflow: hidden;
+    transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.24s ease, filter 0.24s ease;
+}
+
+.btn-primary-action::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: -35%;
+    bottom: -35%;
+    left: -42%;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+    transform: translateX(-220%) skewX(-18deg);
+    transition: transform 0.68s cubic-bezier(0.2, 0.75, 0.25, 1);
+    pointer-events: none;
+}
+
+.btn-primary-action:hover {
+    transform: translateY(-2px) scale(1.012);
+    filter: brightness(1.04);
+}
+
+.btn-primary-action:hover::before {
+    transform: translateX(560%) skewX(-18deg);
+}
+
+.btn-primary-action:active {
+    transform: translateY(0) scale(0.985);
+    filter: brightness(0.98);
+}
+
+.btn-primary-action:focus-visible {
+    outline: 3px solid rgba(184, 255, 101, 0.72);
+    outline-offset: 4px;
+}
+
+.btn-primary-action .submit-button-content,
+.btn-primary-action .submit-button-loading {
+    z-index: 1;
+}
+
+.btn-primary-action.is-loading::before {
+    opacity: 0;
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-primary-action,
+    .btn-primary-action::before {
+        transition: none !important;
+    }
+
+    .btn-primary-action:hover,
+    .btn-primary-action:active {
+        transform: none;
+        filter: none;
+    }
+}
 </style>
 <link rel="stylesheet" href="responsive.css?v=1">
 </head>
 
 <body class="<?= $activeForm === 'signup' ? 'is-signup' : '' ?>">
 
-<!-- CLEAN FULL-BLEED BACKGROUND LAYERS (CROSSFADE ANIMATION) -->
-<div class="bg-layer bg-signin" id="bgSignin"></div>
-<div class="bg-layer bg-signup" id="bgSignup"></div>
-<div class="bg-overlay"></div>
+<!-- CINEMATIC LIVE FOOTBALL BACKGROUND VIDEO WITH AMBIENT GLOW -->
+<div class="video-bg-container" id="videoBgContainer">
+    <video id="bgVideo" class="bg-video" autoplay loop muted playsinline poster="images/highlights_poster.jpg" preload="metadata">
+        <source src="videos/cinematic_penalty.mp4" type="video/mp4">
+        <source src="videos/aesthetic_football.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+</div>
 
 <div class="page-container">
 
     <!-- =========================================================
-         CENTERED LOGO & BRANDING
+         CENTERED LOGO & BRANDING (Kickstart)
     ========================================================== -->
     <div class="brand-header-center">
         <div class="brand-row">
             <div class="brand-icon-wrap">
-                <img src="images/logo.svg" alt="Kickstart Logo" class="brand-icon-svg" style="width:48px;height:48px;border-radius:12px;object-fit:contain;">
+                <img src="images/logo.svg" alt="Kickstart Logo" class="brand-icon-svg">
             </div>
             <div class="brand-title">
                 <span class="brand-kick">Kick</span><span class="brand-start">start</span>
@@ -1387,7 +1622,7 @@ body.is-signup .divider-row {
     <div class="cursive-top-tag" id="topCursiveTag" style="<?= $activeForm === 'signup' ? 'opacity:0; pointer-events:none;' : '' ?>">
         Better Players<br>Start Here.
         <svg class="underline-svg" viewBox="0 0 120 10" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M2 5 C35 1, 85 8, 118 3" stroke="#78f526" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M2 5 C35 1, 85 8, 118 3" stroke="#f3b233" stroke-width="3.5" stroke-linecap="round"/>
         </svg>
     </div>
 
@@ -1534,21 +1769,15 @@ body.is-signup .divider-row {
 
                 <!-- Google Button -->
                 <a href="javascript:void(0)" class="btn-google-pill" onclick="startKickstartOAuth('google', 'signin', this); return false;">
-                    <svg viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                    </svg>
-                    Continue with Google
-                </a>
-
-                <!-- Facebook Button -->
-                <a href="javascript:void(0)" class="btn-facebook-pill" onclick="startKickstartOAuth('facebook', 'signin', this); return false;">
-                    <svg viewBox="0 0 24 24" fill="#1877F2">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    Continue with Facebook
+                    <span class="g-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                        </svg>
+                    </span>
+                    <span>Sign in with Google</span>
                 </a>
 
                 <!-- Switch to Signup -->
@@ -1574,12 +1803,12 @@ body.is-signup .divider-row {
                     <div class="signup-top-row">
                         <div>
                             <div class="signup-eyebrow">CREATE YOUR ACCOUNT</div>
-                            <h2>Join <span class="green">Kickstart</span></h2>
+                            <h2>Join <span class="green" style="color:#f3b233;">Kickstart</span></h2>
                         </div>
                         <div class="signup-internal-cursive">
                             Better Players<br>Start Here.
                             <svg class="underline-svg" viewBox="0 0 100 8" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M2 4 C30 1, 70 7, 98 2" stroke="#78f526" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M2 4 C30 1, 70 7, 98 2" stroke="#f3b233" stroke-width="3" stroke-linecap="round"/>
                             </svg>
                         </div>
                     </div>
@@ -1711,19 +1940,15 @@ body.is-signup .divider-row {
 
                 <div class="divider-row">OR CONTINUE WITH A SOCIAL ACCOUNT</div>
                 <a href="javascript:void(0)" class="btn-google-pill" onclick="startKickstartOAuth('google', 'signup', this); return false;">
-                    <svg viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
-                        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
-                        <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
-                        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-                    </svg>
-                    Continue with Google
-                </a>
-                <a href="javascript:void(0)" class="btn-facebook-pill" onclick="startKickstartOAuth('facebook', 'signup', this); return false;">
-                    <svg viewBox="0 0 24 24" fill="#1877F2">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                    Continue with Facebook
+                    <span class="g-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.33 24 12 24z"/>
+                            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+                        </svg>
+                    </span>
+                    <span>Sign up with Google</span>
                 </a>
 
                 <!-- Switch to Login -->
@@ -1744,27 +1969,51 @@ body.is-signup .divider-row {
                 <div class="signin-card-header">
                     <div class="signin-card-bar"></div>
                     <h2 id="passwordResetTitle">Reset Your <span class="green">Password</span></h2>
-                    <p>Get help restoring access to your Kickstart account.</p>
+                    <p>Enter your registered email or username and we'll send you a secure reset link.</p>
                 </div>
 
+                <?php if ($resetError !== ''): ?>
+                    <div class="alert-error" role="alert"><?= htmlspecialchars($resetError, ENT_QUOTES, 'UTF-8') ?></div>
+                <?php endif; ?>
+
+                <?php if ($resetSuccess !== ''): ?>
+                    <div class="reset-help-box" role="status" style="border-color: rgba(45,212,191,0.5); background: rgba(45,212,191,0.12); color: #99f6e4;">
+                        <strong>Check your email</strong>
+                        <?= htmlspecialchars($resetSuccess, ENT_QUOTES, 'UTF-8') ?>
+                    </div>
+                <?php endif; ?>
+
+                <form method="POST" action="login.php?form=reset" autocomplete="on" style="margin-bottom: 14px;">
+                    <input type="hidden" name="action" value="forgot_password">
+                    <div class="pill-field-group">
+                        <div class="pill-input">
+                            <div class="pill-icon">
+                                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            </div>
+                            <div class="pill-body">
+                                <span class="pill-label">Email or Username</span>
+                                <input type="text" name="reset_identifier" required placeholder="player@msuzs.edu.ph or username" value="<?= htmlspecialchars($_POST['reset_identifier'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary-action" style="margin-bottom: 12px;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        Send Reset Link
+                    </button>
+                </form>
+
                 <div class="reset-help-box" role="note">
-                    <strong>Signed in with Google or Facebook?</strong>
-                    Recover your account directly with the provider you used. Kickstart cannot reset a Google or Facebook password.
+                    <strong>Signed in with Google?</strong>
+                    Recover your account directly with Google. The system cannot reset a Google password.
                     <div class="provider-recovery-links">
                         <a href="https://accounts.google.com/signin/recovery" target="_blank" rel="noopener noreferrer">Recover Google Account</a>
-                        <a href="https://www.facebook.com/login/identify/" target="_blank" rel="noopener noreferrer">Recover Facebook Account</a>
                     </div>
                 </div>
 
-                <div class="reset-help-box" role="note">
-                    <strong>Need help with a Kickstart password?</strong>
-                    Contact your Kickstart Academy administrator or coach for assistance.
-                </div>
-
-                <button type="button" class="btn-primary-action" onclick="transitionToForm('signin')">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-                    Back to Sign In
-                </button>
+                <p class="bottom-switch" style="margin-top: 8px;">
+                    Remembered your password?
+                    <button type="button" onclick="transitionToForm('signin')">Back to Sign In</button>
+                </p>
             </section>
 
             <!-- ==============================================
@@ -2037,21 +2286,111 @@ document.addEventListener('DOMContentLoaded', function() {
             topCursiveTag.style.pointerEvents = 'none';
         }
     }
+
+    // Live Background Video Control
+    const bgVideo = document.getElementById('bgVideo');
+    const videoToggleBtn = document.getElementById('videoToggleBtn');
+    const videoIcon = document.getElementById('videoIcon');
+    const videoText = document.getElementById('videoText');
+    if (bgVideo && videoToggleBtn) {
+        videoToggleBtn.addEventListener('click', function() {
+            if (bgVideo.paused) {
+                bgVideo.play().then(function() {
+                    if (videoIcon) videoIcon.textContent = '⏸';
+                    if (videoText) videoText.textContent = 'Academy Pitch';
+                    videoToggleBtn.classList.remove('is-paused');
+                }).catch(function(err) {
+                    console.log('Video play prevented:', err);
+                });
+            } else {
+                bgVideo.pause();
+                if (videoIcon) videoIcon.textContent = '▶';
+                if (videoText) videoText.textContent = 'Paused';
+                videoToggleBtn.classList.add('is-paused');
+            }
+        });
+
+        // Autoplay fallback for mobile browsers that require a first gesture
+        const resumeOnFirstTouch = function() {
+            if (bgVideo.paused) {
+                bgVideo.play().catch(function(){});
+            }
+            window.removeEventListener('touchstart', resumeOnFirstTouch);
+            window.removeEventListener('click', resumeOnFirstTouch);
+        };
+        window.addEventListener('touchstart', resumeOnFirstTouch, { passive: true, once: true });
+        window.addEventListener('click', resumeOnFirstTouch, { once: true });
+    }
 });
 
 </script>
+<?php if ($googleClientId !== ''): ?>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<?php endif; ?>
 <script>
-window.KICKSTART_FIREBASE_CONFIG = <?= json_encode($firebaseWebConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+window.KICKSTART_GOOGLE_CLIENT_ID = <?= json_encode($googleClientId) ?>;
 window.startKickstartOAuth = function (provider, mode, button) {
-    if (typeof window.kickstartFirebaseOAuth !== 'function') {
-        window.alert('Google and Facebook sign-in is loading. Please try again.');
+    if (provider !== 'google') return false;
+    if (!window.KICKSTART_GOOGLE_CLIENT_ID) {
+        window.alert('Google Sign-In is not configured yet. Add your Google Client ID in backend/google_config.php.');
         return false;
     }
-    window.kickstartFirebaseOAuth(provider, mode, button);
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        window.alert('Google Sign-In is still loading. Please try again in a moment.');
+        return false;
+    }
+
+    const origHtml = button ? button.innerHTML : '';
+    const setBtnLoading = function (loading) {
+        if (!button) return;
+        button.style.pointerEvents = loading ? 'none' : '';
+        button.style.opacity = loading ? '0.7' : '';
+        if (loading) {
+            button.innerHTML = '<span class="oauth-loading-dot"></span> Connecting to Google...';
+        } else {
+            button.innerHTML = origHtml;
+        }
+    };
+
+    const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: window.KICKSTART_GOOGLE_CLIENT_ID,
+        scope: 'openid email profile',
+        callback: async function (tokenResponse) {
+            if (!tokenResponse || !tokenResponse.access_token) {
+                setBtnLoading(false);
+                return;
+            }
+            setBtnLoading(true);
+            try {
+                const roleSelect = document.querySelector('#signupForm select[name="role"]');
+                const selectedRole = (mode === 'signup' && roleSelect) ? roleSelect.value : 'player';
+                const res = await fetch('../backend/oauth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        accessToken: tokenResponse.access_token,
+                        mode: mode || 'signin',
+                        role: selectedRole
+                    })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    window.location.href = data.redirect || 'index.php';
+                } else {
+                    setBtnLoading(false);
+                    window.alert((data && data.error) ? data.error : 'Google sign-in failed.');
+                }
+            } catch (err) {
+                setBtnLoading(false);
+                window.alert('Network error during Google sign-in.');
+            }
+        }
+    });
+
+    tokenClient.requestAccessToken({ prompt: 'select_account' });
     return false;
 };
 </script>
-<script type="module" src="firebase-auth.js?v=<?= time() ?>"></script>
 <style>
 .oauth-loading-dot {
     display: inline-block;

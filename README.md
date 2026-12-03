@@ -1,6 +1,6 @@
-# ⚽ Kickstart Football Academy
+# ⚽ MSU-ZS Football Academy
 
-Kickstart Football Academy is a modern, gamified web and mobile football training platform designed for youth players, coaches, and administrators. It features interactive tactical pitch planning, tier progression, drills, real-time messaging, and Firebase-powered real-time synchronization.
+MSU-ZS Football Academy (Mindanao State University - Zamboanga Sibugay) is a modern, gamified web and mobile football training platform designed for youth players, academy coaches, and administrators. It features interactive tactical pitch planning, tier progression, drills, real-time messaging, and Firebase-powered real-time synchronization.
 
 ---
 

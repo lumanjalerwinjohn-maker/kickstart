@@ -1,9 +1,6 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/auth.php';
-require_once __DIR__ . '/firestore_db.php';
-
-$firestore = new FirestoreDB();
 
 // Authentication check
 if (!isset($_SESSION['user_id'])) {

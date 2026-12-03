@@ -16,6 +16,8 @@ firebase-debug.log*
 *.key
 *.pem
 serviceAccountKey.json
+backend/db_config.php
+backend/mail_config.php
 
 # Operating System files
 .DS_Store

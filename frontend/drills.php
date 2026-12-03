@@ -20,9 +20,9 @@ $pendingReq = getPendingLevelRequest($conn, $userId);
 $saveMsg = '';
 $errMsg  = '';
 
-/* ─────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    HANDLE TRAINING EVIDENCE SUBMISSION
-───────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
     $targetTier = trim($_POST['target_tier'] ?? '');
     $targetRank = getTierRank($targetTier);
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
         if (!$uploadRes['success']) {
             $errMsg = $uploadRes['error'];
         } elseif (!$conn) {
-            $errMsg = "Database connection unavailable. Please ensure MySQL is running.";
+            $errMsg = "Database connection unavailable. Please try again later.";
         } else {
             $stmtSub = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
             $stmtSub->bind_param("issss", $userId, $targetTier, $uploadRes['filename'], $uploadRes['type'], $playerNote);
@@ -150,9 +150,9 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Training Drills — Kickstart Football</title>
+    <title>Training Drills — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .filter-tabs {
             display: flex;

@@ -20,22 +20,29 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kickstart Football Academy — Remote Training Platform</title>
+    <title>Kickstart — Training Platform</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #071510;
-            --green: #b8ff65;
-            --green-hover: #9ee64b;
-            --mint: #74e6bd;
-            --dark-green: #0e2a21;
-            --glass-bg: rgba(14, 33, 26, 0.72);
-            --glass-card: rgba(18, 42, 33, 0.65);
-            --border: rgba(223, 255, 235, 0.13);
-            --text: #f5fff8;
-            --text-light: #e5f3eb;
-            --text-muted: #8fa89b;
+            --bg-dark: #0f050b;
+            --primary-maroon: #681333;
+            --maroon-dark: #450c21;
+            --maroon-glow: rgba(122, 23, 62, 0.45);
+            --gold: #f3b233;
+            --gold-hover: #e29f1d;
+            --gold-glow: rgba(243, 178, 51, 0.35);
+            --teal: #0d9488;
+            --mint: #2dd4bf;
+            --green: #f3b233;
+            --green-hover: #e29f1d;
+            --dark-green: #250713;
+            --glass-bg: rgba(26, 10, 19, 0.78);
+            --glass-card: rgba(32, 12, 24, 0.72);
+            --border: rgba(243, 178, 51, 0.16);
+            --text: #fff6f8;
+            --text-light: #fbebf1;
+            --text-muted: #c29da9;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html { scroll-behavior: smooth; }
@@ -47,7 +54,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             -webkit-font-smoothing: antialiased;
         }
 
-        /* ── Animated Background ── */
+        /* â”€â”€ Animated Background â”€â”€ */
         .bg-grid {
             position: fixed;
             inset: 0;
@@ -69,7 +76,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 30%, transparent 70%);
         }
 
-        /* ── Navbar ── */
+        /* â”€â”€ Navbar â”€â”€ */
         .navbar {
             position: fixed;
             top: 0;
@@ -165,7 +172,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             transform: translateY(-1px);
         }
 
-        /* ── Hero ── */
+        /* â”€â”€ Hero â”€â”€ */
         .hero {
             position: relative;
             z-index: 1;
@@ -310,7 +317,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             margin-top: 4px;
         }
 
-        /* ── Features Section ── */
+        /* â”€â”€ Features Section â”€â”€ */
         .section {
             position: relative;
             z-index: 1;
@@ -385,7 +392,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             line-height: 1.6;
         }
 
-        /* ── How It Works ── */
+        /* â”€â”€ How It Works â”€â”€ */
         .steps-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -432,7 +439,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             line-height: 1.6;
         }
 
-        /* ── Testimonials ── */
+        /* â”€â”€ Testimonials â”€â”€ */
         .testimonials-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -476,7 +483,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             color: var(--text-muted);
         }
 
-        /* ── CTA Section ── */
+        /* â”€â”€ CTA Section â”€â”€ */
         .cta-section {
             position: relative;
             z-index: 1;
@@ -506,7 +513,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             line-height: 1.6;
         }
 
-        /* ── Footer ── */
+        /* â”€â”€ Footer â”€â”€ */
         .footer {
             position: relative;
             z-index: 1;
@@ -523,7 +530,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             text-decoration: none;
         }
 
-        /* ── Mobile Menu ── */
+        /* â”€â”€ Mobile Menu â”€â”€ */
         .mobile-menu-btn {
             display: none;
             background: none;
@@ -534,7 +541,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             padding: 4px;
         }
 
-        /* ── Responsive ── */
+        /* â”€â”€ Responsive â”€â”€ */
         @media (max-width: 768px) {
             .navbar { padding: 14px 20px; }
             .nav-links { display: none; }
@@ -559,7 +566,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
             .navbar-brand .brand-text { font-size: 17px; }
         }
 
-        /* ── Animations ── */
+        /* â”€â”€ Animations â”€â”€ */
         .fade-up {
             opacity: 0;
             transform: translateY(30px);
@@ -596,7 +603,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
 <div class="floating-ball" style="top:60%;right:8%">⚽</div>
 <div class="floating-ball" style="top:80%;left:25%">⚽</div>
 
-<!-- ── Navbar ── -->
+<!-- â”€â”€ Navbar â”€â”€ -->
 <nav class="navbar">
     <a href="#" class="navbar-brand">
         <div class="logo-icon">K</div>
@@ -612,11 +619,11 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     <div class="nav-cta">
         <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn-login">Log In</a>
         <a href="<?= htmlspecialchars($signupUrl) ?>" class="btn-signup">Sign Up Free</a>
-        <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('show')" aria-label="Menu">☰</button>
+        <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('show')" aria-label="Menu">â˜°</button>
     </div>
 </nav>
 
-<!-- ── Hero ── -->
+<!-- â”€â”€ Hero â”€â”€ -->
 <section class="hero">
     <div class="hero-content fade-up">
         <div class="hero-badge">
@@ -626,7 +633,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
 
         <h1>
             Train Smarter with<br>
-            <span class="highlight">Kickstart Academy</span>
+            <span class="highlight">Kickstart</span>
         </h1>
 
         <p>
@@ -663,7 +670,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     </div>
 </section>
 
-<!-- ── Features ── -->
+<!-- â”€â”€ Features â”€â”€ -->
 <section class="section" id="features">
     <div class="section-label fade-up">Platform Features</div>
     <h2 class="section-title fade-up">Everything You Need to Level Up</h2>
@@ -703,7 +710,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     </div>
 </section>
 
-<!-- ── How It Works ── -->
+<!-- â”€â”€ How It Works â”€â”€ -->
 <section class="section" id="how-it-works">
     <div class="section-label fade-up">How It Works</div>
     <h2 class="section-title fade-up">Start Training in 4 Simple Steps</h2>
@@ -729,7 +736,7 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     </div>
 </section>
 
-<!-- ── Testimonials ── -->
+<!-- â”€â”€ Testimonials â”€â”€ -->
 <section class="section" id="testimonials">
     <div class="section-label fade-up">What Players Say</div>
     <h2 class="section-title fade-up">Trusted by Athletes & Coaches</h2>
@@ -769,11 +776,11 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     </div>
 </section>
 
-<!-- ── CTA ── -->
+<!-- â”€â”€ CTA â”€â”€ -->
 <section class="cta-section">
     <div class="cta-box fade-up">
-        <h2>Ready to Kickstart Your Training?</h2>
-        <p>Join Kickstart Football Academy and start your remote training journey today. It's free to get started.</p>
+        <h2>Ready to Elevate Your Training?</h2>
+        <p>Join Kickstart and start your remote training journey today. It's free to get started.</p>
         <div class="hero-actions">
             <a href="<?= htmlspecialchars($signupUrl) ?>" class="btn-hero-primary">⚽ Sign Up Now — It's Free</a>
             <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn-hero-secondary">Already a member? Log In</a>
@@ -781,9 +788,9 @@ $signupUrl = 'login.php' . ($redirect ? $redirect . '&' : '?') . 'tab=signup';
     </div>
 </section>
 
-<!-- ── Footer ── -->
+<!-- â”€â”€ Footer â”€â”€ -->
 <footer class="footer">
-    <p>&copy; <?= date('Y') ?> Kickstart Football Academy. Built with ⚽ for remote training.</p>
+    <p>&copy; <?= date('Y') ?> Kickstart. LEARN / PRACTICE / IMPROVE.</p>
 </footer>
 
 <script>

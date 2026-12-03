@@ -111,30 +111,34 @@ textarea {
 @media (max-width: 768px) {
     .topbar {
         height: auto;
-        min-height: 64px;
-        padding: 10px 14px 10px 64px;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .topbar-custom,
-    .topbar-stats {
-        flex-wrap: wrap;
-        min-width: 0;
-    }
-
-    .topbar-custom {
-        gap: 10px;
-    }
-
-    .topbar-stats {
-        justify-content: flex-start;
+        min-height: 60px;
+        padding: 10px 14px 10px 62px;
+        flex-wrap: nowrap;
         gap: 8px;
     }
 
+    .topbar-custom {
+        width: 100%;
+        flex-wrap: nowrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .topbar-stats {
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        flex-shrink: 0;
+    }
+
     .topbar-pill {
-        padding: 6px 10px;
-        font-size: 12px;
+        padding: 5px 9px;
+        font-size: 11.5px;
+        white-space: nowrap;
     }
 
     .content {
@@ -244,23 +248,53 @@ textarea {
     }
 
     .topbar {
-        padding-right: 12px;
+        padding: 8px 12px 8px 58px;
     }
 
-    .topbar-name {
-        max-width: 125px;
+    .topbar-custom {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .breadcrumb {
+        font-size: 13px;
+        min-width: 0;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
 
-    .topbar-custom {
-        align-items: flex-start;
-        flex-direction: column;
+    .breadcrumb > span:first-child,
+    .breadcrumb > span:nth-child(2) {
+        display: none;
     }
 
     .topbar-stats {
-        width: 100%;
+        width: auto;
+        gap: 5px;
+    }
+
+    .topbar-pill {
+        padding: 5px 8px;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .topbar-user {
+        padding: 3px 8px 3px 4px;
+        gap: 6px;
+    }
+
+    .topbar-avatar {
+        width: 26px;
+        height: 26px;
+        font-size: 10.5px;
+    }
+
+    .topbar-name {
+        display: none;
     }
 
     .hero-banner-new,

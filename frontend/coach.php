@@ -13,6 +13,16 @@ if ($user['role'] !== 'coach' && $user['role'] !== 'admin') {
 $coachId = (int)$user['id'];
 $notice = '';
 
+$coachFullName = trim($user['full_name'] ?? '');
+if (empty($coachFullName)) {
+    $coachFullName = trim($user['username'] ?? 'Coach');
+}
+if (stripos($coachFullName, 'coach') === 0) {
+    $welcomeCoachTitle = 'Welcome, ' . htmlspecialchars($coachFullName);
+} else {
+    $welcomeCoachTitle = 'Welcome, Coach ' . htmlspecialchars($coachFullName);
+}
+
 // Handle Level Request Approval or Rejection
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_request'])) {
     $reqId = (int)$_POST['request_id'];
@@ -137,12 +147,14 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coach Roster &amp; Player Tracking — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .coach-welcome-card {
-            background: radial-gradient(circle at 85% 50%, rgba(184, 255, 101, 0.15), transparent 55%),
-                        linear-gradient(135deg, #0d3121 0%, #081d14 100%);
-            border: 1px solid rgba(184, 255, 101, 0.25);
+            background: radial-gradient(circle at 85% 50%, rgba(243, 178, 51, 0.22), transparent 55%),
+                        linear-gradient(135deg, rgba(104, 19, 51, 0.82) 0%, rgba(35, 10, 20, 0.9) 100%);
+            border: 1px solid rgba(243, 178, 51, 0.35);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
             border-radius: 24px;
             padding: 30px 34px;
             margin-bottom: 24px;
@@ -151,7 +163,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             justify-content: space-between;
             gap: 20px;
             flex-wrap: wrap;
-            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.45);
         }
 
         .coach-welcome-title {
@@ -166,38 +178,38 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            background: var(--green);
-            color: #071510;
+            background: linear-gradient(90deg, #f3b233, #fbbf24);
+            color: #0c0409;
             font-weight: 800;
             font-size: 13.5px;
             padding: 12px 22px;
             border-radius: 20px;
             text-decoration: none;
-            box-shadow: 0 8px 24px rgba(184, 255, 101, 0.3);
+            box-shadow: 0 8px 24px rgba(243, 178, 51, 0.35);
             transition: all 0.2s ease;
         }
         .coach-action-btn:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 28px rgba(184, 255, 101, 0.45);
+            box-shadow: 0 12px 28px rgba(243, 178, 51, 0.5);
         }
 
         .roster-table {
             width: 100%;
             border-collapse: collapse;
-            background: rgba(14, 33, 26, 0.7);
-            border: 1px solid var(--border);
+            background: rgba(26, 10, 20, 0.78);
+            border: 1px solid rgba(243, 178, 51, 0.2);
             border-radius: 18px;
             overflow: hidden;
             backdrop-filter: blur(14px);
         }
         .roster-table th {
-            background: rgba(0,0,0,0.3);
-            color: var(--text-muted);
+            background: rgba(45, 12, 28, 0.6);
+            color: var(--gold);
             font-size: 11.5px;
             font-weight: 800;
             text-align: left;
             padding: 14px 18px;
-            border-bottom: 1px solid var(--border);
+            border-bottom: 1px solid rgba(243, 178, 51, 0.2);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -209,7 +221,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             vertical-align: middle;
         }
         .roster-table tr:hover td {
-            background: rgba(184, 255, 101, 0.04);
+            background: rgba(243, 178, 51, 0.04);
         }
 
         .player-cell {
@@ -222,14 +234,14 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             height: 38px;
             border-radius: 50%;
             overflow: hidden;
-            background: rgba(184, 255, 101, 0.15);
-            border: 2px solid var(--green);
+            background: rgba(243, 178, 51, 0.16);
+            border: 2px solid var(--gold);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 14px;
             font-weight: 800;
-            color: var(--green);
+            color: var(--gold);
             flex-shrink: 0;
         }
         .player-thumb img {
@@ -239,8 +251,8 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
 
         .req-card {
-            background: rgba(14, 33, 26, 0.7);
-            border: 1px solid rgba(184, 255, 101, 0.3);
+            background: rgba(26, 10, 20, 0.8);
+            border: 1px solid rgba(243, 178, 51, 0.35);
             border-radius: 18px;
             padding: 22px;
             margin-bottom: 16px;
@@ -254,8 +266,8 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
 
         .btn-approve {
-            background: var(--green);
-            color: #071510;
+            background: linear-gradient(90deg, #f3b233, #fbbf24);
+            color: #0c0409;
             border: none;
             font-size: 12.5px;
             font-weight: 800;
@@ -265,7 +277,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             transition: all 0.2s;
         }
         .btn-approve:hover {
-            box-shadow: 0 4px 14px rgba(184, 255, 101, 0.4);
+            box-shadow: 0 4px 14px rgba(243, 178, 51, 0.45);
         }
         .btn-reject {
             background: rgba(239, 68, 68, 0.2);
@@ -288,7 +300,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
         .mini-progress-bar {
             height: 100%;
-            background: linear-gradient(90deg, var(--green), #fef08a);
+            background: linear-gradient(90deg, #f3b233, #fbbf24);
             border-radius: 10px;
         }
 
@@ -325,19 +337,19 @@ include __DIR__ . '/sidebar.php';
     <div class="main">
 
         <header class="topbar">
-            <span style="font-size:14px;font-weight:800;color:var(--green);margin-right:auto;">
+            <span style="font-size:14px;font-weight:800;color:var(--gold);margin-right:auto;">
                 🏆 Coach Control Room &bull; Academy Roster &amp; Progression
             </span>
 
             <div class="topbar-user topbar-user-static">
                 <div class="topbar-avatar">
                     <?php if ($profilePicSrc): ?>
-                        <img src="<?= $profilePicSrc ?>" alt="<?= htmlspecialchars($user['full_name']) ?>">
+                        <img src="<?= $profilePicSrc ?>" alt="<?= htmlspecialchars($coachFullName) ?>">
                     <?php else: ?>
                         <span><?= htmlspecialchars($user['avatar'] ?: 'C') ?></span>
                     <?php endif; ?>
                 </div>
-                <span class="topbar-name"><?= htmlspecialchars(explode(' ', $user['full_name'])[0]) ?></span>
+                <span class="topbar-name"><?= htmlspecialchars($coachFullName) ?></span>
             </div>
         </header>
 
@@ -352,10 +364,10 @@ include __DIR__ . '/sidebar.php';
             <!-- Coach Welcome & Interactive Pitch Banner -->
             <div class="coach-welcome-card">
                 <div>
-                    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);margin-bottom:4px;">
+                    <div style="font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:4px;">
                         TACTICAL PLAYBOOK &amp; TEAM MANAGEMENT
                     </div>
-                    <div class="coach-welcome-title">Welcome, Coach <?= htmlspecialchars(explode(' ', $user['full_name'])[0]) ?></div>
+                    <div class="coach-welcome-title"><?= $welcomeCoachTitle ?></div>
                     <p style="font-size:13.5px;color:var(--text-light);max-width:540px;">
                         Review academy players' completed drills, evaluate level requests, and design matchday strategies on the interactive pitch.
                     </p>
@@ -388,17 +400,17 @@ include __DIR__ . '/sidebar.php';
                     <div>
                         <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
                             <span><?= htmlspecialchars($req['full_name']) ?></span>
-                            <span style="font-size:13px;color:var(--green);font-weight:600;">(@<?= htmlspecialchars($req['username']) ?>)</span>
-                            <a href="chat.php?user=<?= $req['user_id'] ?>" style="color:var(--green);font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(184,255,101,0.12);border:1px solid rgba(184,255,101,0.3);padding:2px 8px;border-radius:12px;display:inline-flex;align-items:center;gap:3px;" title="Chat with player remotely">
+                            <span style="font-size:13px;color:var(--gold);font-weight:600;">(@<?= htmlspecialchars($req['username']) ?>)</span>
+                            <a href="chat.php?user=<?= $req['user_id'] ?>" style="color:#2dd4bf;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(13,148,136,0.18);border:1px solid rgba(13,148,136,0.4);padding:2px 8px;border-radius:12px;display:inline-flex;align-items:center;gap:3px;" title="Chat with player remotely">
                                 💬 Chat
                             </a>
                         </div>
                         <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
-                            Position: <?= htmlspecialchars($req['position']) ?> &bull; Current Tier: <span style="color:var(--green);font-weight:700;"><?= htmlspecialchars($req['unlocked_tier'] ?? 'Easy') ?></span> &bull; XP: <?= (int)$req['xp'] ?>
+                            Position: <?= htmlspecialchars($req['position']) ?> &bull; Current Tier: <span style="color:var(--gold);font-weight:700;"><?= htmlspecialchars($req['unlocked_tier'] ?? 'Easy') ?></span> &bull; XP: <?= (int)$req['xp'] ?>
                             <?php if (!empty($req['phone'])): ?> &bull; 📱 <span style="color:#fff;"><?= htmlspecialchars($req['phone']) ?></span><?php endif; ?>
                             <?php if (!empty($req['address'])): ?> &bull; 📍 <span style="color:#fff;"><?= htmlspecialchars($req['address']) ?></span><?php endif; ?>
                         </div>
-                        <div style="background:rgba(184,255,101,0.1);padding:6px 12px;border-radius:8px;font-size:13px;display:inline-block;color:#dcfce7;border:1px solid rgba(184,255,101,0.25);margin-bottom:10px;">
+                        <div style="background:rgba(243,178,51,0.14);padding:6px 12px;border-radius:8px;font-size:13px;display:inline-block;color:#fef08a;border:1px solid rgba(243,178,51,0.3);margin-bottom:10px;">
                             Requested Unlock: <strong><?= htmlspecialchars($req['requested_level']) ?> (<?= $reqTier ?>)</strong>
                         </div>
 
@@ -425,7 +437,7 @@ include __DIR__ . '/sidebar.php';
                             </div>
                         <?php else: ?>
                             <div style="font-size:12px;color:var(--text-muted);margin-top:6px;font-style:italic;">
-                                ℹ No media evidence attached.
+                                â„¹ No media evidence attached.
                             </div>
                         <?php endif; ?>
 
@@ -520,17 +532,17 @@ include __DIR__ . '/sidebar.php';
                                 </div>
                             </td>
                             <td>
-                                <span class="badge badge-not-started"><?= htmlspecialchars($p['position']) ?> (#<?= (int)$p['jersey_number'] ?>)</span>
+                                <span class="badge badge-not-started"><?= htmlspecialchars($p['position'] ?? 'Midfielder') ?> (#<?= (int)($p['jersey_number'] ?? 0) ?>)</span>
                             </td>
-                            <td style="color:#dcfce7;font-weight:600;">
-                                <?= htmlspecialchars($p['level_name']) ?>
+                            <td style="color:#fef3c7;font-weight:600;">
+                                <?= htmlspecialchars($p['level_name'] ?? 'Level 1: First Touches') ?>
                                 <span class="badge badge-completed" style="font-size:10px;margin-left:6px;padding:2px 8px;">
                                     Tier: <?= htmlspecialchars($p['unlocked_tier'] ?? 'Easy') ?>
                                 </span>
                             </td>
                             <td>
-                                <strong style="color:var(--green);">⭐ <?= (int)$p['xp'] ?> XP</strong>
-                                <small style="display:block;color:var(--text-muted);font-size:11px;">🔥 <?= (int)$p['streak_days'] ?>d streak</small>
+                                <strong style="color:var(--gold);">⭐ <?= (int)($p['xp'] ?? 0) ?> XP</strong>
+                                <small style="display:block;color:var(--text-muted);font-size:11px;">🔥 <?= (int)($p['streak_days'] ?? 0) ?>d streak</small>
                             </td>
                             <td>
                                 <div style="display:flex;align-items:center;justify-content:space-between;width:110px;">
@@ -549,7 +561,7 @@ include __DIR__ . '/sidebar.php';
                                         Inspect
                                     </button>
                                     <button type="button" class="tool-btn" style="padding:6px 10px;font-size:11.5px;"
-                                            onclick="openPlayerModal(<?= $p['id'] ?>, '<?= addslashes($p['full_name']) ?>', '<?= addslashes($p['level_name']) ?>', '<?= addslashes($p['unlocked_tier'] ?? 'Easy') ?>')">
+                                            onclick="openPlayerModal(<?= (int)$p['id'] ?>, '<?= addslashes($p['full_name'] ?? '') ?>', '<?= addslashes($p['level_name'] ?? 'Level 1: First Touches') ?>', '<?= addslashes($p['unlocked_tier'] ?? 'Easy') ?>')">
                                         Promote &rarr;
                                     </button>
                                     <a href="chat.php?user=<?= $p['id'] ?>" class="tool-btn" style="padding:6px 10px;font-size:11.5px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:rgba(45,212,191,0.15);border-color:rgba(45,212,191,0.3);color:#2dd4bf;" title="Chat remotely with <?= htmlspecialchars($p['full_name']) ?>">

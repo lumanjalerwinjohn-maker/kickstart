@@ -21,9 +21,9 @@ $rejectedReq = getLatestRejectedRequest($conn, $userId);
 $saveMsg = '';
 $errMsg  = '';
 
-/* ─────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    HANDLE TRAINING EVIDENCE SUBMISSION
-───────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
     $targetTier = trim($_POST['target_tier'] ?? '');
     $targetRank = getTierRank($targetTier);
@@ -44,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
         if (!$uploadRes['success']) {
             $errMsg = $uploadRes['error'];
         } elseif (!$conn) {
-            $errMsg = "Database connection unavailable. Please ensure MySQL is running.";
+            $errMsg = "Database connection unavailable. Please try again later.";
         } else {
             $stmtSub = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
             $stmtSub->bind_param("issss", $userId, $targetTier, $uploadRes['filename'], $uploadRes['type'], $playerNote);
@@ -61,9 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
 $catFilter  = $_GET['category'] ?? 'All';
 $diffFilter = $_GET['difficulty'] ?? 'All';
 
-/* ─────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    TIME & VIDEO CONFIGURATION
-───────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 $timeMap = [
     1 => "5 min", 2 => "7 min", 3 => "6 min", 4 => "8 min", 5 => "10 min",
     6 => "12 min", 7 => "10 min", 8 => "8 min", 9 => "9 min", 10 => "11 min",
@@ -113,9 +113,9 @@ $equipmentMap = [
     18 => "Solid Wall (3m distance), Chalk/Tape Target (60x30cm), 1 Ball"
 ];
 
-/* ─────────────────────────────────────────────
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    QUERY LESSONS
-───────────────────────────────────────────── */
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 $whereClauses = [];
 $params = [$userId];
 $types = "i";
@@ -199,7 +199,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beginner Football Lessons — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .filter-tabs {
             display: flex;
@@ -1057,7 +1057,7 @@ function setModalBtn(done) {
         btn.textContent = '✓ Completed (Tap to undo)';
         btn.className = 'btn-mark done';
     } else {
-        btn.textContent = '○ Mark as Completed (+35 XP)';
+        btn.textContent = 'â—‹ Mark as Completed (+35 XP)';
         btn.className = 'btn-mark not-done';
     }
 }

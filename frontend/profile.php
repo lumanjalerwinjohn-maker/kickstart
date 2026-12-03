@@ -201,7 +201,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Player Profile — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .profile-layout {
             display: grid;
@@ -215,9 +215,9 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 
         /* Kit & Identity Card */
         .kit-card {
-            background: radial-gradient(circle at 50% 20%, rgba(36, 229, 131, 0.15), transparent 70%),
-                        linear-gradient(155deg, #0e2a21 0%, #061510 100%);
-            border: 1px solid var(--border);
+            background: radial-gradient(circle at 50% 20%, rgba(243, 178, 51, 0.2), transparent 70%),
+                        linear-gradient(155deg, rgba(104, 19, 51, 0.88) 0%, rgba(35, 10, 20, 0.94) 100%);
+            border: 1px solid rgba(243, 178, 51, 0.32);
             border-radius: 24px;
             padding: 32px 24px;
             color: #fff;
@@ -225,9 +225,10 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             flex-direction: column;
             align-items: center;
             text-align: center;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
             position: relative;
             backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
         }
 
         /* Avatar / Picture Circle */
@@ -241,15 +242,15 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             height: 130px;
             border-radius: 50%;
             overflow: hidden;
-            border: 3.5px solid var(--green);
-            background: linear-gradient(135deg, #103828, #071a13);
+            border: 3.5px solid var(--gold);
+            background: linear-gradient(135deg, #450c21, #250713);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 48px;
             font-weight: 800;
-            color: var(--green);
-            box-shadow: 0 0 30px rgba(184, 255, 101, 0.25);
+            color: var(--gold);
+            box-shadow: 0 0 30px rgba(243, 178, 51, 0.35);
         }
 
         .profile-picture-circle img {
@@ -262,16 +263,16 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             position: absolute;
             bottom: 2px;
             right: 2px;
-            background: var(--green);
-            color: #071510;
-            border: 2px solid #061510;
+            background: var(--gold);
+            color: #0c0409;
+            border: 2px solid #250713;
             border-radius: 50%;
             width: 38px;
             height: 38px;
             display: grid;
             place-items: center;
             cursor: pointer;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
             transition: transform 0.2s;
         }
         .btn-upload-pic:hover {
@@ -294,13 +295,13 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            background: rgba(184, 255, 101, 0.15);
-            color: var(--green);
+            background: rgba(243, 178, 51, 0.16);
+            color: var(--gold);
             font-size: 12px;
             font-weight: 800;
             padding: 4px 14px;
             border-radius: 20px;
-            border: 1px solid rgba(184, 255, 101, 0.3);
+            border: 1px solid rgba(243, 178, 51, 0.35);
             margin-bottom: 22px;
         }
 
@@ -308,14 +309,14 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         .kit-jersey-mock {
             width: 90px;
             height: 105px;
-            background: linear-gradient(135deg, #104e33, #092e1e);
-            border: 2px solid var(--green);
+            background: linear-gradient(135deg, #681333, #3d091c);
+            border: 2px solid var(--gold);
             border-radius: 12px 12px 20px 20px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             margin-bottom: 20px;
             position: relative;
         }
@@ -324,7 +325,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             top: 0;
             width: 32px;
             height: 8px;
-            border-bottom: 2px solid rgba(255,255,255,0.7);
+            border-bottom: 2px solid var(--gold);
             border-radius: 0 0 14px 14px;
         }
         .kit-num-disp {
@@ -366,12 +367,13 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
 
         /* Edit Form Card */
         .edit-card {
-            background: rgba(14, 33, 26, 0.75);
+            background: rgba(26, 10, 20, 0.82);
             border: 1px solid var(--border);
             border-radius: 24px;
             padding: 32px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.45);
             backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
         }
         .edit-card h3 {
             font-family: 'Outfit', sans-serif;
@@ -412,11 +414,11 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             transition: border-color .2s;
         }
         .form-field:focus {
-            border-color: var(--green);
-            background: rgba(184, 255, 101, 0.03);
+            border-color: var(--gold);
+            background: rgba(243, 178, 51, 0.05);
         }
         .form-field option {
-            background: #0e2a21;
+            background: #250713;
             color: #fff;
         }
 
@@ -430,8 +432,8 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
 
         .btn-save {
-            background: var(--green);
-            color: #081512;
+            background: linear-gradient(90deg, #f3b233, #fbbf24);
+            color: #0c0409;
             border: none;
             font-size: 14px;
             font-weight: 800;
@@ -441,18 +443,18 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            box-shadow: 0 8px 20px rgba(184, 255, 101, 0.2);
+            box-shadow: 0 8px 20px rgba(243, 178, 51, 0.3);
             transition: transform .15s, box-shadow .15s;
         }
         .btn-save:hover {
             transform: translateY(-2px);
-            box-shadow: 0 12px 26px rgba(184, 255, 101, 0.35);
+            box-shadow: 0 12px 26px rgba(243, 178, 51, 0.45);
         }
 
         .alert-ok {
-            background: rgba(46, 158, 91, 0.2);
-            border: 1px solid rgba(46, 158, 91, 0.5);
-            color: #6ee7b7;
+            background: rgba(13, 148, 136, 0.2);
+            border: 1px solid rgba(13, 148, 136, 0.5);
+            color: #5eead4;
             padding: 12px 16px;
             border-radius: 12px;
             font-size: 13px;
@@ -489,8 +491,8 @@ include __DIR__ . '/sidebar.php';
     <div class="main">
 
         <header class="topbar">
-            <span style="font-size:14px;font-weight:700;color:var(--green);margin-right:auto;">
-                <?= $isCoach ? '👤 Coach Profile' : '👤 Player Profile' ?>
+            <span style="font-size:14px;font-weight:700;color:var(--gold);margin-right:auto;">
+                <?= $user['role'] === 'admin' ? '🛡️ Admin Profile' : ($isCoach ? '👤 Coach Profile' : '👤 Player Profile') ?>
             </span>
             <div class="topbar-user topbar-user-static">
                 <div class="topbar-avatar">
@@ -544,33 +546,33 @@ include __DIR__ . '/sidebar.php';
                     <span class="kit-pos">
                         <?= $isCoach ? '📋' : '⚽' ?> <?= htmlspecialchars($user['position']) ?>
                         <?php if (!$isCoach): ?>
-                            &bull; No. <?= (int)$user['jersey_number'] ?>
+                            &bull; No. <?= (int)($user['jersey_number'] ?? 10) ?>
                         <?php endif; ?>
                     </span>
 
                     <!-- Mock Jersey -->
                     <div class="kit-jersey-mock">
                         <div class="kit-collar"></div>
-                        <div class="kit-num-disp"><?= (int)$user['jersey_number'] ?></div>
+                        <div class="kit-num-disp"><?= (int)($user['jersey_number'] ?? 10) ?></div>
                     </div>
 
                     <!-- Meta Stats Grid -->
                     <div class="kit-meta" style="grid-template-columns: 1fr 1fr 1fr;">
                         <div class="km-box">
                             <small>Preferred Foot</small>
-                            <strong><?= htmlspecialchars($user['preferred_foot']) ?></strong>
+                            <strong><?= htmlspecialchars($user['preferred_foot'] ?? 'Right') ?></strong>
                         </div>
                         <div class="km-box">
                             <small><?= $isCoach ? 'Role' : 'Unlocked Tier' ?></small>
-                            <strong style="color:var(--green);"><?= $isCoach ? 'Academy Coach' : htmlspecialchars($userTier) ?></strong>
+                            <strong style="color:var(--gold);"><?= (($user['role'] ?? 'player') === 'admin') ? 'Academy Administrator' : ($isCoach ? 'Academy Coach' : htmlspecialchars($userTier)) ?></strong>
                         </div>
                         <div class="km-box">
                             <small><?= $isCoach ? 'Level' : 'Player Level' ?></small>
-                            <strong><?= htmlspecialchars($user['level_name']) ?></strong>
+                            <strong><?= htmlspecialchars($user['level_name'] ?? 'Academy Member') ?></strong>
                         </div>
                         <div class="km-box">
                             <small>Daily Streak</small>
-                            <strong>🔥 <?= (int)$user['streak_days'] ?> Days</strong>
+                            <strong>🔥 <?= (int)($user['streak_days'] ?? 0) ?> Days</strong>
                         </div>
                         <div class="km-box" style="grid-column: span 2;">
                             <small><?= $isCoach ? 'Experience Level' : 'Total Player XP' ?></small>
@@ -583,11 +585,11 @@ include __DIR__ . '/sidebar.php';
                             <small>Personal Contact &amp; Location</small>
                             <div style="font-size:12.5px;color:#fff;margin-top:5px;display:flex;flex-direction:column;gap:5px;">
                                 <span style="display:flex;align-items:center;gap:6px;">
-                                    <span style="color:var(--green);font-size:14px;">📱</span>
+                                    <span style="color:var(--gold);font-size:14px;">📱</span>
                                     <span><?= !empty($user['phone']) ? htmlspecialchars($user['phone']) : '<span style="color:var(--text-muted);font-style:italic;">No cellphone number available</span>' ?></span>
                                 </span>
                                 <span style="display:flex;align-items:center;gap:6px;">
-                                    <span style="color:var(--green);font-size:14px;">📍</span>
+                                    <span style="color:var(--gold);font-size:14px;">📍</span>
                                     <span><?= !empty($user['address']) ? htmlspecialchars($user['address']) : '<span style="color:var(--text-muted);font-style:italic;">No address available</span>' ?></span>
                                 </span>
                             </div>
@@ -645,7 +647,7 @@ include __DIR__ . '/sidebar.php';
                             <div class="form-row">
                                 <label for="jersey_number">Jersey Number (1–99)</label>
                                 <input type="number" id="jersey_number" name="jersey_number" class="form-field" min="1" max="99"
-                                       value="<?= (int)$user['jersey_number'] ?>" required>
+                                       value="<?= (int)($user['jersey_number'] ?? 10) ?>" required>
                             </div>
                         </div>
 
@@ -657,8 +659,9 @@ include __DIR__ . '/sidebar.php';
                                     $posOptions = $isCoach
                                         ? ['Head Coach', 'Academy Coach', 'Assistant Coach', 'Technical Director', 'Youth Coach', 'Goalkeeper', 'Defender', 'Midfielder', 'Striker']
                                         : ['Goalkeeper', 'Defender', 'Midfielder', 'Striker'];
+                                    $curPos = $user['position'] ?? 'Midfielder';
                                     foreach ($posOptions as $pos): ?>
-                                        <option value="<?= $pos ?>" <?= ($user['position'] === $pos) ? 'selected' : '' ?>>
+                                        <option value="<?= $pos ?>" <?= ($curPos === $pos) ? 'selected' : '' ?>>
                                             <?= $pos ?>
                                         </option>
                                     <?php endforeach; ?>
@@ -667,10 +670,11 @@ include __DIR__ . '/sidebar.php';
 
                             <div class="form-row">
                                 <label for="preferred_foot">Preferred Foot</label>
+                                <?php $curFoot = $user['preferred_foot'] ?? 'Right'; ?>
                                 <select id="preferred_foot" name="preferred_foot" class="form-field">
-                                    <option value="Right" <?= ($user['preferred_foot'] === 'Right') ? 'selected' : '' ?>>Right Foot</option>
-                                    <option value="Left" <?= ($user['preferred_foot'] === 'Left') ? 'selected' : '' ?>>Left Foot</option>
-                                    <option value="Both" <?= ($user['preferred_foot'] === 'Both') ? 'selected' : '' ?>>Both (Ambidextrous)</option>
+                                    <option value="Right" <?= ($curFoot === 'Right') ? 'selected' : '' ?>>Right Foot</option>
+                                    <option value="Left" <?= ($curFoot === 'Left') ? 'selected' : '' ?>>Left Foot</option>
+                                    <option value="Both" <?= ($curFoot === 'Both') ? 'selected' : '' ?>>Both (Ambidextrous)</option>
                                 </select>
                             </div>
                         </div>
@@ -741,7 +745,7 @@ include __DIR__ . '/sidebar.php';
                     <?php if ($canEdit && $user['role'] !== 'coach' && $user['role'] !== 'admin'): ?>
                     <!-- Player Advancement Request Section -->
                     <div style="margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);">
-                        <h4 style="font-size:16px;font-weight:800;color:var(--green);margin-bottom:6px;">
+                        <h4 style="font-size:16px;font-weight:800;color:var(--gold);margin-bottom:6px;">
                             🏅 Request Difficulty Tier Unlock from Coach
                         </h4>
                         <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
@@ -845,7 +849,7 @@ include __DIR__ . '/sidebar.php';
 </div>
 <?php endif; ?>
 <script>
-/* ───── Asynchronous Profile Photo Upload ───── */
+/* â”€â”€â”€â”€â”€ Asynchronous Profile Photo Upload â”€â”€â”€â”€â”€ */
 const profileCrop = {
     image: null,
     objectUrl: null,
@@ -998,7 +1002,7 @@ async function applyProfileCrop() {
     const button = document.getElementById('profileCropApply');
     button.disabled = true;
     button.textContent = 'Saving...';
-    notice.style.color = '#74e6bd';
+    notice.style.color = '#2dd4bf';
     notice.textContent = 'Uploading picture...';
 
     try {

@@ -1,21 +1,35 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap');
 
 /* =========================================================
-   KICKSTART DESIGN SYSTEM — GLASSMORPHISM & FOOTBALL AESTHETIC
+   MINDANAO STATE UNIVERSITY (MSU SIBUGAY) DESIGN SYSTEM
+   PRESTIGE MAROON, ATHLETIC GOLD & OCEAN TEAL
 ========================================================= */
 
 :root {
-    --bg-dark: #071510;
-    --green: #b8ff65;
-    --green-hover: #9ee64b;
-    --mint: #74e6bd;
-    --dark-green: #0e2a21;
-    --glass-bg: rgba(14, 33, 26, 0.72);
-    --glass-card: rgba(18, 42, 33, 0.65);
-    --border: rgba(223, 255, 235, 0.13);
-    --text: #f5fff8;
-    --text-light: #e5f3eb;
-    --text-muted: #8fa89b;
+    --bg-dark: #0f050b;
+    --primary-maroon: #681333;
+    --maroon-dark: #450c21;
+    --maroon-glow: rgba(122, 23, 62, 0.45);
+
+    --gold: #f3b233;
+    --gold-hover: #e29f1d;
+    --gold-glow: rgba(243, 178, 51, 0.35);
+    --gold-gradient: linear-gradient(90deg, #f3b233, #fbbf24);
+
+    --teal: #0d9488;
+    --teal-dark: #082826;
+    --mint: #2dd4bf;
+
+    /* Semantic theme mapping for MSU Brand */
+    --green: #f3b233;
+    --green-hover: #e29f1d;
+    --dark-green: #250713;
+    --glass-bg: rgba(26, 10, 19, 0.78);
+    --glass-card: rgba(32, 12, 24, 0.72);
+    --border: rgba(243, 178, 51, 0.16);
+    --text: #fff6f8;
+    --text-light: #fbebf1;
+    --text-muted: #c29da9;
     --white: #ffffff;
     --sidebar-w: 240px;
 }
@@ -36,15 +50,15 @@ html {
     height: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: rgba(6, 17, 10, 0.6);
+    background: rgba(15, 5, 11, 0.7);
 }
 ::-webkit-scrollbar-thumb {
-    background: rgba(184, 255, 101, 0.25);
+    background: rgba(243, 178, 51, 0.3);
     border-radius: 4px;
     border: 1px solid rgba(255, 255, 255, 0.08);
 }
 ::-webkit-scrollbar-thumb:hover {
-    background: rgba(184, 255, 101, 0.5);
+    background: rgba(243, 178, 51, 0.6);
 }
 
 body {
@@ -52,9 +66,11 @@ body {
     font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
     color: var(--text);
     background:
-        radial-gradient(circle at 10% 20%, rgba(46, 158, 91, 0.18), transparent 45%),
-        radial-gradient(circle at 90% 80%, rgba(116, 230, 189, 0.12), transparent 40%),
-        linear-gradient(145deg, #05120d 0%, #0a2018 50%, #06140e 100%);
+        linear-gradient(rgba(15, 5, 11, 0.65), rgba(20, 7, 16, 0.72)),
+        url('images/dashboard_bg.jpg') center center / cover no-repeat fixed;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
     background-attachment: fixed;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -74,7 +90,7 @@ body {
     position: fixed;
     top: 0;
     left: 0;
-    background: rgba(8, 22, 17, 0.92);
+    background: rgba(20, 8, 16, 0.94);
     backdrop-filter: blur(25px);
     -webkit-backdrop-filter: blur(25px);
     border-right: 1px solid var(--border);
@@ -102,7 +118,7 @@ body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 16px rgba(20, 184, 166, 0.35);
+    box-shadow: 0 4px 16px rgba(104, 19, 51, 0.4);
 }
 
 .sidebar .navigation {
@@ -128,13 +144,15 @@ body {
 
 .sidebar .nav-link:hover {
     color: #fff;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(243, 178, 51, 0.08);
+    border-color: rgba(243, 178, 51, 0.18);
 }
 
 .sidebar .nav-link.active {
-    color: #071510;
-    background: var(--green);
-    box-shadow: 0 4px 18px rgba(184, 255, 101, 0.25);
+    color: #ffffff;
+    background: linear-gradient(135deg, #681333 0%, #8c1945 100%);
+    border: 1px solid rgba(243, 178, 51, 0.45);
+    box-shadow: 0 4px 18px rgba(104, 19, 51, 0.5);
 }
 
 .sidebar .nav-icon {
@@ -173,7 +191,7 @@ body {
 .sidebar-bottom strong {
     font-family: 'Outfit', sans-serif;
     font-size: 13px;
-    color: var(--green);
+    color: var(--gold);
 }
 
 /* Mobile Sidebar & Toggle */
@@ -185,14 +203,14 @@ body {
     width: 42px;
     height: 42px;
     border-radius: 12px;
-    background: rgba(14, 33, 26, 0.92);
-    border: 1px solid var(--border);
-    color: var(--green);
+    background: rgba(26, 9, 20, 0.94);
+    border: 1px solid rgba(243, 178, 51, 0.35);
+    color: var(--gold);
     font-size: 22px;
     line-height: 1;
     cursor: pointer;
     z-index: 200;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.5);
+    box-shadow: 0 4px 18px rgba(0,0,0,0.6);
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
     user-select: none;
@@ -246,7 +264,7 @@ body {
 /* Topbar Header */
 .topbar {
     height: 68px;
-    background: rgba(8, 22, 17, 0.65);
+    background: rgba(20, 8, 16, 0.78);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--border);
@@ -293,7 +311,8 @@ body {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #ff4757;
+    background: #f3b233;
+    box-shadow: 0 0 8px #f3b233;
 }
 
 /* Topbar User Profile */
@@ -317,13 +336,13 @@ body {
     height: 36px;
     border-radius: 50%;
     overflow: hidden;
-    background: var(--green);
-    color: #071510;
+    background: linear-gradient(135deg, #681333, #f3b233);
+    color: #fff;
     display: grid;
     place-items: center;
     font-size: 14px;
     font-weight: 800;
-    border: 2px solid var(--green);
+    border: 2px solid var(--gold);
 }
 .topbar-avatar img {
     width: 100%;
@@ -342,12 +361,12 @@ body {
     top: calc(100% + 8px);
     right: 0;
     min-width: 190px;
-    background: rgba(12, 28, 22, 0.95);
+    background: rgba(26, 9, 20, 0.96);
     backdrop-filter: blur(25px);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 8px;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
     z-index: 110;
 }
 .user-dropdown.open {
@@ -360,15 +379,15 @@ body {
     gap: 10px;
     padding: 10px 14px;
     border-radius: 10px;
-    color: #e5f3eb;
+    color: #fbebf1;
     text-decoration: none;
     font-size: 13px;
     font-weight: 600;
     transition: background 0.15s;
 }
 .user-dropdown a:hover {
-    background: rgba(184, 255, 101, 0.12);
-    color: var(--green);
+    background: rgba(243, 178, 51, 0.14);
+    color: var(--gold);
 }
 .user-dropdown a.logout {
     color: #f87171;
@@ -400,12 +419,13 @@ body {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
     gap: 24px;
-    background: radial-gradient(circle at 10% 20%, rgba(184, 255, 101, 0.18), transparent 60%),
-                linear-gradient(135deg, rgba(20, 52, 38, 0.85), rgba(8, 24, 18, 0.9));
-    border: 1px solid var(--border);
+    background: radial-gradient(circle at 10% 20%, rgba(243, 178, 51, 0.22), transparent 60%),
+                radial-gradient(circle at 90% 80%, rgba(13, 148, 136, 0.25), transparent 60%),
+                linear-gradient(135deg, rgba(86, 14, 40, 0.92), rgba(20, 8, 16, 0.95));
+    border: 1px solid rgba(243, 178, 51, 0.25);
     border-radius: 24px;
     padding: 32px 34px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     backdrop-filter: blur(25px);
     margin-bottom: 30px;
     position: relative;
@@ -448,7 +468,7 @@ body {
 }
 .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--green), #fef08a);
+    background: linear-gradient(90deg, #f3b233, #2dd4bf);
     border-radius: 20px;
     transition: width 0.6s ease;
 }
@@ -458,8 +478,8 @@ body {
     align-items: center;
     gap: 10px;
     padding: 12px 24px;
-    background: var(--green);
-    color: #071510;
+    background: linear-gradient(135deg, #f3b233 0%, #e29f1d 100%);
+    color: #3b0918;
     font-family: inherit;
     font-size: 14px;
     font-weight: 800;
@@ -467,12 +487,12 @@ body {
     text-decoration: none;
     border: none;
     cursor: pointer;
-    box-shadow: 0 8px 22px rgba(184, 255, 101, 0.25);
+    box-shadow: 0 8px 22px rgba(243, 178, 51, 0.35);
     transition: transform 0.2s, box-shadow 0.2s;
 }
 .btn-continue:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(184, 255, 101, 0.35);
+    box-shadow: 0 12px 28px rgba(243, 178, 51, 0.45);
 }
 .btn-continue svg {
     width: 18px;
@@ -546,8 +566,8 @@ body {
 }
 .lesson-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
-    border-color: rgba(184, 255, 101, 0.35);
+    box-shadow: 0 12px 30px rgba(104, 19, 51, 0.4);
+    border-color: rgba(243, 178, 51, 0.45);
 }
 .lesson-card-img {
     width: 100%;
@@ -725,14 +745,14 @@ body {
     animation: fadeIn 0.2s ease;
 }
 .modal-box {
-    background: rgba(14, 33, 26, 0.95);
-    border: 1px solid var(--border);
+    background: rgba(24, 9, 19, 0.96);
+    border: 1px solid rgba(243, 178, 51, 0.25);
     border-radius: 24px;
     max-width: 580px;
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 25px 70px rgba(0,0,0,0.6);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.7);
     position: relative;
 }
 .modal-hero {
@@ -806,8 +826,8 @@ body {
     transition: all 0.2s;
 }
 .btn-mark.not-done {
-    background: var(--green);
-    color: #071510;
+    background: linear-gradient(135deg, #f3b233, #e29f1d);
+    color: #3b0918;
 }
 .btn-mark.done {
     background: rgba(34, 197, 94, 0.2);
@@ -834,3 +854,105 @@ body {
     to { opacity: 1; transform: scale(1); }
 }
 
+
+/* Polished sidebar motion */
+.sidebar .nav-link {
+    position: relative;
+    overflow: hidden;
+    transition: color 0.2s ease, background-color 0.24s ease, border-color 0.24s ease, transform 0.24s cubic-bezier(0.2, 0.75, 0.25, 1), box-shadow 0.24s ease;
+}
+
+.sidebar .nav-link::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 18%;
+    width: 3px;
+    height: 64%;
+    border-radius: 0 4px 4px 0;
+    background: var(--gold);
+    transform: scaleY(0);
+    transition: transform 0.22s ease;
+}
+
+.sidebar .nav-link.active::before {
+    transform: scaleY(1);
+}
+
+.sidebar .nav-link:hover {
+    transform: translateX(4px);
+}
+
+.sidebar .nav-icon {
+    transition: transform 0.24s cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.sidebar .nav-link:hover .nav-icon {
+    transform: translateX(2px) scale(1.08);
+}
+
+.sidebar-toggle {
+    transition: transform 0.24s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sidebar-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), 0 0 18px rgba(243, 178, 51, 0.18);
+}
+
+.sidebar-toggle[aria-expanded="true"] {
+    transform: rotate(90deg);
+}
+
+@media (max-width: 768px) {
+    .sidebar-overlay {
+        display: block;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+    }
+
+    .sidebar-overlay.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+    }
+
+    .sidebar.open .nav-link {
+        animation: sidebarNavReveal 0.38s backwards;
+    }
+
+    .sidebar.open .nav-link:nth-child(1) { animation-delay: 0.04s; }
+    .sidebar.open .nav-link:nth-child(2) { animation-delay: 0.08s; }
+    .sidebar.open .nav-link:nth-child(3) { animation-delay: 0.12s; }
+    .sidebar.open .nav-link:nth-child(4) { animation-delay: 0.16s; }
+    .sidebar.open .nav-link:nth-child(5) { animation-delay: 0.20s; }
+    .sidebar.open .nav-link:nth-child(6) { animation-delay: 0.24s; }
+    .sidebar.open .nav-link:nth-child(7) { animation-delay: 0.28s; }
+    .sidebar.open .nav-link:nth-child(8) { animation-delay: 0.32s; }
+}
+
+@keyframes sidebarNavReveal {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebar .nav-link,
+    .sidebar .nav-icon,
+    .sidebar-toggle,
+    .sidebar-overlay {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+    }
+
+    .sidebar .nav-link:hover,
+    .sidebar-toggle:hover,
+    .sidebar-toggle[aria-expanded="true"] {
+        transform: none;
+    }
+}

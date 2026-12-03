@@ -1,0 +1,5 @@
+.git
+.gitignore
+*.log
+backend/db_config.php
+backend/mail_config.php

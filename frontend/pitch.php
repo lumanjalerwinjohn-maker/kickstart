@@ -6,7 +6,7 @@ $userId = (int)$user['id'];
 $isCoach = ($user['role'] === 'coach' || $user['role'] === 'admin');
 
 // Ensure tactics table exists
-if (isset($conn) && $conn instanceof mysqli && !$conn->connect_errno) {
+if (isset($conn) && ($conn instanceof mysqli || $conn instanceof PgMysqliCompat) && empty($conn->connect_errno) && empty($conn->connect_error)) {
     $conn->query("CREATE TABLE IF NOT EXISTS tactics (
     id INT AUTO_INCREMENT PRIMARY KEY,
     coach_id INT NOT NULL,
@@ -86,7 +86,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Pitch &amp; Tactical Creator — Kickstart</title>
     <link rel="icon" type="image/svg+xml" href="images/logo.svg">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2.4">
     <style>
         .tactics-layout {
             display: grid;
@@ -467,7 +467,7 @@ include __DIR__ . '/sidebar.php';
 
                     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-size:12px;color:var(--text-muted);">
                         <div>
-                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#b8ff65;margin-right:4px;"></span>
+                            <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f3b233;margin-right:4px;"></span>
                             <strong>Home Team (Attacking Right &rarr;)</strong> &nbsp;&bull;&nbsp;
                             <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;margin-right:4px;margin-left:8px;"></span>
                             <strong>Opposition</strong> &nbsp;&bull;&nbsp;
@@ -566,9 +566,9 @@ include __DIR__ . '/sidebar.php';
 </div><!-- /app -->
 
 <script>
-/* ══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    INTERACTIVE PITCH & TACTICS ENGINE
-══════════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 const pitchWrap = document.getElementById('pitchWrap');
 const playersLayer = document.getElementById('playersLayer');
 const canvas = document.getElementById('tacticsCanvas');
@@ -770,9 +770,9 @@ function applyFormation(name) {
     renderTokens();
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    CANVAS DRAWING TACTICAL ARROWS
-══════════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 let isDrawing = false;
 let startX = 0, startY = 0;
 
@@ -783,7 +783,7 @@ function redrawCanvas() {
     });
 }
 
-function drawArrow(fromx, fromy, tox, toy, color = '#b8ff65') {
+function drawArrow(fromx, fromy, tox, toy, color = '#f3b233') {
     const headlen = 12; // length of head in pixels
     const dx = tox - fromx;
     const dy = toy - fromy;
@@ -834,7 +834,7 @@ canvas.addEventListener('pointermove', function(e) {
     const curY = (e.clientY - rect.top) * scaleY;
 
     redrawCanvas();
-    drawArrow(startX, startY, curX, curY, '#b8ff65');
+    drawArrow(startX, startY, curX, curY, '#f3b233');
 });
 
 canvas.addEventListener('pointerup', function(e) {
@@ -848,7 +848,7 @@ canvas.addEventListener('pointerup', function(e) {
     // Only save if line is not trivial
     const dist = Math.hypot(endX - startX, endY - startY);
     if (dist > 15) {
-        arrows.push({ startX, startY, endX, endY, color: '#b8ff65' });
+        arrows.push({ startX, startY, endX, endY, color: '#f3b233' });
     }
     isDrawing = false;
     redrawCanvas();
@@ -872,9 +872,9 @@ function resetBoard() {
     applyFormation('4-3-3');
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    SAVE & LOAD TACTICS
-══════════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 function prepareSaveData() {
     const dataObj = {
         players: players,
