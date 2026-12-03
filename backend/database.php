@@ -2,15 +2,53 @@
 // Database configuration (Supports PostgreSQL via DATABASE_URL/DB_DRIVER, plus MySQL fallback)
 require_once __DIR__ . '/pg_compat.php';
 
+function kickstartEnv(string $key, string $default = ''): string
+{
+    $val = getenv($key);
+    if ($val !== false && $val !== '') {
+        return (string)$val;
+    }
+    if (isset($_ENV[$key]) && $_ENV[$key] !== '') {
+        return (string)$_ENV[$key];
+    }
+    if (isset($_SERVER[$key]) && $_SERVER[$key] !== '') {
+        return (string)$_SERVER[$key];
+    }
+    return $default;
+}
+
 $conn = null;
 $dbConfigFile = __DIR__ . '/db_config.php';
-$dbFileCfg = file_exists($dbConfigFile) ? (array)(require $dbConfigFile) : [];
-$databaseUrl = getenv('DATABASE_URL') ?: ($dbFileCfg['database_url'] ?? '');
-$dbDriver = strtolower((string)(getenv('DB_DRIVER') ?: ($dbFileCfg['driver'] ?? ($databaseUrl !== '' ? 'pgsql' : 'mysql'))));
+$isRailwayRuntime = false;
+foreach (['RAILWAY_PROJECT_ID', 'RAILWAY_SERVICE_ID', 'RAILWAY_ENVIRONMENT_ID', 'RAILWAY_PUBLIC_DOMAIN'] as $railwayVariable) {
+    if (kickstartEnv($railwayVariable) !== '') {
+        $isRailwayRuntime = true;
+        break;
+    }
+}
+$dbFileCfg = (!$isRailwayRuntime && file_exists($dbConfigFile)) ? (array)(require $dbConfigFile) : [];
+$databaseUrl = kickstartEnv('DATABASE_URL') ?: ($isRailwayRuntime ? '' : ($dbFileCfg['database_url'] ?? ''));
+$defaultDbDriver = ($databaseUrl !== '' || $isRailwayRuntime) ? 'pgsql' : 'mysql';
+$dbDriver = $isRailwayRuntime
+    ? 'pgsql'
+    : strtolower(kickstartEnv('DB_DRIVER') ?: ($dbFileCfg['driver'] ?? $defaultDbDriver));
+
+function kickstartDatabaseUnavailableMessage(bool $isRailwayRuntime): string
+{
+    if ($isRailwayRuntime) {
+        return 'Database connection is unavailable. In Railway, verify this app service has DATABASE_URL set to the Neon database, then redeploy.';
+    }
+
+    return 'Database connection is unavailable. Check the local database settings and ensure the required PHP database extension is enabled.';
+}
 
 if ($dbDriver === 'pgsql' || stripos($databaseUrl, 'postgres') === 0) {
     // PostgreSQL connection via PDO + MySQLi compatibility wrapper
     try {
+        if ($isRailwayRuntime && $databaseUrl === '' && trim((string)(getenv('PGHOST') ?: '')) === '') {
+            throw new RuntimeException('Railway database configuration is missing DATABASE_URL.');
+        }
+
         if ($databaseUrl !== '') {
             $parts = parse_url($databaseUrl);
             $pgHost = $parts['host'] ?? '127.0.0.1';
