@@ -84,9 +84,29 @@ if ($dbDriver === 'pgsql' || stripos($databaseUrl, 'postgres') === 0) {
         $pdo = new PDO($dsn, $pgUser, $pgPass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_PERSISTENT => true,
         ]);
         $conn = new PgMysqliCompat($pdo);
+
+        // Auto-initialize PostgreSQL schema & default admin/lessons/drills on first deploy if empty
+        $hasUsersTable = $pdo->query("SELECT to_regclass('public.users')")->fetchColumn();
+        if ($hasUsersTable === null || $hasUsersTable === false) {
+            $schemaFile = __DIR__ . '/schema_postgres.sql';
+            if (file_exists($schemaFile)) {
+                $pdo->exec((string)file_get_contents($schemaFile));
+            }
+            $adminHash = password_hash('admin123', PASSWORD_DEFAULT);
+            $admStmt = $pdo->prepare(
+                "INSERT INTO users (username, email, password, full_name, position, avatar, role, level_name, xp, streak_days, unlocked_tier)
+                 VALUES ('admin', 'admin@msuzs.edu.ph', ?, 'Academy Administrator', 'Head Administrator', 'A', 'admin', 'Head Administrator', 0, 1, 'Pro')
+                 ON CONFLICT DO NOTHING"
+            );
+            $admStmt->execute([$adminHash]);
+
+            if (file_exists(__DIR__ . '/setup_db.php') && !defined('KICKSTART_SKIP_AUTO_SEED')) {
+                define('KICKSTART_SKIP_AUTO_SEED', true);
+                @include_once __DIR__ . '/setup_db.php';
+            }
+        }
     } catch (Throwable $e) {
         error_log('PostgreSQL connection failed: ' . $e->getMessage());
         $conn = null;

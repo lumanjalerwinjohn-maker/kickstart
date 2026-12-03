@@ -6,9 +6,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install pdo pdo_pgsql pgsql mysqli \
     && rm -rf /var/lib/apt/lists/*
 
-# Enable Apache mod_rewrite and allow .htaccess overrides
+# Enable Apache mod_rewrite, allow .htaccess overrides, and expose container env vars to PHP
 RUN a2enmod rewrite headers \
-    && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf
+    && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
+    && printf "variables_order = \"EGPCS\"\n" > /usr/local/etc/php/conf.d/env.ini
 
 # Copy application files
 WORKDIR /var/www/html
