@@ -616,13 +616,17 @@ $activeNav = 'admin';
                             <?php 
                                 $uRole = $u['role'] ?? 'player';
                                 $uTier = $u['unlocked_tier'] ?? 'Easy';
-                                $uAvatar = !empty($u['avatar']) ? $u['avatar'] : strtoupper(substr($u['full_name'] ?? 'U', 0, 1));
-                                $rawPic = trim((string)($u['profile_picture'] ?? ''));
-                                $picSrc = '';
-                                if ($rawPic !== '' && (!function_exists('profilePicExists') || profilePicExists($rawPic) || preg_match('#^https?://#i', $rawPic))) {
-                                    $picSrc = preg_match('#^(https?://|uploads/)#i', $rawPic) ? $rawPic : ('uploads/' . ltrim($rawPic, '/'));
-                                }
-                                $hasPic = ($picSrc !== '');
+                        $uAvatar = !empty($u['avatar']) ? $u['avatar'] : strtoupper(substr($u['full_name'] ?? 'U', 0, 1));
+                        $rawPic = trim((string)($u['profile_picture'] ?? ''));
+                        $picSrc = '';
+                        if ($rawPic !== '') {
+                            if (preg_match('#^https?://#i', $rawPic)) {
+                                $picSrc = $rawPic;
+                            } elseif (!function_exists('kickstartHasUpload') || kickstartHasUpload($rawPic)) {
+                                $picSrc = preg_match('#^uploads/#i', $rawPic) ? $rawPic : ('uploads/' . ltrim($rawPic, '/'));
+                            }
+                        }
+                        $hasPic = ($picSrc !== '');
                             ?>
                             <tr class="user-row" data-role="<?= htmlspecialchars($uRole) ?>" data-search="<?= strtolower(htmlspecialchars($u['full_name'] . ' ' . $u['username'] . ' ' . $u['email'])) ?>">
                                 <td>

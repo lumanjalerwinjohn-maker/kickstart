@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
     jersey_number INTEGER DEFAULT 10,
     avatar VARCHAR(10) DEFAULT 'M',
     profile_picture VARCHAR(255) DEFAULT NULL,
+    avatar_data TEXT DEFAULT NULL,
     bio TEXT DEFAULT NULL,
     age INTEGER DEFAULT NULL,
     phone VARCHAR(50) DEFAULT NULL,

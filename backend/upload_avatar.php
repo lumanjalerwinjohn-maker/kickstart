@@ -63,17 +63,33 @@ $newFileName = 'avatar_' . $userId . '_' . time() . '.' . $ext;
 $targetPath = $targetDir . '/' . $newFileName;
 
 if (move_uploaded_file($file['tmp_name'], $targetPath)) {
+    $avatarB64 = base64_encode((string)file_get_contents($targetPath));
     if ($conn) {
-        $stmt = @$conn->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
-        if ($stmt) {
-            $stmt->bind_param("si", $newFileName, $userId);
-            $stmt->execute();
-        }
-    }
+        // Ensure avatar_data column exists so avatars survive ephemeral container redeploys
+        try {
+            if ($conn instanceof PgMysqliCompat) {
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_data TEXT DEFAULT NULL");
+            } else {
+                $chkCol = @$conn->query("SHOW COLUMNS FROM users LIKE 'avatar_data'");
+                if ($chkCol && $chkCol->num_rows == 0) {
+                    @$conn->query("ALTER TABLE users ADD COLUMN avatar_data LONGTEXT DEFAULT NULL");
+                }
+            }
+        } catch (Throwable $ignored) {}
 
-    global $firestore;
-    if (isset($firestore)) {
-        $firestore->setDocument('users', (string)$userId, ['profile_picture' => $newFileName]);
+        $stmt = @$conn->prepare("UPDATE users SET profile_picture = ?, avatar_data = ? WHERE id = ?");
+        if ($stmt) {
+            $stmt->bind_param("ssi", $newFileName, $avatarB64, $userId);
+            $stmt->execute();
+            $stmt->close();
+        } else {
+            $stmtFallback = @$conn->prepare("UPDATE users SET profile_picture = ? WHERE id = ?");
+            if ($stmtFallback) {
+                $stmtFallback->bind_param("si", $newFileName, $userId);
+                $stmtFallback->execute();
+                $stmtFallback->close();
+            }
+        }
     }
 
     $_SESSION['profile_picture'] = $newFileName;
