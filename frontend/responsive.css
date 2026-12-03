@@ -193,7 +193,8 @@ textarea {
 
     .search-box {
         min-width: min(100%, 240px);
-        flex: 1 1 220px;
+        flex: 1 1 auto;
+        height: 42px;
     }
 
     .sort-select {

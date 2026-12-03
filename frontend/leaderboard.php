@@ -425,6 +425,9 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         .search-box {
             position: relative;
             min-width: 240px;
+            height: 42px;
+            display: flex;
+            align-items: center;
         }
         .search-box input {
             width: 100%;
@@ -594,7 +597,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             margin-bottom: 12px;
         }
     </style>
-<link rel="stylesheet" href="responsive.css?v=1">
+<link rel="stylesheet" href="responsive.css?v=3">
 </head>
 <body>
 
