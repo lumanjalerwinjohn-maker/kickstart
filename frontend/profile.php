@@ -27,6 +27,7 @@ if ($canEdit) {
 }
 
 $isCoach = in_array($user['role'], ['coach', 'admin'], true);
+$isAdmin = (($user['role'] ?? 'player') === 'admin');
 
 $userTier   = $user['unlocked_tier'] ?? 'Easy';
 $userXp     = (int)($user['xp'] ?? 0);
@@ -55,9 +56,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
         $errMsg = 'Your session expired. Reload the page and try again.';
     } else {
     $fullName  = trim($_POST['full_name'] ?? '');
-    $position  = trim($_POST['position'] ?? 'Midfielder');
-    $foot      = $_POST['preferred_foot'] ?? 'Right';
-    $jersey    = max(1, min(99, (int)($_POST['jersey_number'] ?? 10)));
+    $position  = $isAdmin ? ($user['position'] ?? 'Head Administrator') : trim($_POST['position'] ?? 'Midfielder');
+    $foot      = $isAdmin ? ($user['preferred_foot'] ?? 'Right') : ($_POST['preferred_foot'] ?? 'Right');
+    $jersey    = $isAdmin ? (int)($user['jersey_number'] ?? 10) : max(1, min(99, (int)($_POST['jersey_number'] ?? 10)));
     $bio       = trim($_POST['bio'] ?? '');
     $age       = !empty($_POST['age']) ? max(6, min(99, (int)$_POST['age'])) : null;
     $phone     = trim($_POST['phone'] ?? '');
@@ -543,6 +544,30 @@ include __DIR__ . '/sidebar.php';
                     <div class="kit-name"><?= htmlspecialchars($user['full_name']) ?></div>
                     <div class="kit-username">@<?= htmlspecialchars($user['username']) ?> &bull; <?= htmlspecialchars($user['role']) ?></div>
 
+                    <?php if ($isAdmin): ?>
+                    <span class="kit-pos">
+                        🛡️ Academy Administrator
+                    </span>
+
+                    <!-- Admin Meta Stats Grid -->
+                    <div class="kit-meta" style="grid-template-columns: 1fr 1fr; margin-top: 16px;">
+                        <div class="km-box">
+                            <small>Role</small>
+                            <strong style="color:var(--gold);">System Admin</strong>
+                        </div>
+                        <div class="km-box">
+                            <small>Access Level</small>
+                            <strong style="color:#2dd4bf;">Full Control</strong>
+                        </div>
+                        <div class="km-box">
+                            <small>Account Status</small>
+                            <strong>✅ Active</strong>
+                        </div>
+                        <div class="km-box">
+                            <small>Portal</small>
+                            <strong><a href="admin.php" style="color:var(--gold);text-decoration:none;">Admin Portal &rarr;</a></strong>
+                        </div>
+                    <?php else: ?>
                     <span class="kit-pos">
                         <?= $isCoach ? '📋' : '⚽' ?> <?= htmlspecialchars($user['position']) ?>
                         <?php if (!$isCoach): ?>
@@ -564,7 +589,7 @@ include __DIR__ . '/sidebar.php';
                         </div>
                         <div class="km-box">
                             <small><?= $isCoach ? 'Role' : 'Unlocked Tier' ?></small>
-                            <strong style="color:var(--gold);"><?= (($user['role'] ?? 'player') === 'admin') ? 'Academy Administrator' : ($isCoach ? 'Academy Coach' : htmlspecialchars($userTier)) ?></strong>
+                            <strong style="color:var(--gold);"><?= $isCoach ? 'Academy Coach' : htmlspecialchars($userTier) ?></strong>
                         </div>
                         <div class="km-box">
                             <small><?= $isCoach ? 'Level' : 'Player Level' ?></small>
@@ -578,6 +603,7 @@ include __DIR__ . '/sidebar.php';
                             <small><?= $isCoach ? 'Experience Level' : 'Total Player XP' ?></small>
                             <strong>⭐ <?= (int)$user['xp'] ?> XP</strong>
                         </div>
+                    <?php endif; ?>
 
                         <?php if ($canEdit): ?>
                         <!-- Contact & Address Card Summary -->
@@ -637,6 +663,13 @@ include __DIR__ . '/sidebar.php';
                                       placeholder="<?= $isCoach ? 'Describe your coaching experience, tactical philosophy, or a message for players...' : 'Describe your preferred play style, target skills, or favorite footballer...' ?>"><?= htmlspecialchars($user['bio'] ?? '') ?></textarea>
                         </div>
 
+                        <?php if ($isAdmin): ?>
+                        <div class="form-row">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" class="form-field" min="6" max="99"
+                                   value="<?= htmlspecialchars($user['age'] ?? '') ?>" placeholder="e.g. 28">
+                        </div>
+                        <?php else: ?>
                         <div class="form-row-2">
                             <div class="form-row">
                                 <label for="age">Age</label>
@@ -678,6 +711,7 @@ include __DIR__ . '/sidebar.php';
                                 </select>
                             </div>
                         </div>
+                        <?php endif; ?>
 
                         <div class="form-row-2">
                             <div class="form-row">

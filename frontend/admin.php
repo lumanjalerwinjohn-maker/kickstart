@@ -629,7 +629,8 @@ $activeNav = 'admin';
                                     <div style="display:flex;align-items:center;gap:12px;">
                                         <div class="user-avatar-circle" style="overflow:hidden;">
                                             <?php if ($hasPic): ?>
-                                                <img src="<?= htmlspecialchars($picSrc) ?>" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
+                                                <img src="<?= htmlspecialchars($picSrc) ?>" alt="<?= htmlspecialchars($uAvatar) ?>" style="width:100%;height:100%;object-fit:cover;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">
+                                                <span style="display:none;width:100%;height:100%;align-items:center;justify-content:center;"><?= htmlspecialchars($uAvatar) ?></span>
                                             <?php else: ?>
                                                 <?= htmlspecialchars($uAvatar) ?>
                                             <?php endif; ?>
