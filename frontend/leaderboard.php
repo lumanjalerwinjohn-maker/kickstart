@@ -428,6 +428,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
         }
         .search-box input {
             width: 100%;
+            height: 42px;
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -438,7 +439,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             transition: border-color .2s;
         }
         .search-box input:focus {
-            border-color: var(--green);
+            border-color: var(--gold, #f3b233);
         }
         .search-box svg {
             position: absolute;
@@ -450,6 +451,7 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             fill: none;
             stroke: var(--text-muted);
             stroke-width: 2;
+            pointer-events: none;
         }
 
         /* Leaderboard Table */

@@ -617,14 +617,19 @@ $activeNav = 'admin';
                                 $uRole = $u['role'] ?? 'player';
                                 $uTier = $u['unlocked_tier'] ?? 'Easy';
                                 $uAvatar = !empty($u['avatar']) ? $u['avatar'] : strtoupper(substr($u['full_name'] ?? 'U', 0, 1));
-                                $hasPic = !empty($u['profile_picture']);
+                                $rawPic = trim((string)($u['profile_picture'] ?? ''));
+                                $picSrc = '';
+                                if ($rawPic !== '' && (!function_exists('profilePicExists') || profilePicExists($rawPic) || preg_match('#^https?://#i', $rawPic))) {
+                                    $picSrc = preg_match('#^(https?://|uploads/)#i', $rawPic) ? $rawPic : ('uploads/' . ltrim($rawPic, '/'));
+                                }
+                                $hasPic = ($picSrc !== '');
                             ?>
                             <tr class="user-row" data-role="<?= htmlspecialchars($uRole) ?>" data-search="<?= strtolower(htmlspecialchars($u['full_name'] . ' ' . $u['username'] . ' ' . $u['email'])) ?>">
                                 <td>
                                     <div style="display:flex;align-items:center;gap:12px;">
-                                        <div class="user-avatar-circle">
+                                        <div class="user-avatar-circle" style="overflow:hidden;">
                                             <?php if ($hasPic): ?>
-                                                <img src="<?= htmlspecialchars($u['profile_picture']) ?>" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
+                                                <img src="<?= htmlspecialchars($picSrc) ?>" alt="Avatar" style="width:100%;height:100%;object-fit:cover;">
                                             <?php else: ?>
                                                 <?= htmlspecialchars($uAvatar) ?>
                                             <?php endif; ?>

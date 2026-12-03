@@ -367,6 +367,13 @@ textarea {
     .search-box {
         width: 100%;
         min-width: 0;
+        flex: 0 0 auto;
+        height: auto;
+    }
+
+    .filter-tabs {
+        padding-bottom: 6px;
+        margin-bottom: 4px;
     }
 
     .hero-btn-row {
