@@ -460,6 +460,46 @@ foreach ($diyDrills as $dd) {
     }
 }
 
+// 9. Exact Training Programs: Endurance, Leg Strengthening, Core Strengthening, and Football Roles
+$programDrills = [
+    // Endurance
+    [201, "Aerobic Pitch Tempo Intervals", "Endurance", "Easy", "20 mins", "4 sets x 3 mins run / 90s jog recovery", "2 Cones (20m shuttle) or Pitch Perimeter", "Build your 90-minute match aerobic engine. Run at a steady 65-70% pace for 3 minutes, then recover with a light 90-second jog without stopping.", "Program Target: Keep breathing rhythmic (2 steps in, 2 steps out) and stay relaxed in the shoulders.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [202, "30-15 Football HIIT Shuttles", "Endurance", "Medium", "18 mins", "2 blocks x 8 reps (30s sprint / 15s walk)", "4 Cones at 20m apart", "High-intensity football conditioning that mirrors match sprints and recovery. Sprint shuttles for 30 seconds at 85-90% effort, walk 15 seconds, with 3 minutes rest between blocks.", "Program Target: Touch the line cleanly with your foot and accelerate out of each 180-degree turn.", "S0STHSOPPSM", "images/drill2.jpg"],
+    [203, "Box-to-Box Repeat Sprint Endurance", "Endurance", "Hard", "22 mins", "3 sets x 6 x 40m sprints (20s rest)", "2 Cones at 40m apart", "Train repeated sprint ability for late-match counterattacks and tracking back. Sprint 40m at full speed, rest 20 seconds, and repeat 6 times per set (2 mins between sets).", "Program Target: Maintain upright posture and strong arm drive even on rep 5 and 6.", "yk5Gku_Ojas", "images/drill3.jpg"],
+
+    // Leg Strengthening
+    [204, "Footballer Bodyweight Lower-Body Circuit", "Leg Strengthening", "Easy", "15 mins", "3 sets x 12 Split Squats + 15 Glute Bridges + 20 Calf Raises", "Open flat space or mat", "Build foundational quad, glute, and calf strength to protect knees and power every kick. Lower for 3 seconds on each split squat and drive explosively up.", "Program Target: Keep front knee aligned over your second toe; 45s rest between rounds.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [205, "Explosive Plyometric Leg Power", "Leg Strengthening", "Medium", "18 mins", "4 sets x 8 Broad Jumps + 10 Single-Leg Hop & Stick", "Flat turf or grass (5m space)", "Convert leg strength into explosive first-step acceleration and vertical leap for headers. Jump maximally forward, land softly, and hold single-leg landings for 2 full seconds.", "Program Target: 60s rest between sets. Soft, quiet landings build tendon resilience.", "S0STHSOPPSM", "images/drill2.jpg"],
+    [206, "Bulgarian Split Squats & Hamstring Shield", "Leg Strengthening", "Hard", "20 mins", "4 sets x 10 Bulgarian Split Squats/leg + 6 Eccentric Hamstring Lowers", "Bench/Step + Partner or Anchor", "Elite single-leg strength and hamstring injury prevention for high-speed sprinting and long-range shooting.", "Program Target: 90s rest between sets. Keep torso tall and hips square throughout.", "yk5Gku_Ojas", "images/drill3.jpg"],
+
+    // Core Strengthening
+    [207, "Match-Ready Core Stability Foundation", "Core Strengthening", "Easy", "12 mins", "3 sets x 40s Plank + 16 Dead Bugs + 30s Side Plank/side", "Exercise mat or grass", "Strengthen deep transverse abdominis and obliques so you stay balanced during shoulder-to-shoulder duels.", "Program Target: Brace your ribs down, squeeze glutes, and avoid sagging your lower back. 30s rest.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [208, "Rotational Shielding & Anti-Rotation Core", "Core Strengthening", "Medium", "15 mins", "3 sets x 20 Russian Twists + 12 Hollow-Body Rocks + 14 Bird-Dogs", "Football + Mat", "Build rotational power for whipping crosses and shooting while off-balance. Hold a football during Russian twists for controlled resistance.", "Program Target: Rotate from your ribcage, not just your arms. 40s rest between sets.", "S0STHSOPPSM", "images/drill2.jpg"],
+    [209, "Explosive V-Ups & Copenhagen Adductor Core", "Core Strengthening", "Hard", "16 mins", "4 sets x 12 V-Ups + 25s Copenhagen Plank/side + 16 Mountain Climbers", "Bench/Low step + Mat", "Target groin/adductors and fast-twitch core fibers essential for rapid cutting and 90-minute match durability.", "Program Target: 45s rest between sets. Keep hips lifted in a straight line on Copenhagen planks.", "yk5Gku_Ojas", "images/drill3.jpg"],
+
+    // Role-Specific Programs
+    [210, "GK Set-Position, Low Scoop & Distribution", "Goalkeeper", "Easy", "16 mins", "4 sets x 10 Low Scoops + 10 W-Catch Volleys + 8 Side-Volley Throws", "1 Ball + Wall or Partner", "Exact Goalkeeper Program: Master ready stance on balls of feet, clean W-hand shape behind the ball, and fast accurate counter-attack throws.", "GK Key: Eyes level on contact, elbows tucked, and release within 2 seconds of securing the ball.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [211, "GK Reaction Saves & Lateral Collapse Dives", "Goalkeeper", "Medium", "20 mins", "4 sets x 6 Left/Right Low Dives + 6 High-Tip Recoveries", "1 Ball + Soft Grass/Turf", "Exact Goalkeeper Program: Sharpen explosive lateral push-off, attacking the ball at a 45-degree forward angle, and rapid recovery for second-phase shots.", "GK Key: Step with the near foot toward the ball first—never dive backwards behind the goal line.", "S0STHSOPPSM", "images/drill2.jpg"],
+
+    [212, "Defender 1v1 Jockeying & Weak-Foot Clearance", "Defender", "Easy", "16 mins", "4 sets x 8 Shadow Jockey Shuffles + 8 Weak-Foot Clearances", "4 Cones + 1 Ball", "Exact Defender Program: Perfect low side-on jockeying posture to delay attackers, force them onto their weak foot, and clear cleanly with both feet.", "Defender Key: Keep 1.5m cushion, stay on your toes, and never cross your feet while backpedaling.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [213, "Defender Recovery Sprint & Diagonal Switch", "Defender", "Medium", "20 mins", "4 sets x 6 Backpedal-to-Sprint Recoveries + 8 Driven Diagonal Switches", "4 Cones + 1 Ball", "Exact Defender Program: Train defensive line transitions from high press to recovery sprint, followed by composed 25m+ diagonal switches out of pressure.", "Defender Key: Drop hips sharply on the turn and scan over your shoulder every 3 strides.", "S0STHSOPPSM", "images/drill2.jpg"],
+
+    [214, "Midfielder Scan, Half-Turn & 2-Touch Tempo", "Midfielder", "Easy", "16 mins", "4 sets x 12 Wall-Bounce Half-Turns + 12 Split-Line Passes", "Wall/Rebounder + 2 Cones + 1 Ball", "Exact Midfielder Program: Receive under pressure on the half-turn, break defensive lines with crisp 2-touch passing, and dictate match tempo.", "Midfielder Key: Check both shoulders twice before the ball arrives; open hips 45 degrees on touch 1.", "yk5Gku_Ojas", "images/drill3.jpg"],
+    [215, "Midfielder Press Trigger & Switch of Play", "Midfielder", "Medium", "20 mins", "4 sets x 8 Curved Press Triggers + 8 Long Driven Switches", "4 Cones + 1 Ball", "Exact Midfielder Program: Combine high-energy pressing sprints that cut off central lanes with accurate long switches to wide teammates.", "Midfielder Key: Curve your press run to block the inside pass, then explode into space after winning it.", "S0STHSOPPSM", "images/drill2.jpg"],
+
+    [216, "Striker Back-to-Goal Turn & Low Corner Finish", "Striker", "Easy", "16 mins", "4 sets x 8 Hold-Up Roll Turns + 8 Low Driven Finishes", "2 Cones (Goal Target) + 1 Ball", "Exact Striker Program: Hold off center-backs with smart body positioning, roll off their shoulder in one touch, and finish low inside the far post.", "Striker Key: Feel the defender's hip with your forearm before rolling the opposite direction.", "V1s4G0v5K0Q", "images/drill1.jpg"],
+    [217, "Striker Blind-Side Run & 1-Touch Cutback Finish", "Striker", "Medium", "20 mins", "4 sets x 6 Curved Onside Runs + 6 Cutback 1-Touch Finishes", "4 Cones + Goal Target + 1 Ball", "Exact Striker Program: Time diagonal runs off the defender's blind shoulder, stay onside, and strike clinical 1-touch finishes from cutbacks.", "Striker Key: Hold your run until the passer's head lifts, then sprint into the box at maximum pace.", "yk5Gku_Ojas", "images/drill3.jpg"]
+];
+
+foreach ($programDrills as $pd) {
+    $chkP = $conn->query("SELECT id FROM drills WHERE id = {$pd[0]}");
+    if ($chkP && $chkP->num_rows == 0) {
+        $stmtProg = $conn->prepare("INSERT INTO drills (id, name, category, difficulty, time_est, reps, equipment, description, tips, video_id, image_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmtProg->bind_param("issssssssss", $pd[0], $pd[1], $pd[2], $pd[3], $pd[4], $pd[5], $pd[6], $pd[7], $pd[8], $pd[9], $pd[10]);
+        $stmtProg->execute();
+    }
+}
+
 if (!defined('KICKSTART_SKIP_AUTO_SEED')) {
     echo "Database and seed tables configured successfully!\n";
 }

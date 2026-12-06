@@ -2,10 +2,12 @@
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
 require_once file_exists(__DIR__ . '/../backend/activity_proof.php') ? __DIR__ . '/../backend/activity_proof.php' : __DIR__ . '/activity_proof.php';
+require_once file_exists(__DIR__ . '/../backend/program_drills.php') ? __DIR__ . '/../backend/program_drills.php' : __DIR__ . '/program_drills.php';
 
 $user = requireAuth($conn);
 $userId = (int)$user['id'];
 ensureActivityProofSchema($conn);
+ensureProgramDrills($conn);
 
 // Coaches do not have drills
 if ($user['role'] === 'coach' || $user['role'] === 'admin') {
@@ -552,6 +554,20 @@ include __DIR__ . '/sidebar.php';
                 <a href="drills.php?cat=Ball Control&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Ball Control') ? 'active' : '' ?>">⚽ Ball Control</a>
                 <a href="drills.php?cat=Agility&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Agility') ? 'active' : '' ?>">🏋 Agility</a>
                 <a href="drills.php?cat=Shooting&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Shooting') ? 'active' : '' ?>">🔥 Shooting</a>
+            </div>
+
+            <!-- Conditioning & Role-Specific Exact Training Programs -->
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin:4px 0 8px;">
+                Conditioning &amp; Position Training Programs
+            </div>
+            <div class="filter-tabs">
+                <a href="drills.php?cat=Endurance&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Endurance') ? 'active' : '' ?>">🫁 Endurance</a>
+                <a href="drills.php?cat=Leg+Strengthening&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Leg Strengthening') ? 'active' : '' ?>">🦵 Leg Strengthening</a>
+                <a href="drills.php?cat=Core+Strengthening&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Core Strengthening') ? 'active' : '' ?>">🧱 Core Strengthening</a>
+                <a href="drills.php?cat=Goalkeeper&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Goalkeeper') ? 'active' : '' ?>">🧤 Goalkeeper</a>
+                <a href="drills.php?cat=Defender&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Defender') ? 'active' : '' ?>">🛡️ Defender</a>
+                <a href="drills.php?cat=Midfielder&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Midfielder') ? 'active' : '' ?>">⚙️ Midfielder</a>
+                <a href="drills.php?cat=Striker&diff=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Striker') ? 'active' : '' ?>">⚡ Striker</a>
             </div>
 
             <!-- Drills Grid -->
