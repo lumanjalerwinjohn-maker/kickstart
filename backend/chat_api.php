@@ -709,6 +709,8 @@ if ($action === 'contacts') {
                 'name'             => $g['name'],
                 'description'      => $g['description'],
                 'avatar_emoji'     => $g['avatar_emoji'] ?: '⚽',
+                'created_by'       => (int)$g['created_by'],
+                'can_delete'       => ((int)$g['created_by'] === $userId || $userRole === 'admin'),
                 'member_count'     => (int)$g['member_count'],
                 'last_message'     => $g['last_message'] ?: 'No messages yet',
                 'last_sender_name' => $g['last_sender_name'] ?: '',
@@ -926,6 +928,49 @@ if ($action === 'call_poll') {
     }
 
     echo json_encode(['success' => true, 'signals' => $signals, 'last_id' => $lastId]);
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: DELETE GROUP CHAT (CREATOR OR ADMIN)
+// ─────────────────────────────────────────────
+if ($action === 'delete_group') {
+    $groupId = isset($_POST['group_id']) ? (int)$_POST['group_id'] : 0;
+    if ($groupId <= 0) {
+        echo json_encode(['success' => false, 'error' => 'Invalid group ID']);
+        exit();
+    }
+
+    $stmtChk = $conn->prepare("SELECT id, created_by FROM chat_groups WHERE id = ? LIMIT 1");
+    $stmtChk->bind_param("i", $groupId);
+    $stmtChk->execute();
+    $grp = $stmtChk->get_result()->fetch_assoc();
+    if (!$grp) {
+        echo json_encode(['success' => false, 'error' => 'Group chat not found']);
+        exit();
+    }
+
+    if ((int)$grp['created_by'] !== $userId && $userRole !== 'admin') {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'Only the group creator or an admin can delete this group']);
+        exit();
+    }
+
+    $stmtDelMsgs = $conn->prepare("DELETE FROM chat_group_messages WHERE group_id = ?");
+    $stmtDelMsgs->bind_param("i", $groupId);
+    $stmtDelMsgs->execute();
+
+    $stmtDelMem = $conn->prepare("DELETE FROM chat_group_members WHERE group_id = ?");
+    $stmtDelMem->bind_param("i", $groupId);
+    $stmtDelMem->execute();
+
+    $stmtDelGrp = $conn->prepare("DELETE FROM chat_groups WHERE id = ?");
+    $stmtDelGrp->bind_param("i", $groupId);
+    if ($stmtDelGrp->execute()) {
+        echo json_encode(['success' => true, 'deleted_group_id' => $groupId]);
+    } else {
+        echo json_encode(['success' => false, 'error' => 'Failed to delete group chat']);
+    }
     exit();
 }
 

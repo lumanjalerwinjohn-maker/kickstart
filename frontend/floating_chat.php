@@ -692,6 +692,9 @@
         <button type="button" id="ksFcVideoCallBtn" class="ks-fc-icon-btn" style="display:none;" title="Video Call" aria-label="Video Call">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
         </button>
+        <button type="button" id="ksFcDeleteGroupBtn" class="ks-fc-icon-btn" style="display:none;color:#f87171;border-color:rgba(248,113,113,0.35);" title="Delete Group Chat" aria-label="Delete Group Chat">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
         <button type="button" id="ksFcClose" class="ks-fc-close" aria-label="Close">&times;</button>
     </div>
 
@@ -799,6 +802,7 @@
     const newGroupBtn = document.getElementById('ksFcNewGroupBtn');
     const voiceCallBtn = document.getElementById('ksFcVoiceCallBtn');
     const videoCallBtn = document.getElementById('ksFcVideoCallBtn');
+    const deleteGroupBtn = document.getElementById('ksFcDeleteGroupBtn');
     const badgeEl = document.getElementById('ksFloatChatBadge');
     const titleEl = document.getElementById('ksFcTitleText');
     const subEl = document.getElementById('ksFcSubText');
@@ -953,7 +957,7 @@
                 const id = parseInt(item.dataset.id, 10);
                 if (item.dataset.type === 'group') {
                     const g = allGroups.find(x => x.id === id);
-                    if (g) openThread({ id: g.id, name: g.name, sub: `${g.member_count} members`, isGroup: true, avatar: g.avatar_emoji || '⚽', picture: '' });
+                    if (g) openThread({ id: g.id, name: g.name, sub: `${g.member_count} members`, isGroup: true, canDelete: !!g.can_delete, avatar: g.avatar_emoji || '⚽', picture: '' });
                 } else {
                     const c = allContacts.find(x => x.id === id);
                     if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), isGroup: false, avatar: c.avatar, picture: c.picture });
@@ -1037,6 +1041,7 @@
         headAvatar.innerHTML = pic ? `<img src="${esc(pic)}" alt="">` : esc(target.avatar || target.name.charAt(0).toUpperCase());
         voiceCallBtn.style.display = target.isGroup ? 'none' : 'inline-flex';
         videoCallBtn.style.display = target.isGroup ? 'none' : 'inline-flex';
+        deleteGroupBtn.style.display = (target.isGroup && target.canDelete) ? 'inline-flex' : 'none';
         listView.style.display = 'none';
         groupView.style.display = 'none';
         threadView.style.display = 'flex';
@@ -1053,6 +1058,7 @@
         headAvatar.style.display = 'none';
         voiceCallBtn.style.display = 'none';
         videoCallBtn.style.display = 'none';
+        deleteGroupBtn.style.display = 'none';
         newGroupBtn.style.display = 'inline-flex';
         threadView.style.display = 'none';
         groupView.style.display = 'none';
@@ -1069,6 +1075,7 @@
         headAvatar.style.display = 'none';
         voiceCallBtn.style.display = 'none';
         videoCallBtn.style.display = 'none';
+        deleteGroupBtn.style.display = 'none';
         newGroupBtn.style.display = 'none';
         listView.style.display = 'none';
         threadView.style.display = 'none';
@@ -1197,6 +1204,7 @@
                     name: d.group.name,
                     sub: `${selectedMemberIds.size + 1} members`,
                     isGroup: true,
+                    canDelete: true,
                     avatar: d.group.avatar_emoji || '⚽',
                     picture: ''
                 });
@@ -1227,6 +1235,27 @@
     closeBtn.addEventListener('click', () => setOpen(false));
     backBtn.addEventListener('click', showListView);
     newGroupBtn.addEventListener('click', showGroupView);
+    deleteGroupBtn.addEventListener('click', async () => {
+        if (!activeTarget || !activeTarget.isGroup) return;
+        if (!confirm(`Delete group "${activeTarget.name}"? All messages in this group will be permanently removed.`)) return;
+        deleteGroupBtn.disabled = true;
+        try {
+            const r = await fetch('../backend/chat_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'delete_group', group_id: activeTarget.id })
+            });
+            const d = await r.json();
+            if (d && d.success) {
+                showListView();
+            } else {
+                alert((d && d.error) ? d.error : 'Could not delete group.');
+            }
+        } catch (e) {
+            alert('Network error deleting group.');
+        }
+        deleteGroupBtn.disabled = false;
+    });
     searchInput.addEventListener('input', renderList);
     memberSearchInput.addEventListener('input', renderMemberPicker);
 
