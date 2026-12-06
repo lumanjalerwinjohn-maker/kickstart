@@ -80,6 +80,12 @@ $activeNav = 'about';
             <h2>🤝 Connected Team Ecosystem</h2>
             <p>With built-in floating Messenger, media sharing, group chats, voice/video calls, tactical pitch boards, and live leaderboards, players and coaches stay connected on and off the pitch.</p>
         </div>
+        <div class="about-card">
+            <h2>👨‍💻 Developer</h2>
+            <p><strong>EJ Lumanjal</strong><br>
+            <span style="color:#2dd4bf;font-weight:600;">Lead Developer &amp; System Architect</span><br>
+            <span style="font-size:12.5px;color:rgba(255,255,255,0.65);">lumanjalerwinjohn@gmail.com</span></p>
+        </div>
     </div>
 
 <?php if ($isLoggedIn): ?>
