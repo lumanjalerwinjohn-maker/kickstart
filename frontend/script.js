@@ -7,6 +7,21 @@
 
 'use strict';
 
+// Smooth page navigation transitions (zero white flicker)
+window.addEventListener('pageshow', function () {
+    document.body.classList.remove('ks-page-leaving');
+});
+document.addEventListener('click', function (e) {
+    const link = e.target.closest('a.nav-link');
+    if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const href = link.getAttribute('href') || '';
+    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (link.pathname === window.location.pathname && link.hash) return;
+    e.preventDefault();
+    document.body.classList.add('ks-page-leaving');
+    setTimeout(function () { window.location.href = link.href; }, 120);
+});
+
 /* ─────────────────────────────────────────────────────────
    1. GLOBAL SIDEBAR & MOBILE NAVIGATION
 ───────────────────────────────────────────────────────── */

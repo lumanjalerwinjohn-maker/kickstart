@@ -37,6 +37,7 @@ $delay_ms = 2600;
             --run: <?= (int)$delay_ms ?>ms;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { background: #0f050b; }
 
         body {
             min-height: 100dvh;
@@ -48,7 +49,12 @@ $delay_ms = 2600;
             background:
                 radial-gradient(ellipse at 50% 38%, rgba(104, 19, 51, 0.55), transparent 62%),
                 var(--bg);
+            opacity: 0;
+            animation: ksLoadFadeIn 0.28s ease-out forwards;
+            transition: opacity 0.3s ease-out;
         }
+        body.is-leaving { opacity: 0; }
+        @keyframes ksLoadFadeIn { from { opacity: 0; } to { opacity: 1; } }
 
         main {
             width: 100%;
@@ -155,8 +161,12 @@ $delay_ms = 2600;
         }, delay * 0.8);
 
         setTimeout(function () {
+            document.body.classList.add('is-leaving');
+        }, delay + 40);
+
+        setTimeout(function () {
             window.location.replace(destination);
-        }, delay + 250);
+        }, delay + 320);
     </script>
 </body>
 </html>
