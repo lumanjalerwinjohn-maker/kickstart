@@ -1338,34 +1338,48 @@ body.is-signup .bg-video {
 }
 
 .btn-facebook-pill {
+    position: relative;
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
     border-radius: 999px;
-    background: rgba(24, 119, 242, 0.12);
-    border: 1px solid rgba(24, 119, 242, 0.35);
-    color: rgba(255, 255, 255, 0.9);
+    background: #131314;
+    border: 1px solid #5f6368;
+    color: #e3e3e3;
     font-family: inherit;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
+    letter-spacing: 0.2px;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.2s, border-color 0.2s;
-    margin-top: 8px;
+    margin-bottom: 8px;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .btn-facebook-pill:hover {
-    background: rgba(24, 119, 242, 0.22);
-    border-color: rgba(24, 119, 242, 0.55);
-    color: #ffffff;
+    background: #1e1f20;
+    border-color: #8e918f;
+    transform: translateY(-1px);
 }
 
-.btn-facebook-pill svg {
-    width: 17px;
-    height: 17px;
+.btn-facebook-pill .fb-circle {
+    position: absolute;
+    left: 6px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #1877F2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-facebook-pill .fb-circle svg {
+    width: 18px;
+    height: 18px;
 }
 
 /* =========================================================
@@ -1537,9 +1551,58 @@ body.is-signup .bg-video {
 }
 
 /* =========================================================
-   NON-SCROLLABLE SIGN UP VIEW
-   Maintains original full layout while preventing scrollbars
+   NON-SCROLLABLE LOGIN VIEW & COMPACT SIGN UP VIEW
 ========================================================= */
+body:not(.is-signup) {
+    height: 100dvh;
+    overflow: hidden;
+}
+body:not(.is-signup) .page-container {
+    height: 100dvh;
+    padding: 12px 20px;
+    justify-content: center;
+}
+body:not(.is-signup) .brand-header-center {
+    margin-bottom: 10px;
+}
+body:not(.is-signup) .glass-card {
+    padding: 20px 26px;
+}
+body:not(.is-signup) .signin-card-header {
+    margin-bottom: 12px;
+}
+body:not(.is-signup) .input-group {
+    margin-bottom: 10px;
+}
+body:not(.is-signup) .pill-input {
+    min-height: 46px;
+}
+body:not(.is-signup) .divider-row {
+    margin: 10px 0;
+}
+body:not(.is-signup) .btn-google-pill,
+body:not(.is-signup) .btn-facebook-pill {
+    min-height: 42px;
+    margin-bottom: 8px;
+}
+body:not(.is-signup) .btn-google-pill .g-circle,
+body:not(.is-signup) .btn-facebook-pill .fb-circle {
+    width: 30px;
+    height: 30px;
+}
+body:not(.is-signup) .footer-switch-text {
+    margin-top: 10px;
+}
+@media (max-height: 620px) {
+    body:not(.is-signup) {
+        height: auto;
+        overflow-y: auto;
+    }
+    body:not(.is-signup) .page-container {
+        height: auto;
+    }
+}
+
 body.is-signup {
     overflow-y: auto;
 }
@@ -1826,8 +1889,10 @@ body.is-signup .divider-row {
                     <span>Sign in with Google</span>
                 </a>
 
-                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" style="margin-top:10px;" onclick="return startKickstartFacebook('signin');">
-                    <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" onclick="return startKickstartFacebook('signin');">
+                    <span class="fb-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.28-1.73 1.76-1.73z"/></svg>
+                    </span>
                     <span>Continue with Facebook</span>
                 </a>
 
@@ -2086,8 +2151,10 @@ body.is-signup .divider-row {
                     <span>Sign up with Google</span>
                 </a>
 
-                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" style="margin-top:10px;" onclick="return startKickstartFacebook('signup');">
-                    <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" onclick="return startKickstartFacebook('signup');">
+                    <span class="fb-circle" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.28-1.73 1.76-1.73z"/></svg>
+                    </span>
                     <span>Continue with Facebook</span>
                 </a>
 
