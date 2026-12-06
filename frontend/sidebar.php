@@ -128,20 +128,6 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span>Equipment &amp; Gear</span>
             </a>
 
-            <a href="chat.php" class="nav-link <?= ($activeNav === 'chat') ? 'active' : '' ?>" style="display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="nav-icon">
-                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    </span>
-                    <span>Chat</span>
-                </div>
-                <?php if ($unreadMsgCount > 0): ?>
-                    <span style="background:var(--gold);color:#071510;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
-                        <?= $unreadMsgCount ?>
-                    </span>
-                <?php endif; ?>
-            </a>
-
         <?php elseif ($isCoachRole): ?>
             <!-- ══════ COACH NAVIGATION ══════ -->
             <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,0.4);text-transform:uppercase;padding:12px 14px 6px;">
@@ -195,20 +181,6 @@ if ($currentUserId > 0 && isset($conn)) {
                     <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.5a9 9 0 007.82 7.74L12 22l1.32-5.07a9 9 0 007.82-7.74l.58-3.5a2 2 0 00-1.34-2.23z"/></svg>
                 </span>
                 <span>Equipment &amp; Gear</span>
-            </a>
-
-            <a href="chat.php" class="nav-link <?= ($activeNav === 'chat') ? 'active' : '' ?>" style="display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="nav-icon">
-                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    </span>
-                    <span>Chat</span>
-                </div>
-                <?php if ($unreadMsgCount > 0): ?>
-                    <span style="background:var(--gold);color:#0c0409;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
-                        <?= $unreadMsgCount ?>
-                    </span>
-                <?php endif; ?>
             </a>
 
         <?php else: ?>
@@ -271,20 +243,6 @@ if ($currentUserId > 0 && isset($conn)) {
                     <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.5a9 9 0 007.82 7.74L12 22l1.32-5.07a9 9 0 007.82-7.74l.58-3.5a2 2 0 00-1.34-2.23z"/></svg>
                 </span>
                 <span>Equipment &amp; Gear</span>
-            </a>
-
-            <a href="chat.php" class="nav-link <?= ($activeNav === 'chat') ? 'active' : '' ?>" style="display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="nav-icon">
-                        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                    </span>
-                    <span>Chat</span>
-                </div>
-                <?php if ($unreadMsgCount > 0): ?>
-                    <span style="background:var(--gold);color:#0c0409;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
-                        <?= $unreadMsgCount ?>
-                    </span>
-                <?php endif; ?>
             </a>
         <?php endif; ?>
 
