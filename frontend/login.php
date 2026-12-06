@@ -127,6 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($role === 'player' && $hasMedical === 'no') {
             $medicalNotes = 'None (Fit to play)';
         }
+        $privacyConsent = isset($_POST['privacy_consent']) && $_POST['privacy_consent'] === '1';
 
         if ($email === '' || $password === '' || $fullName === '') {
             $error = 'Please complete all required fields.';
@@ -144,8 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please indicate whether you have any medical condition or illness.';
         } elseif ($role === 'player' && $hasMedical === 'yes' && $medicalNotes === '') {
             $error = 'Please specify your medical condition or illness.';
-        } elseif (empty($_POST['privacy_consent'])) {
-            $error = 'Please agree to the Data Privacy Policy (RA 10173) to sign up.';
+        } elseif (!$privacyConsent) {
+            $error = 'You must agree to the Data Privacy Policy (RA 10173) before creating an account.';
         } else {
             $exists = false;
             if ($conn) {
