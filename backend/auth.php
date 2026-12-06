@@ -8,6 +8,19 @@ if (!defined('KICKSTART_ROOT')) {
     define('KICKSTART_UPLOADS_DIR', KICKSTART_ROOT . DIRECTORY_SEPARATOR . 'uploads');
 }
 
+if (!defined('KICKSTART_ACTIVITY_PROOFS_DIR')) {
+    $proofsDir = getenv('KICKSTART_ACTIVITY_PROOFS_DIR');
+    if ($proofsDir === false || trim($proofsDir) === '') {
+        $railwayVolumePath = getenv('RAILWAY_VOLUME_MOUNT_PATH');
+        if ($railwayVolumePath !== false && trim($railwayVolumePath) !== '') {
+            $proofsDir = rtrim($railwayVolumePath, DIRECTORY_SEPARATOR . '/\\') . DIRECTORY_SEPARATOR . 'activity_proofs';
+        } else {
+            $proofsDir = KICKSTART_UPLOADS_DIR . DIRECTORY_SEPARATOR . 'activity_proofs';
+        }
+    }
+    define('KICKSTART_ACTIVITY_PROOFS_DIR', rtrim($proofsDir, DIRECTORY_SEPARATOR . '/\\'));
+}
+
 /**
  * Check if an uploaded file exists in root uploads directory
  */

@@ -63,6 +63,19 @@ function getLatestRejectedRequest($conn, $userId) {
     return $stmt->get_result()->fetch_assoc();
 }
 
+function getEvidenceUploadErrorMessage($errorCode) {
+    if ($errorCode === UPLOAD_ERR_INI_SIZE || $errorCode === UPLOAD_ERR_FORM_SIZE) {
+        return 'The video is larger than the server upload limit. Please use a video under 40MB.';
+    }
+    if ($errorCode === UPLOAD_ERR_PARTIAL) {
+        return 'The video upload was interrupted. Please try again.';
+    }
+    if ($errorCode === UPLOAD_ERR_NO_FILE) {
+        return 'Please select a training picture or short video as evidence.';
+    }
+    return 'The video could not be uploaded. Please try again.';
+}
+
 /**
  * Handle upload of training evidence (photo or short video)
  * Allowed: JPG, PNG, WEBP, GIF, MP4, WEBM, MOV

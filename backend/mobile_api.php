@@ -206,48 +206,10 @@ switch ($action) {
 
     case 'complete_lesson':
     case 'uncomplete_lesson':
+    case 'complete_drill':
+    case 'uncomplete_drill':
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') mobileRespond(false, ['error' => 'Use POST for this action.'], 405);
-        if ($user['role'] !== 'player') mobileRespond(false, ['error' => 'Only player accounts can update lesson progress.'], 403);
-        $lessonId = (int)($body['lesson_id'] ?? 0);
-        if ($lessonId < 1) mobileRespond(false, ['error' => 'Choose a valid lesson.'], 422);
-        $metaStmt = $conn->prepare("SELECT difficulty FROM lessons WHERE id = ? LIMIT 1");
-        $metaStmt->bind_param('i', $lessonId);
-        $metaStmt->execute();
-        $lesson = $metaStmt->get_result()->fetch_assoc();
-        $metaStmt->close();
-        if (!$lesson) mobileRespond(false, ['error' => 'Lesson not found.'], 404);
-        if ($action === 'complete_lesson' && !isDifficultyUnlocked($lesson['difficulty'], $user['unlocked_tier'] ?? 'Easy')) {
-            mobileRespond(false, ['error' => 'This lesson is locked. Complete the required training evidence first.'], 403);
-        }
-        $existsStmt = $conn->prepare("SELECT id FROM progress WHERE user_id = ? AND lesson_id = ? LIMIT 1");
-        $existsStmt->bind_param('ii', $userId, $lessonId);
-        $existsStmt->execute();
-        $existing = $existsStmt->get_result()->fetch_assoc();
-        $existsStmt->close();
-        if ($action === 'complete_lesson' && !$existing) {
-            $add = $conn->prepare("INSERT INTO progress (user_id, lesson_id, status) VALUES (?, ?, 'Completed')");
-            $add->bind_param('ii', $userId, $lessonId);
-            if (!$add->execute()) mobileRespond(false, ['error' => 'Could not save lesson progress.'], 500);
-            $add->close();
-            $award = $conn->prepare("UPDATE users SET xp = xp + 35 WHERE id = ?");
-            $award->bind_param('i', $userId);
-            $award->execute();
-            $award->close();
-        } elseif ($action === 'uncomplete_lesson' && $existing) {
-            $remove = $conn->prepare("DELETE FROM progress WHERE user_id = ? AND lesson_id = ?");
-            $remove->bind_param('ii', $userId, $lessonId);
-            $remove->execute();
-            $removed = $remove->affected_rows;
-            $remove->close();
-            if ($removed > 0) {
-                $deduct = $conn->prepare("UPDATE users SET xp = GREATEST(0, xp - 35) WHERE id = ?");
-                $deduct->bind_param('i', $userId);
-                $deduct->execute();
-                $deduct->close();
-            }
-        }
-        $safeUser = mobileSafeUser($conn, $userId);
-        mobileRespond(true, ['user' => $safeUser, 'dashboard' => mobileDashboard($conn, $safeUser)]);
+        mobileRespond(false, ['error' => 'Lesson and drill completion can only be granted after a coach approves the submitted training video.'], 403);
 
     case 'update_profile':
         if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') mobileRespond(false, ['error' => 'Use POST for this action.'], 405);

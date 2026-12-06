@@ -899,7 +899,7 @@ include __DIR__ . '/sidebar.php';
             </ol>
 
             <div class="modal-footer">
-                <button class="btn-mark not-done" id="mCompleteBtn" onclick="toggleComplete()">Mark as Completed (+35 XP)</button>
+                <a class="btn-mark not-done" id="mCompleteBtn" href="lessons.php">Open lesson proof form</a>
                 <button class="btn-close-text" onclick="closeModal()">Close</button>
             </div>
         </div>
@@ -969,50 +969,15 @@ document.getElementById('lessonModal').addEventListener('click', function(e) {
 function setModalBtn(done) {
     const btn = document.getElementById('mCompleteBtn');
     if (done) {
-        btn.textContent = '✓ Completed (Click to undo)';
+        btn.textContent = 'Coach Approved';
         btn.className = 'btn-mark done';
+        btn.removeAttribute('href');
     } else {
-        btn.textContent = '○ Mark as Completed (+35 XP)';
+        btn.textContent = 'Submit video proof for approval';
         btn.className = 'btn-mark not-done';
+        btn.href = 'lessons.php?lesson=' + encodeURIComponent(activeLessonId);
     }
 }
-
-function toggleComplete() {
-    if (!activeLessonId) return;
-    const btn = document.getElementById('mCompleteBtn');
-    btn.disabled = true;
-
-    fetch(`complete.php?id=${activeLessonId}&action=toggle`, {
-        headers: { 'X-Requested-With': 'XMLHttpRequest' }
-    })
-    .then(r => r.json())
-    .then(data => {
-        btn.disabled = false;
-        if (!data.success) return;
-        activeDone = data.completed;
-        setModalBtn(activeDone);
-
-        // Update progress bar
-        const pb = document.getElementById('dashboardProgressBar');
-        if (pb) pb.style.width = data.percentage + '%';
-
-        // Update activities done counter
-        const cnt = document.getElementById('statCompletedCount');
-        if (cnt) cnt.textContent = data.doneCount;
-
-        // Update badge on item if visible
-        const badge = document.getElementById('badge-lesson-' + activeLessonId);
-        if (badge) {
-            badge.className = 'badge ' + (activeDone ? 'badge-completed' : 'badge-not-started');
-            badge.textContent = activeDone ? '✓ Done' : 'Start';
-        }
-    })
-    .catch(() => {
-        btn.disabled = false;
-        location.reload();
-    });
-}
-
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') closeModal();
 });

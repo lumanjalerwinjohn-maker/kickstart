@@ -1,9 +1,11 @@
 <?php
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
+require_once file_exists(__DIR__ . '/../backend/activity_proof.php') ? __DIR__ . '/../backend/activity_proof.php' : __DIR__ . '/activity_proof.php';
 
 $user = requireAuth($conn);
 $userId = (int)$user['id'];
+ensureActivityProofSchema($conn);
 
 // Coaches do not have drills
 if ($user['role'] === 'coach' || $user['role'] === 'admin') {
@@ -15,48 +17,11 @@ $userTier   = $user['unlocked_tier'] ?? 'Easy';
 $userXp     = (int)($user['xp'] ?? 0);
 $nextTier   = getNextTierToUnlock($userTier);
 $nextTierXp = $nextTier ? getTierRequiredXp($nextTier) : 0;
-$pendingReq = getPendingLevelRequest($conn, $userId);
 
-$saveMsg = '';
-$errMsg  = '';
 
 /* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    HANDLE TRAINING EVIDENCE SUBMISSION
 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['submit_evidence'])) {
-    $targetTier = trim($_POST['target_tier'] ?? '');
-    $targetRank = getTierRank($targetTier);
-    $userRank   = getTierRank($userTier);
-    $reqXp      = getTierRequiredXp($targetTier);
-    $playerNote = trim($_POST['player_note'] ?? '');
-
-    if ($targetRank <= $userRank) {
-        $errMsg = "You have already unlocked the " . htmlspecialchars($targetTier) . " tier!";
-    } elseif ($userXp < $reqXp) {
-        $errMsg = "You need at least {$reqXp} XP to request " . htmlspecialchars($targetTier) . " (You currently have {$userXp} XP).";
-    } elseif ($pendingReq) {
-        $errMsg = "You already have a pending assessment request awaiting coach review.";
-    } elseif (!isset($_FILES['evidence_file']) || $_FILES['evidence_file']['error'] !== UPLOAD_ERR_OK) {
-        $errMsg = "Please select a training picture or short video as evidence.";
-    } else {
-        $uploadRes = processEvidenceUpload($_FILES['evidence_file']);
-        if (!$uploadRes['success']) {
-            $errMsg = $uploadRes['error'];
-        } elseif (!$conn) {
-            $errMsg = "Database connection unavailable. Please try again later.";
-        } else {
-            $stmtSub = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
-            $stmtSub->bind_param("issss", $userId, $targetTier, $uploadRes['filename'], $uploadRes['type'], $playerNote);
-            if ($stmtSub->execute()) {
-                $saveMsg = "Training evidence submitted for {$targetTier} tier! Coach has been notified to assess your drill execution.";
-                $pendingReq = getPendingLevelRequest($conn, $userId);
-            } else {
-                $errMsg = "Could not record assessment request. Please try again.";
-            }
-        }
-    }
-}
-
 $catFilter  = $_GET['cat'] ?? 'All';
 $diffFilter = $_GET['diff'] ?? 'All';
 $autoDrillId = isset($_GET['drill']) ? (int)$_GET['drill'] : 0;
@@ -100,6 +65,26 @@ $drillVideoMap = [
 
 $drills = [];
 $autoDrillData = null;
+$drillProofStatuses = [];
+$drillCompleted = [];
+if ($conn) {
+    $proofStmt = $conn->prepare("SELECT activity_id, status FROM activity_submissions WHERE user_id = ? AND activity_type = 'drill' ORDER BY id DESC");
+    if ($proofStmt) {
+        $proofStmt->bind_param('i', $userId);
+        $proofStmt->execute();
+        $proofRows = $proofStmt->get_result();
+        while ($proofRow = $proofRows->fetch_assoc()) $drillProofStatuses[(int)$proofRow['activity_id']] ??= $proofRow['status'];
+        $proofStmt->close();
+    }
+    $doneStmt = $conn->prepare("SELECT drill_id FROM drill_progress WHERE user_id = ?");
+    if ($doneStmt) {
+        $doneStmt->bind_param('i', $userId);
+        $doneStmt->execute();
+        $doneRows = $doneStmt->get_result();
+        while ($doneRow = $doneRows->fetch_assoc()) $drillCompleted[(int)$doneRow['drill_id']] = true;
+        $doneStmt->close();
+    }
+}
 
 if ($conn) {
     $stmtD = @$conn->prepare($sql);
@@ -142,8 +127,8 @@ if (empty($drills) && isset($firestore)) {
     }
 }
 
-$hasCustomPic = !empty($user['profile_picture']) && kickstartHasUpload($user['profile_picture']);
-$profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_picture']) : null;
+$profilePicSrc = kickstartAvatarUrl($user['profile_picture'] ?? null);
+$hasCustomPic = !empty($profilePicSrc);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -511,9 +496,6 @@ include __DIR__ . '/sidebar.php';
 
         <div class="content">
 
-            <?php if ($saveMsg): ?><div class="alert-ok">✓ <?= htmlspecialchars($saveMsg) ?></div><?php endif; ?>
-            <?php if ($errMsg): ?><div class="alert-err">⚠ <?= htmlspecialchars($errMsg) ?></div><?php endif; ?>
-
             <!-- Tier Status & Assessment Banner -->
             <div class="tier-status-banner">
                 <div class="tier-meta">
@@ -538,30 +520,9 @@ include __DIR__ . '/sidebar.php';
                             <?= isDifficultyUnlocked('Very Hard', $userTier) ? '✓' : '🔒' ?> Very Hard &bull; 600 XP
                         </span>
                     </div>
-
-                    <?php if ($pendingReq): ?>
-                        <div style="font-size:13px;color:#fcd34d;margin-top:6px;display:flex;align-items:center;gap:6px;">
-                            <span>⏳</span>
-                            <span>Assessment request for <strong><?= htmlspecialchars($pendingReq['requested_level']) ?></strong> is pending Coach approval. Training <?= htmlspecialchars($pendingReq['evidence_type']) ?> submitted!</span>
-                        </div>
-                    <?php elseif ($nextTier && $userXp >= $nextTierXp): ?>
-                        <div style="font-size:13px;color:var(--mint);margin-top:6px;display:flex;align-items:center;gap:6px;">
-                            <span>🚀</span>
-                            <span>You have reached <?= $userXp ?> XP! Submit a photo or short video of your practice to unlock <strong><?= $nextTier ?></strong> tier!</span>
-                        </div>
-                    <?php elseif ($nextTier): ?>
-                        <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px;">
-                            Next unlock: <strong><?= $nextTier ?></strong> (Earn <?= ($nextTierXp - $userXp) ?> more XP by completing drills &amp; lessons, then submit training evidence to coach).
-                        </div>
-                    <?php endif; ?>
+                    <div style="font-size:12.5px;color:var(--text-muted);margin-top:6px;">Submit a training video for each lesson or drill. Coach approval completes it, awards 35 XP, and unlocks tiers automatically at their XP thresholds.</div>
                 </div>
 
-                <?php if ($nextTier && !$pendingReq): ?>
-                    <button type="button" class="btn-submit-evidence" onclick="openEvidenceModal('<?= addslashes($nextTier) ?>')">
-                        <span>📤 Submit Training Evidence</span>
-                        <span>&rarr;</span>
-                    </button>
-                <?php endif; ?>
             </div>
 
             <div class="section-header">
@@ -664,7 +625,10 @@ include __DIR__ . '/sidebar.php';
                                         '<?= addslashes($d['description']) ?>',
                                         '<?= addslashes($d['tips']) ?>',
                                         '<?= $d['thumb'] ?>',
-                                        '<?= addslashes($d['video']) ?>'
+                                        '<?= addslashes($d['video']) ?>',
+                                        <?= (int)$d['id'] ?>,
+                                        <?= !empty($drillCompleted[(int)$d['id']]) ? 'true' : 'false' ?>,
+                                        '<?= htmlspecialchars($drillProofStatuses[(int)$d['id']] ?? '', ENT_QUOTES) ?>'
                                     )">
                                 <span>Watch Drill &amp; Practice</span>
                                 <span>&rarr;</span>
@@ -674,17 +638,11 @@ include __DIR__ . '/sidebar.php';
                                 <button class="btn-locked" disabled title="Earn XP from Easy drills and lessons first">
                                     🔒 Need <?= ($reqTierXp - $userXp) ?> more XP
                                 </button>
-                            <?php elseif ($pendingReq && getTierRank($pendingReq['requested_level']) >= getTierRank($d['difficulty'])): ?>
-                                <button class="btn-locked-pending" disabled>
-                                    ⏳ Review Pending
-                                </button>
                             <?php else: ?>
-                                <button class="btn-unlock-tier"
-                                        type="button"
-                                        onclick="openEvidenceModal('<?= addslashes($d['difficulty']) ?>')">
-                                    📤 Submit Evidence to Unlock &rarr;
-                                </button>
-                            <?php endif; ?>
+                                    <button class="btn-locked" disabled title="Tiers unlock automatically after coach-approved training reaches the XP threshold">
+                                        Tier unlocks after approved training
+                                    </button>
+                                <?php endif; ?>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -752,73 +710,20 @@ include __DIR__ . '/sidebar.php';
             <h4 style="font-size:13px;font-weight:800;color:var(--green);text-transform:uppercase;margin-bottom:8px;">💡 Coach Pro Tips</h4>
             <p style="font-size:13.5px;color:#dcfce7;line-height:1.6;background:rgba(184,255,101,0.08);border:1px solid rgba(184,255,101,0.25);border-radius:12px;padding:12px 14px;" id="dTips"></p>
 
-            <div class="modal-footer" style="margin-top:20px;">
-                <button class="btn-mark not-done" onclick="alert('Session started! Practice and log your progress in My Progress.'); closeDrillModal();">Begin Training Routine</button>
-                <button class="btn-close-text" onclick="closeDrillModal()">Close</button>
-            </div>
+            <form id="drillProofForm" class="activity-proof-form" enctype="multipart/form-data" style="margin-top:18px;padding:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:12px;">
+                <h4 id="drillProofHeading" style="font-size:14px;font-weight:800;color:var(--green);margin-bottom:6px;">Submit a training video for coach approval</h4>
+                <p id="drillProofMessage" style="font-size:12.5px;color:var(--text-muted);margin-bottom:12px;">Record yourself doing this drill, then submit the video. Approval completes the drill and awards 35 XP.</p>
+                <input type="hidden" name="activity_type" value="drill">
+                <input type="hidden" name="action" value="submit">
+                <input type="hidden" name="activity_id" id="drillProofId">
+                <label style="display:block;font-size:12px;font-weight:700;margin-bottom:6px;">Training video (MP4, WEBM, or MOV; max 40 MB)</label>
+                <input type="file" name="video_proof" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" required style="display:block;width:100%;margin-bottom:10px;color:#fff;">
+                <textarea name="player_note" rows="2" maxlength="1000" placeholder="Optional note for your coach" style="width:100%;box-sizing:border-box;margin-bottom:10px;padding:9px;border-radius:8px;background:#0d261d;color:#fff;border:1px solid rgba(255,255,255,.15);"></textarea>
+                <button type="submit" class="btn-mark not-done" id="drillProofSubmit">Send video to coach</button>
+                <p class="activity-proof-feedback" role="status" style="font-size:12px;margin-top:8px;"></p>
+            </form>
+            <div class="modal-footer" style="margin-top:20px;"><button class="btn-close-text" onclick="closeDrillModal()">Close</button></div>
         </div>
-    </div>
-</div>
-
-<!-- Training Evidence Submission Modal -->
-<div class="modal-overlay" id="evidenceModal">
-    <div class="modal-box" style="max-width:540px;">
-        <div style="padding:22px 26px 14px;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;">
-            <div>
-                <h3 style="font-family:'Outfit',sans-serif;font-size:20px;font-weight:800;color:#fff;">📤 Submit Training Evidence</h3>
-                <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">
-                    Upload a picture or short video proving your drill execution to unlock higher difficulty levels.
-                </p>
-            </div>
-            <button class="modal-close" type="button" onclick="closeEvidenceModal()" style="position:static;">&times;</button>
-        </div>
-
-        <form method="POST" action="drills.php" enctype="multipart/form-data" style="padding:22px 26px;">
-            <input type="hidden" name="submit_evidence" value="1">
-
-            <div style="margin-bottom:16px;">
-                <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">
-                    Target Difficulty Level
-                </label>
-                <select name="target_tier" id="evTargetTier" style="width:100%;height:44px;background:#0d261d;border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:0 14px;color:#fff;font-size:14px;font-family:inherit;outline:none;" required>
-                    <option value="Medium">Medium Tier (Requires 150 XP)</option>
-                    <option value="Hard">Hard Tier (Requires 350 XP)</option>
-                    <option value="Very Hard">Very Hard Tier (Requires 600 XP)</option>
-                </select>
-                <div style="font-size:12px;color:var(--mint);margin-top:4px;">
-                    ⭐ Your current player XP: <strong><?= $userXp ?> XP</strong>
-                </div>
-            </div>
-
-            <div style="margin-bottom:16px;">
-                <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">
-                    Upload Training Photo or Short Video <span style="color:#ef4444;">*</span>
-                </label>
-                <input type="file" name="evidence_file" id="evFileInput"
-                       accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                       style="width:100%;background:rgba(255,255,255,0.04);border:1px dashed rgba(184,255,101,0.4);border-radius:12px;padding:12px;color:#fff;font-size:13px;" required>
-                <p style="font-size:11.5px;color:var(--text-muted);margin-top:5px;">
-                    Supported: JPG, PNG, WEBP (max 10MB) or MP4, WEBM, MOV (max 40MB).
-                </p>
-            </div>
-
-            <div style="margin-bottom:20px;">
-                <label style="display:block;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">
-                    Training Reflection &amp; Drills Practiced (Optional)
-                </label>
-                <textarea name="player_note" rows="3" style="width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:10px 14px;color:#fff;font-size:13.5px;font-family:inherit;outline:none;"
-                          placeholder="e.g. Practiced agility ladder sprints and first-touch drills for 30 minutes..."></textarea>
-            </div>
-
-            <div style="display:flex;justify-content:flex-end;gap:12px;">
-                <button type="button" onclick="closeEvidenceModal()" style="background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--text-muted);padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;">
-                    Cancel
-                </button>
-                <button type="submit" style="background:var(--green);border:none;color:#071510;padding:10px 22px;border-radius:10px;font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 15px rgba(184,255,101,0.25);">
-                    Submit to Coach &rarr;
-                </button>
-            </div>
-        </form>
     </div>
 </div>
 
@@ -897,7 +802,7 @@ function getDiyAlternatives(equipStr) {
     return list;
 }
 
-function openDrillModal(name, cat, diff, time, reps, equip, desc, tips, img, videoId) {
+function openDrillModal(name, cat, diff, time, reps, equip, desc, tips, img, videoId, drillId, isDone, proofStatus) {
     document.getElementById('dTitle').textContent = name;
     document.getElementById('dCat').textContent = cat;
     document.getElementById('dDiff').textContent = diff;
@@ -907,6 +812,17 @@ function openDrillModal(name, cat, diff, time, reps, equip, desc, tips, img, vid
     document.getElementById('dDesc').textContent = desc;
     document.getElementById('dTips').textContent = tips;
     document.getElementById('dImg').src = img;
+    document.getElementById('drillProofId').value = drillId;
+    const proofForm = document.getElementById('drillProofForm');
+    const proofInput = proofForm.querySelector('[name="video_proof"]');
+    const proofSubmit = document.getElementById('drillProofSubmit');
+    proofForm.style.display = isDone ? 'none' : 'block';
+    proofInput.required = !isDone && proofStatus !== 'pending';
+    proofInput.style.display = proofStatus === 'pending' ? 'none' : '';
+    proofForm.querySelector('[name="player_note"]').style.display = proofStatus === 'pending' ? 'none' : '';
+    proofSubmit.style.display = proofStatus === 'pending' ? 'none' : '';
+    document.getElementById('drillProofHeading').textContent = proofStatus === 'pending' ? 'Video sent to your coach' : (proofStatus === 'rejected' ? 'Your coach requested another video' : 'Submit a training video for coach approval');
+    document.getElementById('drillProofMessage').textContent = isDone ? 'Coach approved this drill. You earned 35 XP.' : (proofStatus === 'pending' ? 'This drill will be marked complete after approval.' : 'Record yourself doing this drill, then submit the video. Approval completes the drill and awards 35 XP.');
 
     // Render Matched DIY Equipment Alternatives in Modal
     const diyItems = getDiyAlternatives(equip);
@@ -948,37 +864,31 @@ function closeDrillModal() {
     if (vIframe) vIframe.src = '';
 }
 
-function openEvidenceModal(targetTier) {
-    if (targetTier) {
-        const sel = document.getElementById('evTargetTier');
-        for (let i = 0; i < sel.options.length; i++) {
-            if (sel.options[i].value.toLowerCase() === targetTier.toLowerCase()) {
-                sel.selectedIndex = i;
-                break;
-            }
-        }
-    }
-    document.getElementById('evidenceModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-}
-
-function closeEvidenceModal() {
-    document.getElementById('evidenceModal').classList.remove('open');
-    document.body.style.overflow = '';
-}
+document.getElementById('drillProofForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const form = this, button = document.getElementById('drillProofSubmit');
+    const feedback = form.querySelector('.activity-proof-feedback');
+    button.disabled = true; feedback.textContent = 'Uploading video...';
+    try {
+        const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: new FormData(form) });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message || 'Could not submit video.');
+        feedback.textContent = 'Video sent. Your drill will complete after coach approval.';
+        document.getElementById('drillProofHeading').textContent = 'Video sent to your coach';
+        document.getElementById('drillProofMessage').textContent = 'This drill will be marked complete after approval.';
+        form.querySelector('[name="video_proof"]').style.display = 'none';
+        form.querySelector('[name="player_note"]').style.display = 'none';
+        button.style.display = 'none';
+    } catch (error) { feedback.textContent = error.message || 'Could not submit video.'; button.disabled = false; }
+});
 
 document.getElementById('drillModal').addEventListener('click', function(e) {
     if (e.target === this) closeDrillModal();
 });
 
-document.getElementById('evidenceModal').addEventListener('click', function(e) {
-    if (e.target === this) closeEvidenceModal();
-});
-
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeDrillModal();
-        closeEvidenceModal();
     }
 });
 
@@ -994,7 +904,10 @@ window.addEventListener('DOMContentLoaded', () => {
         '<?= addslashes($autoDrillData['description']) ?>',
         '<?= addslashes($autoDrillData['tips']) ?>',
         '<?= $autoDrillData['thumb'] ?>',
-        '<?= addslashes($autoDrillData['video']) ?>'
+        '<?= addslashes($autoDrillData['video']) ?>',
+        <?= (int)$autoDrillData['id'] ?>,
+        <?= !empty($drillCompleted[(int)$autoDrillData['id']]) ? 'true' : 'false' ?>,
+        '<?= htmlspecialchars($drillProofStatuses[(int)$autoDrillData['id']] ?? '', ENT_QUOTES) ?>'
     );
 });
 <?php endif; ?>
@@ -1002,4 +915,3 @@ window.addEventListener('DOMContentLoaded', () => {
 
 </body>
 </html>
-

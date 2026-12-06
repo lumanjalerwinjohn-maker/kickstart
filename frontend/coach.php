@@ -1,8 +1,10 @@
 <?php
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
+require_once file_exists(__DIR__ . '/../backend/activity_proof.php') ? __DIR__ . '/../backend/activity_proof.php' : __DIR__ . '/activity_proof.php';
 
 $user = requireAuth($conn);
+ensureActivityProofSchema($conn);
 
 // Verify role - only coaches or admins can access coach dashboard
 if ($user['role'] !== 'coach' && $user['role'] !== 'admin') {
@@ -21,48 +23,6 @@ if (stripos($coachFullName, 'coach') === 0) {
     $welcomeCoachTitle = 'Welcome, ' . htmlspecialchars($coachFullName);
 } else {
     $welcomeCoachTitle = 'Welcome, Coach ' . htmlspecialchars($coachFullName);
-}
-
-// Handle Level Request Approval or Rejection
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_request'])) {
-    $reqId = (int)$_POST['request_id'];
-    $status = $_POST['status']; // 'approved' or 'rejected'
-    $feedback = trim($_POST['feedback'] ?? '');
-
-    if (in_array($status, ['approved', 'rejected'], true) && $conn) {
-        // Fetch target request
-        $stmtF = $conn->prepare("SELECT * FROM level_requests WHERE id = ?");
-        if ($stmtF) {
-            $stmtF->bind_param("i", $reqId);
-            $stmtF->execute();
-            $targetReq = $stmtF->get_result()->fetch_assoc();
-            $stmtF->close();
-
-            if ($targetReq) {
-                $updReq = $conn->prepare("UPDATE level_requests SET status = ?, coach_feedback = ?, reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?");
-                if ($updReq) {
-                    $updReq->bind_param("ssii", $status, $feedback, $coachId, $reqId);
-                    $updReq->execute();
-                    $updReq->close();
-                }
-
-                if ($status === 'approved') {
-                    // Advance player's unlocked_tier, level_name, and grant bonus XP
-                    $targetLevel = $targetReq['requested_level'];
-                    $tier = getTierCanonicalName($targetLevel);
-                    $updUser = $conn->prepare("UPDATE users SET unlocked_tier = ?, level_name = ?, xp = xp + 150 WHERE id = ?");
-                    if ($updUser) {
-                        $updUser->bind_param("ssi", $tier, $targetLevel, $targetReq['user_id']);
-                        $updUser->execute();
-                        $updUser->close();
-                    }
-                    $notice = "Tier '{$tier}' successfully approved and unlocked for player! +150 XP granted.";
-                } else {
-                    $notice = "Assessment feedback sent to player (marked as Needs More Practice).";
-                }
-            }
-        }
-    }
 }
 
 // Handle Direct Coach Manual Level & XP adjustment
@@ -86,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_player_direct'
 $totalLessonsCount = 18;
 $players = [];
 $playerProgressMap = [];
-$pendingRequests = [];
+$pendingActivityProofs = [];
 
 if ($conn) {
     $totLessonsRes = @$conn->query("SELECT COUNT(*) FROM lessons")->fetch_row();
@@ -115,15 +75,15 @@ if ($conn) {
         }
     }
 
-    // Fetch Pending Level Requests
-    $requestsRes = @$conn->query("
-        SELECT r.*, u.full_name, u.username, u.position, u.level_name as current_level, u.unlocked_tier, u.xp, u.phone, u.address
-        FROM level_requests r
-        JOIN users u ON r.user_id = u.id
-        WHERE r.status = 'pending'
-        ORDER BY r.created_at ASC
-    ");
-    if ($requestsRes) $pendingRequests = $requestsRes->fetch_all(MYSQLI_ASSOC);
+    $proofRes = @$conn->query("SELECT s.id, s.user_id, s.activity_type, s.activity_id, s.video_file, s.player_note, s.created_at,
+                                      u.full_name, u.username, l.title AS lesson_title, d.name AS drill_name
+                               FROM activity_submissions s
+                               JOIN users u ON u.id = s.user_id
+                               LEFT JOIN lessons l ON s.activity_type = 'lesson' AND l.id = s.activity_id
+                               LEFT JOIN drills d ON s.activity_type = 'drill' AND d.id = s.activity_id
+                               WHERE s.status = 'pending'
+                               ORDER BY s.created_at ASC");
+    if ($proofRes) $pendingActivityProofs = $proofRes->fetch_all(MYSQLI_ASSOC);
 }
 
 // Cloud Firestore Fallback if MySQL is unavailable
@@ -381,97 +341,54 @@ include __DIR__ . '/sidebar.php';
                 </div>
             </div>
 
-            <!-- Pending Level Assessment Requests -->
-            <div class="section-header" id="pending-requests-section">
+            <!-- Pending lesson and drill video proofs -->
+            <div class="section-header" id="activity-proof-review-section" style="margin-top:22px;">
                 <div>
-                    <h2>Pending Player Approvals (<?= count($pendingRequests) ?>)</h2>
-                    <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">
-                        Evaluate players requesting tier upgrades, add coaching remarks, and grant official certifications.
-                    </p>
+                    <h2>Training Video Reviews (<?= count($pendingActivityProofs) ?>)</h2>
+                    <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">Watch each player's activity video. Approval completes the activity; its first completion awards 35 XP once.</p>
                 </div>
             </div>
-
-            <?php if (count($pendingRequests) > 0): ?>
-                <?php foreach ($pendingRequests as $req):
-                    $reqTier = getTierCanonicalName($req['requested_level']);
-                    $hasEvidence = !empty($req['evidence_file']) && kickstartHasUpload('evidence/' . $req['evidence_file']);
+            <?php if ($pendingActivityProofs): ?>
+                <?php foreach ($pendingActivityProofs as $proof):
+                    $proofPath = activityProofFilePath((string)$proof['video_file']);
+                    $proofTitle = $proof['activity_type'] === 'lesson' ? ($proof['lesson_title'] ?? 'Lesson') : ($proof['drill_name'] ?? 'Drill');
                 ?>
-                <div class="req-card" style="align-items:flex-start;">
+                <article style="display:grid;grid-template-columns:minmax(220px,360px) minmax(250px,1fr);gap:18px;align-items:start;background:rgba(14,33,26,.55);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;">
                     <div>
-                        <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
-                            <span><?= htmlspecialchars($req['full_name']) ?></span>
-                            <span style="font-size:13px;color:var(--gold);font-weight:600;">(@<?= htmlspecialchars($req['username']) ?>)</span>
-                            <a href="chat.php?user=<?= $req['user_id'] ?>" style="color:#2dd4bf;font-size:11.5px;font-weight:700;text-decoration:none;background:rgba(13,148,136,0.18);border:1px solid rgba(13,148,136,0.4);padding:2px 8px;border-radius:12px;display:inline-flex;align-items:center;gap:3px;" title="Chat with player remotely">
-                                💬 Chat
-                            </a>
-                        </div>
-                        <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">
-                            Position: <?= htmlspecialchars($req['position']) ?> &bull; Current Tier: <span style="color:var(--gold);font-weight:700;"><?= htmlspecialchars($req['unlocked_tier'] ?? 'Easy') ?></span> &bull; XP: <?= (int)$req['xp'] ?>
-                            <?php if (!empty($req['phone'])): ?> &bull; 📱 <span style="color:#fff;"><?= htmlspecialchars($req['phone']) ?></span><?php endif; ?>
-                            <?php if (!empty($req['address'])): ?> &bull; 📍 <span style="color:#fff;"><?= htmlspecialchars($req['address']) ?></span><?php endif; ?>
-                        </div>
-                        <div style="background:rgba(243,178,51,0.14);padding:6px 12px;border-radius:8px;font-size:13px;display:inline-block;color:#fef08a;border:1px solid rgba(243,178,51,0.3);margin-bottom:10px;">
-                            Requested Unlock: <strong><?= htmlspecialchars($req['requested_level']) ?> (<?= $reqTier ?>)</strong>
-                        </div>
-
-                        <!-- Training Proof Evidence Viewer -->
-                        <?php if ($hasEvidence): ?>
-                            <div style="margin-top:8px;">
-                                <div style="font-size:11.5px;font-weight:800;letter-spacing:0.8px;color:var(--mint);text-transform:uppercase;margin-bottom:6px;">
-                                    <?= ($req['evidence_type'] === 'video') ? '🎥 Training Video Proof' : '📷 Training Photo Proof' ?>
-                                </div>
-                                <?php if ($req['evidence_type'] === 'video'): ?>
-                                    <div style="border-radius:12px;overflow:hidden;background:#000;border:1px solid var(--border);max-width:320px;">
-                                        <video controls style="width:100%;max-height:180px;display:block;">
-                                            <source src="uploads/evidence/<?= htmlspecialchars($req['evidence_file']) ?>">
-                                            Video preview not supported in this browser.
-                                        </video>
-                                    </div>
-                                <?php else: ?>
-                                    <div>
-                                        <a href="uploads/evidence/<?= htmlspecialchars($req['evidence_file']) ?>" target="_blank" title="Click to view full photo">
-                                            <img src="uploads/evidence/<?= htmlspecialchars($req['evidence_file']) ?>" style="max-height:160px;max-width:100%;border-radius:12px;border:1px solid var(--border);object-fit:cover;display:block;">
-                                        </a>
-                                    </div>
-                                <?php endif; ?>
-                            </div>
+                        <?php if ($proofPath && is_file($proofPath)): ?>
+                            <video controls preload="metadata" style="width:100%;max-height:260px;background:#000;border-radius:10px;display:block;">
+                                <source src="../backend/activity_proof_video.php?id=<?= (int)$proof['id'] ?>">
+                                Your browser cannot play this video.
+                            </video>
                         <?php else: ?>
-                            <div style="font-size:12px;color:var(--text-muted);margin-top:6px;font-style:italic;">
-                                â„¹ No media evidence attached.
-                            </div>
-                        <?php endif; ?>
-
-                        <!-- Player Training Note -->
-                        <?php if (!empty($req['player_note'])): ?>
-                            <div style="font-size:12.5px;color:var(--text-light);background:rgba(255,255,255,0.03);border:1px solid var(--border);padding:8px 12px;border-radius:8px;margin-top:10px;">
-                                💬 <strong>Player note:</strong> "<?= htmlspecialchars($req['player_note']) ?>"
-                            </div>
+                            <p style="color:#fca5a5;font-size:13px;">The submitted video file is missing from this server.</p>
                         <?php endif; ?>
                     </div>
-
-                    <form method="POST" action="coach.php" style="background:rgba(255,255,255,0.02);border:1px solid var(--border);padding:16px;border-radius:14px;width:100%;">
-                        <input type="hidden" name="action_request" value="1">
-                        <input type="hidden" name="request_id" value="<?= $req['id'] ?>">
-
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Coach Feedback &amp; Verification</label>
-                        <textarea name="feedback" rows="3" placeholder="Provide coaching feedback or tips based on their video/picture..."
-                                  style="width:100%;margin-bottom:12px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,0.06);color:#fff;font-size:13px;font-family:inherit;"></textarea>
-
-                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                            <button type="submit" name="status" value="approved" class="btn-approve">
-                                ✓ Approve &amp; Unlock Tier (+150 XP)
-                            </button>
-                            <button type="submit" name="status" value="rejected" class="btn-reject">
-                                Needs More Practice
-                            </button>
+                    <div>
+                        <div style="font-size:16px;font-weight:800;color:#fff;"><?= htmlspecialchars($proofTitle) ?></div>
+                        <div style="font-size:13px;color:var(--text-muted);margin:4px 0 12px;">
+                            <?= htmlspecialchars($proof['full_name'] ?: $proof['username']) ?> (@<?= htmlspecialchars($proof['username']) ?>)
+                            &bull; <?= ucfirst(htmlspecialchars($proof['activity_type'])) ?>
+                            &bull; <?= htmlspecialchars((string)$proof['created_at']) ?>
                         </div>
-                    </form>
-                </div>
+                        <?php if (!empty($proof['player_note'])): ?>
+                            <p style="font-size:13px;color:var(--text-light);background:rgba(255,255,255,.04);padding:10px;border-radius:8px;margin-bottom:12px;">Player note: <?= nl2br(htmlspecialchars($proof['player_note'])) ?></p>
+                        <?php endif; ?>
+                        <form class="activity-proof-review-form" style="display:grid;gap:10px;">
+                            <input type="hidden" name="action" value="review">
+                            <input type="hidden" name="submission_id" value="<?= (int)$proof['id'] ?>">
+                            <textarea name="feedback" rows="2" maxlength="1000" placeholder="Optional coaching feedback" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;background:#0d261d;color:#fff;border:1px solid rgba(255,255,255,.15);"></textarea>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <button class="btn-approve" type="submit" name="status" value="approved">Approve &amp; Complete</button>
+                                <button class="btn-reject" type="submit" name="status" value="rejected">Reject &amp; Request New Video</button>
+                            </div>
+                            <p class="activity-proof-review-feedback" role="status" style="font-size:12px;"></p>
+                        </form>
+                    </div>
+                </article>
                 <?php endforeach; ?>
             <?php else: ?>
-                <div style="background:rgba(14,33,26,0.5);border:1px solid var(--border);border-radius:14px;padding:20px;color:var(--text-muted);font-size:13px;margin-bottom:28px;">
-                    ✓ All caught up! No pending level requests awaiting your review.
-                </div>
+                <div style="background:rgba(14,33,26,.5);border:1px solid var(--border);border-radius:14px;padding:18px;color:var(--text-muted);font-size:13px;margin-bottom:24px;">No lesson or drill videos are waiting for review.</div>
             <?php endif; ?>
 
             <!-- Complete Academy Player Roster -->
@@ -648,6 +565,29 @@ include __DIR__ . '/sidebar.php';
 </div>
 
 <script>
+document.querySelectorAll('.activity-proof-review-form').forEach(form => {
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        const feedback = form.querySelector('.activity-proof-review-feedback');
+        const data = new FormData(form);
+        data.set('status', button.value);
+        form.querySelectorAll('button').forEach(item => item.disabled = true);
+        feedback.textContent = 'Saving review...';
+        try {
+            const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: data });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Could not save review.');
+            feedback.textContent = result.message;
+            form.closest('article').style.opacity = '0.55';
+            window.setTimeout(() => window.location.reload(), 900);
+        } catch (error) {
+            feedback.textContent = error.message || 'Could not save review.';
+            form.querySelectorAll('button').forEach(item => item.disabled = false);
+        }
+    });
+});
+
 function openPlayerModal(id, name, level, tier = 'Easy') {
     document.getElementById('cmPlayerId').value = id;
     document.getElementById('cmTitle').textContent = 'Promote / Reward: ' + name;
