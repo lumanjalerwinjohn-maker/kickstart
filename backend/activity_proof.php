@@ -28,6 +28,9 @@ function ensureActivityProofSchema($conn): bool
 
 function activityProofRespond(array $data, int $status = 200): never
 {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data);
@@ -50,7 +53,18 @@ function activityProofFileIsAvailable(string $filename): bool
 }
 
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
-    $user = requireAuth($conn);
+    @ini_set('display_errors', '0');
+    ob_start();
+    if (!isset($_SESSION['user_id'])) {
+        activityProofRespond(['success' => false, 'message' => 'Your session expired. Please refresh and log in again.'], 401);
+    }
+    $user = getCurrentUser($conn);
+    if (!$user) {
+        activityProofRespond(['success' => false, 'message' => 'Your session expired. Please refresh and log in again.'], 401);
+    }
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        activityProofRespond(['success' => false, 'message' => 'The uploaded file exceeds the server upload limit. Please choose a smaller MP4, WEBM, or MOV video.'], 413);
+    }
     $action = $_POST['action'] ?? '';
     if (!ensureActivityProofSchema($conn)) activityProofRespond(['success'=>false,'message'=>'Activity proof storage is unavailable.'],503);
 

@@ -871,7 +871,10 @@ document.getElementById('drillProofForm').addEventListener('submit', async funct
     button.disabled = true; feedback.textContent = 'Uploading video...';
     try {
         const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: new FormData(form) });
-        const result = await response.json();
+        const rawText = await response.text();
+        let result = null;
+        try { result = JSON.parse(rawText); } catch (parseErr) {}
+        if (!result) throw new Error('Upload failed (server returned an unexpected response). Please make sure you are logged in and uploading an MP4, WEBM, or MOV video.');
         if (!response.ok || !result.success) throw new Error(result.message || 'Could not submit video.');
         feedback.textContent = 'Video sent. Your drill will complete after coach approval.';
         document.getElementById('drillProofHeading').textContent = 'Video sent to your coach';
