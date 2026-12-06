@@ -710,7 +710,7 @@ if ($action === 'contacts') {
                 'description'      => $g['description'],
                 'avatar_emoji'     => $g['avatar_emoji'] ?: '⚽',
                 'created_by'       => (int)$g['created_by'],
-                'can_delete'       => in_array($userRole, ['player', 'coach', 'admin'], true),
+                'can_delete'       => ((int)$g['created_by'] === $userId),
                 'member_count'     => (int)$g['member_count'],
                 'last_message'     => $g['last_message'] ?: 'No messages yet',
                 'last_sender_name' => $g['last_sender_name'] ?: '',
@@ -932,7 +932,7 @@ if ($action === 'call_poll') {
 }
 
 // ─────────────────────────────────────────────
-// ACTION: DELETE GROUP CHAT (PLAYER, COACH, OR ADMIN)
+// ACTION: DELETE GROUP CHAT (CREATOR ONLY)
 // ─────────────────────────────────────────────
 if ($action === 'delete_group') {
     $groupId = isset($_POST['group_id']) ? (int)$_POST['group_id'] : 0;
@@ -950,9 +950,9 @@ if ($action === 'delete_group') {
         exit();
     }
 
-    if (!in_array($userRole, ['player', 'coach', 'admin'], true)) {
+    if ((int)$grp['created_by'] !== $userId) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'error' => 'Unauthorized to delete group chat']);
+        echo json_encode(['success' => false, 'error' => 'Only the player or coach who created this group chat can delete it']);
         exit();
     }
 
