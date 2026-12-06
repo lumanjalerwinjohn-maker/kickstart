@@ -483,7 +483,20 @@ if ($action === 'create_group') {
         exit();
     }
 
-    $newGroupId = $stmtGrp->insert_id;
+    $newGroupId = (int)($stmtGrp->insert_id ?: $conn->insert_id);
+    if ($newGroupId <= 0) {
+        $stmtLastGrp = $conn->prepare("SELECT id FROM chat_groups WHERE created_by = ? ORDER BY id DESC LIMIT 1");
+        if ($stmtLastGrp) {
+            $stmtLastGrp->bind_param("i", $userId);
+            $stmtLastGrp->execute();
+            $lastRow = $stmtLastGrp->get_result()->fetch_assoc();
+            if ($lastRow) $newGroupId = (int)$lastRow['id'];
+        }
+    }
+    if ($newGroupId <= 0) {
+        echo json_encode(['success' => false, 'error' => 'Could not determine new group ID']);
+        exit();
+    }
 
     // Add creator to group
     $stmtAdd = $conn->prepare("INSERT IGNORE INTO chat_group_members (group_id, user_id) VALUES (?, ?)");

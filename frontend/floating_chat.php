@@ -740,6 +740,9 @@
         <button type="button" id="ksFcVideoCallBtn" class="ks-fc-icon-btn call-accent" style="display:none;" title="Start a video call" aria-label="Video Call">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
         </button>
+        <button type="button" id="ksFcMembersBtn" class="ks-fc-icon-btn" style="display:none;" title="View Group Members" aria-label="View Group Members">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
         <button type="button" id="ksFcDeleteGroupBtn" class="ks-fc-icon-btn" style="display:none;color:#fa383e;" title="Delete Group Chat" aria-label="Delete Group Chat">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
@@ -759,7 +762,14 @@
     </div>
 
     <!-- View 2: Messenger Conversation -->
-    <div id="ksFcThreadView" class="ks-fc-thread-wrap">
+    <div id="ksFcThreadView" class="ks-fc-thread-wrap" style="position:relative;">
+        <div id="ksFcMembersPanel" style="display:none;position:absolute;inset:0;z-index:12;background:rgba(20,7,13,0.98);flex-direction:column;padding:12px;overflow-y:auto;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.1);">
+                <span style="font-size:13.5px;font-weight:800;color:#f3b233;">Group Members</span>
+                <button type="button" id="ksFcMembersClose" class="ks-fc-close" style="font-size:18px;">&times;</button>
+            </div>
+            <div id="ksFcMembersBody" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
         <div id="ksFcMessages" class="ks-fc-messages"></div>
         <div id="ksFcEmojiPop" class="ks-fc-emoji-pop">
             <?php foreach (['👍','❤️','😂','😮','😢','🔥','⚽','🏆','👏','💯','🙏','😎'] as $em): ?>
@@ -857,6 +867,10 @@
     const newGroupBtn = document.getElementById('ksFcNewGroupBtn');
     const voiceCallBtn = document.getElementById('ksFcVoiceCallBtn');
     const videoCallBtn = document.getElementById('ksFcVideoCallBtn');
+    const membersBtn = document.getElementById('ksFcMembersBtn');
+    const membersPanel = document.getElementById('ksFcMembersPanel');
+    const membersClose = document.getElementById('ksFcMembersClose');
+    const membersBody = document.getElementById('ksFcMembersBody');
     const deleteGroupBtn = document.getElementById('ksFcDeleteGroupBtn');
     const badgeEl = document.getElementById('ksFloatChatBadge');
     const titleEl = document.getElementById('ksFcTitleText');
@@ -901,6 +915,7 @@
     let pendingFile = null;
     let selectedEmoji = '⚽';
     let selectedMemberIds = new Set();
+    let activeGroupMembers = [];
 
     function esc(s) {
         return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1107,6 +1122,10 @@
             const r = await fetch(url);
             const d = await r.json();
             if (d && d.success) {
+                if (activeTarget.isGroup && d.group && Array.isArray(d.group.members)) {
+                    activeGroupMembers = d.group.members;
+                    subEl.textContent = `${activeGroupMembers.length} members (tap to view)`;
+                }
                 appendMessages(d.messages || [], reset);
                 if (!activeTarget.isGroup) refreshUnread();
             }
@@ -1127,6 +1146,9 @@
         headAvatar.innerHTML = pic ? `<img src="${esc(pic)}" alt="">` : esc(target.avatar || target.name.charAt(0).toUpperCase());
         voiceCallBtn.style.display = target.isGroup ? 'none' : 'inline-flex';
         videoCallBtn.style.display = target.isGroup ? 'none' : 'inline-flex';
+        membersBtn.style.display = target.isGroup ? 'inline-flex' : 'none';
+        membersPanel.style.display = 'none';
+        activeGroupMembers = [];
         deleteGroupBtn.style.display = (target.isGroup && target.canDelete) ? 'inline-flex' : 'none';
         listView.style.display = 'none';
         groupView.style.display = 'none';
@@ -1147,6 +1169,8 @@
         headAvatar.style.display = 'none';
         voiceCallBtn.style.display = 'none';
         videoCallBtn.style.display = 'none';
+        membersBtn.style.display = 'none';
+        membersPanel.style.display = 'none';
         deleteGroupBtn.style.display = 'none';
         newGroupBtn.style.display = 'inline-flex';
         threadView.style.display = 'none';
@@ -1157,7 +1181,7 @@
         loadContacts();
     }
 
-    function showGroupView() {
+    async function showGroupView() {
         activeTarget = null;
         titleEl.textContent = 'New Group';
         titleEl.classList.remove('chats-home');
@@ -1168,6 +1192,8 @@
         headAvatar.style.display = 'none';
         voiceCallBtn.style.display = 'none';
         videoCallBtn.style.display = 'none';
+        membersBtn.style.display = 'none';
+        membersPanel.style.display = 'none';
         deleteGroupBtn.style.display = 'none';
         newGroupBtn.style.display = 'none';
         listView.style.display = 'none';
@@ -1176,8 +1202,40 @@
         selectedMemberIds.clear();
         groupNameInput.value = '';
         memberSearchInput.value = '';
+        if (allContacts.length === 0) {
+            memberListEl.innerHTML = '<div class="ks-fc-empty" style="padding:16px;">Loading people...</div>';
+            await loadContacts();
+        }
         renderMemberPicker();
     }
+
+    function renderGroupMembersPanel() {
+        if (!activeGroupMembers || activeGroupMembers.length === 0) {
+            membersBody.innerHTML = '<div class="ks-fc-empty">Loading members...</div>';
+            return;
+        }
+        membersBody.innerHTML = activeGroupMembers.map(m => {
+            const pic = fixUrl(m.picture);
+            const av = pic ? `<img src="${esc(pic)}" alt="">` : esc(m.avatar || m.name.charAt(0).toUpperCase());
+            const roleLabel = m.role ? (m.role.charAt(0).toUpperCase() + m.role.slice(1)) : 'Player';
+            return `<div class="ks-fc-item" style="padding:7px 9px;">
+                <div class="ks-fc-avatar" style="width:38px;height:38px;font-size:14px;">${av}${m.is_online ? '<span class="ks-fc-online-dot" style="width:10px;height:10px;"></span>' : ''}</div>
+                <div class="ks-fc-item-body">
+                    <div class="ks-fc-item-name" style="font-size:13.5px;">${esc(m.name)}</div>
+                    <div class="ks-fc-item-preview" style="font-size:11.5px;">${esc(roleLabel)} &bull; ${esc(m.position || 'Player')}</div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    membersBtn.addEventListener('click', () => {
+        const show = membersPanel.style.display !== 'flex';
+        membersPanel.style.display = show ? 'flex' : 'none';
+        if (show) renderGroupMembersPanel();
+    });
+    membersClose.addEventListener('click', () => { membersPanel.style.display = 'none'; });
+    subEl.addEventListener('click', () => {
+        if (activeTarget && activeTarget.isGroup) membersBtn.click();
+    });
 
     function renderMemberPicker() {
         const q = (memberSearchInput.value || '').trim().toLowerCase();
