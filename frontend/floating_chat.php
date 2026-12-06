@@ -8,21 +8,21 @@
     width: 58px;
     height: 58px;
     border-radius: 50%;
-    border: none;
-    background: linear-gradient(135deg, #00c6ff 0%, #0084ff 52%, #a033ff 100%);
-    color: #ffffff;
+    border: 1.5px solid rgba(243, 178, 51, 0.65);
+    background: linear-gradient(135deg, #7c183d 0%, #3d091d 100%);
+    color: #f3b233;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 10px 28px rgba(0, 132, 255, 0.42), 0 4px 14px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(243, 178, 51, 0.28);
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
     touch-action: none;
     user-select: none;
 }
 .ks-float-chat-btn:hover {
     transform: translateY(-2px) scale(1.06);
-    box-shadow: 0 14px 34px rgba(0, 132, 255, 0.55), 0 6px 18px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 28px rgba(243, 178, 51, 0.42);
 }
 .ks-float-chat-badge {
     position: absolute;
@@ -32,17 +32,17 @@
     height: 21px;
     padding: 0 6px;
     border-radius: 999px;
-    background: #fa383e;
+    background: #ef4444;
     color: #fff;
     font-size: 11px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 2.5px solid #18191a;
+    border: 2.5px solid #16060d;
 }
 
-/* Main Messenger Popup */
+/* Main Messenger Popup (Kickstart Maroon + Gold + Teal Palette) */
 .ks-float-chat-box {
     position: fixed;
     right: 22px;
@@ -52,15 +52,16 @@
     max-width: calc(100vw - 20px);
     height: 545px;
     max-height: calc(100vh - 108px);
-    border-radius: 16px;
-    background: #242526;
-    border: 1px solid #3a3b3c;
-    box-shadow: 0 22px 58px rgba(0, 0, 0, 0.72), 0 2px 12px rgba(0, 0, 0, 0.4);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(31, 10, 20, 0.98) 0%, rgba(18, 6, 12, 0.99) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(243, 178, 51, 0.3);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
     display: none;
     flex-direction: column;
     overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #e4e6eb;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #f8fafc;
 }
 .ks-float-chat-box.open {
     display: flex;
@@ -74,8 +75,8 @@
 /* Messenger Header */
 .ks-fc-header {
     padding: 10px 12px;
-    background: #242526;
-    border-bottom: 1px solid #3a3b3c;
+    background: linear-gradient(135deg, rgba(104, 19, 51, 0.94), rgba(45, 7, 22, 0.97));
+    border-bottom: 1px solid rgba(243, 178, 51, 0.22);
     display: flex;
     align-items: center;
     gap: 9px;
@@ -86,9 +87,9 @@
 }
 .ks-fc-header.dragging { cursor: grabbing; }
 .ks-fc-icon-btn {
-    background: #3a3b3c;
-    border: none;
-    color: #e4e6eb;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f3b233;
     width: 34px;
     height: 34px;
     border-radius: 50%;
@@ -99,21 +100,23 @@
     transition: background 0.15s ease, transform 0.12s ease;
     flex-shrink: 0;
 }
-.ks-fc-icon-btn:hover { background: #4e4f50; }
+.ks-fc-icon-btn:hover { background: rgba(243, 178, 51, 0.22); }
 .ks-fc-icon-btn.call-accent {
     background: transparent;
-    color: #0084ff;
+    border-color: transparent;
+    color: #f3b233;
     width: 32px;
     height: 32px;
 }
-.ks-fc-icon-btn.call-accent:hover { background: rgba(0, 132, 255, 0.15); }
+.ks-fc-icon-btn.call-accent:hover { background: rgba(243, 178, 51, 0.18); }
 .ks-fc-head-avatar {
     position: relative;
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0084ff, #a033ff);
-    color: #fff;
+    background: linear-gradient(135deg, #7c183d, #420b20);
+    border: 1px solid rgba(243, 178, 51, 0.45);
+    color: #f3b233;
     font-weight: 700;
     font-size: 14px;
     display: none;
@@ -143,14 +146,14 @@
     display: block;
     font-size: 11.5px;
     font-weight: 500;
-    color: #b0b3b8;
+    color: rgba(255, 255, 255, 0.68);
     margin-top: 1px;
 }
-.ks-fc-sub.online { color: #31a24c; }
+.ks-fc-sub.online { color: #2dd4bf; }
 .ks-fc-close {
     background: transparent;
     border: none;
-    color: #b0b3b8;
+    color: rgba(255, 255, 255, 0.72);
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -161,7 +164,7 @@
     align-items: center;
     justify-content: center;
 }
-.ks-fc-close:hover { background: #3a3b3c; color: #e4e6eb; }
+.ks-fc-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 /* Search + Active Now Strip */
 .ks-fc-search-wrap { padding: 10px 12px 6px; position: relative; }
@@ -169,14 +172,14 @@
     width: 100%;
     padding: 9px 14px 9px 34px;
     border-radius: 999px;
-    border: none;
-    background: #3a3b3c;
-    color: #e4e6eb;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.07);
+    color: #f8fafc;
     font-size: 13.5px;
     outline: none;
 }
-.ks-fc-search::placeholder { color: #b0b3b8; }
-.ks-fc-search:focus { background: #444546; }
+.ks-fc-search::placeholder { color: rgba(255, 255, 255, 0.5); }
+.ks-fc-search:focus { border-color: rgba(243, 178, 51, 0.55); background: rgba(255, 255, 255, 0.11); }
 .ks-fc-search-icon {
     position: absolute;
     left: 24px;
@@ -207,8 +210,9 @@
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0084ff, #a033ff);
-    color: #fff;
+    background: linear-gradient(135deg, #7c183d, #420b20);
+    border: 1.5px solid rgba(243, 178, 51, 0.5);
+    color: #f3b233;
     font-weight: 700;
     font-size: 16px;
     display: flex;
@@ -229,8 +233,8 @@
     width: 13px;
     height: 13px;
     border-radius: 50%;
-    background: #31a24c;
-    border: 2.5px solid #242526;
+    background: #2dd4bf;
+    border: 2.5px solid #16060d;
 }
 .ks-fc-story-name {
     font-size: 11.5px;
@@ -266,18 +270,19 @@
     align-items: center;
     gap: 12px;
     padding: 8px 10px;
-    border-radius: 10px;
+    border-radius: 12px;
     cursor: pointer;
     transition: background 0.12s ease;
 }
-.ks-fc-item:hover { background: #3a3b3c; }
+.ks-fc-item:hover { background: rgba(255, 255, 255, 0.08); }
 .ks-fc-avatar {
     position: relative;
     width: 48px;
     height: 48px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #0084ff, #a033ff);
-    color: #fff;
+    background: linear-gradient(135deg, #7c183d, #420b20);
+    border: 1.5px solid rgba(243, 178, 51, 0.45);
+    color: #f3b233;
     font-weight: 700;
     font-size: 17px;
     display: flex;
@@ -297,14 +302,14 @@
     width: 13px;
     height: 13px;
     border-radius: 50%;
-    background: #31a24c;
-    border: 2.5px solid #242526;
+    background: #2dd4bf;
+    border: 2.5px solid #16060d;
 }
 .ks-fc-item-body { flex: 1; min-width: 0; }
 .ks-fc-item-name {
     font-size: 14.5px;
     font-weight: 600;
-    color: #e4e6eb;
+    color: #f8fafc;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -312,28 +317,28 @@
 .ks-fc-item.unread .ks-fc-item-name { font-weight: 700; color: #fff; }
 .ks-fc-item-preview {
     font-size: 12.5px;
-    color: #b0b3b8;
+    color: rgba(255, 255, 255, 0.58);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     margin-top: 2px;
 }
-.ks-fc-item.unread .ks-fc-item-preview { color: #e4e6eb; font-weight: 600; }
+.ks-fc-item.unread .ks-fc-item-preview { color: #f3b233; font-weight: 600; }
 .ks-fc-unread-dot {
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: #0084ff;
+    background: #f3b233;
     flex-shrink: 0;
 }
 
-/* Thread Messages (Authentic Messenger Bubbles) */
+/* Thread Messages (Messenger Grouping + Kickstart Palette) */
 .ks-fc-thread-wrap, .ks-fc-group-wrap {
     display: none;
     flex: 1;
     flex-direction: column;
     min-height: 0;
-    background: #1c1e21;
+    background: rgba(14, 5, 10, 0.72);
 }
 .ks-fc-messages {
     display: flex;
@@ -387,13 +392,15 @@
     position: relative;
 }
 .ks-fc-msg-row.me .ks-fc-bubble {
-    background: linear-gradient(135deg, #0084ff 0%, #0073e6 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, #f3b233 0%, #d99416 100%);
+    color: #230611;
+    font-weight: 600;
     border-bottom-right-radius: 5px;
 }
 .ks-fc-msg-row.them .ks-fc-bubble {
-    background: #303030;
-    color: #e4e6eb;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
     border-bottom-left-radius: 5px;
 }
 .ks-fc-bubble.thumb-only {
@@ -431,8 +438,8 @@
 .ks-fc-emoji-pop {
     display: none;
     padding: 8px 10px;
-    background: #242526;
-    border-top: 1px solid #3a3b3c;
+    background: #1c0812;
+    border-top: 1px solid rgba(243, 178, 51, 0.18);
     gap: 6px;
     flex-wrap: wrap;
 }
@@ -445,33 +452,33 @@
     padding: 4px;
     border-radius: 8px;
 }
-.ks-fc-emoji-btn:hover { background: #3a3b3c; }
+.ks-fc-emoji-btn:hover { background: rgba(255, 255, 255, 0.1); }
 .ks-fc-media-preview {
     display: none;
     align-items: center;
     gap: 10px;
     padding: 8px 12px;
-    background: #242526;
-    border-top: 1px solid #3a3b3c;
+    background: rgba(243, 178, 51, 0.1);
+    border-top: 1px solid rgba(243, 178, 51, 0.25);
 }
 .ks-fc-media-thumb {
     width: 42px;
     height: 42px;
     border-radius: 8px;
     object-fit: cover;
-    background: #3a3b3c;
+    background: rgba(0, 0, 0, 0.35);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
 }
 .ks-fc-media-meta { flex: 1; min-width: 0; font-size: 12px; }
-.ks-fc-media-name { display: block; font-weight: 600; color: #e4e6eb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ks-fc-media-size { font-size: 11px; color: #b0b3b8; }
+.ks-fc-media-name { display: block; font-weight: 600; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ks-fc-media-size { font-size: 11px; color: rgba(255, 255, 255, 0.6); }
 .ks-fc-input-row {
     padding: 8px 10px 10px;
-    background: #242526;
-    border-top: 1px solid #3a3b3c;
+    background: rgba(16, 5, 11, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     gap: 6px;
@@ -482,33 +489,33 @@
     border-radius: 50%;
     border: none;
     background: transparent;
-    color: #0084ff;
+    color: #f3b233;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
 }
-.ks-fc-dock-btn:hover { background: #3a3b3c; }
+.ks-fc-dock-btn:hover { background: rgba(243, 178, 51, 0.15); }
 .ks-fc-input {
     flex: 1;
     padding: 9px 14px;
     border-radius: 999px;
-    border: none;
-    background: #3a3b3c;
-    color: #e4e6eb;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
     font-size: 13.5px;
     outline: none;
     min-width: 0;
 }
-.ks-fc-input::placeholder { color: #b0b3b8; }
+.ks-fc-input::placeholder { color: rgba(255, 255, 255, 0.5); }
 .ks-fc-send {
     width: 34px;
     height: 34px;
     border-radius: 50%;
     border: none;
     background: transparent;
-    color: #0084ff;
+    color: #f3b233;
     font-size: 19px;
     display: inline-flex;
     align-items: center;
@@ -516,7 +523,7 @@
     cursor: pointer;
     flex-shrink: 0;
 }
-.ks-fc-send:hover { background: #3a3b3c; }
+.ks-fc-send:hover { background: rgba(243, 178, 51, 0.15); }
 .ks-fc-send:disabled { opacity: 0.5; cursor: wait; }
 .ks-fc-empty {
     text-align: center;
@@ -533,12 +540,12 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: #242526;
+    background: rgba(20, 7, 13, 0.94);
 }
 .ks-fc-field-label {
     font-size: 11.5px;
     font-weight: 700;
-    color: #b0b3b8;
+    color: rgba(243, 178, 51, 0.85);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
@@ -547,15 +554,15 @@
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    border: 1px solid #3a3b3c;
-    background: #3a3b3c;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
     font-size: 18px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
-.ks-fc-emoji-pill.active { border-color: #0084ff; background: rgba(0, 132, 255, 0.22); }
+.ks-fc-emoji-pill.active { border-color: #f3b233; background: rgba(243, 178, 51, 0.22); }
 .ks-fc-member-list { display: flex; flex-direction: column; gap: 4px; max-height: 210px; overflow-y: auto; }
 .ks-fc-member-row {
     display: flex;
@@ -565,20 +572,20 @@
     border-radius: 10px;
     cursor: pointer;
 }
-.ks-fc-member-row:hover { background: #3a3b3c; }
-.ks-fc-member-row input { accent-color: #0084ff; width: 17px; height: 17px; }
+.ks-fc-member-row:hover { background: rgba(255, 255, 255, 0.08); }
+.ks-fc-member-row input { accent-color: #f3b233; width: 17px; height: 17px; }
 .ks-fc-create-btn {
     margin: 10px 14px 14px;
     padding: 11px;
     border-radius: 10px;
     border: none;
-    background: #0084ff;
-    color: #fff;
-    font-weight: 700;
+    background: linear-gradient(135deg, #f3b233, #d99416);
+    color: #230611;
+    font-weight: 800;
     font-size: 14px;
     cursor: pointer;
 }
-.ks-fc-create-btn:hover { background: #0073e6; }
+.ks-fc-create-btn:hover { filter: brightness(1.06); }
 
 /* Lightbox */
 .ks-fc-lightbox {
@@ -704,9 +711,10 @@
 }
 </style>
 
-<button type="button" id="ksFloatChatToggle" class="ks-float-chat-btn" aria-label="Open Messenger" title="Messenger">
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2C6.477 2 2 6.145 2 11.243c0 2.912 1.447 5.512 3.713 7.21V22l3.405-1.869c.909.252 1.872.389 2.882.389 5.523 0 10-4.145 10-9.277C22 6.145 17.523 2 12 2zm.993 12.487l-2.548-2.717-4.97 2.717 5.467-5.803 2.611 2.717 4.907-2.717-5.467 5.803z"/>
+<button type="button" id="ksFloatChatToggle" class="ks-float-chat-btn" aria-label="Open Kickstart Chat" title="Kickstart Chat">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2C6.477 2 2 6.08 2 11.12c0 2.86 1.43 5.41 3.68 7.08V22l3.46-1.9c.91.25 1.87.38 2.86.38 5.523 0 10-4.08 10-9.36S17.523 2 12 2z" fill="currentColor"/>
+        <path d="M9.1 7.4v7.4M14.9 7.4l-4.2 3.7 4.4 3.7" stroke="#2d0716" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <span id="ksFloatChatBadge" class="ks-float-chat-badge" style="<?= ($unreadMsgCount ?? 0) > 0 ? '' : 'display:none;' ?>">
         <?= ($unreadMsgCount ?? 0) > 99 ? '99+' : (int)($unreadMsgCount ?? 0) ?>
