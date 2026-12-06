@@ -481,9 +481,9 @@ include __DIR__ . '/sidebar.php';
                                             onclick="openPlayerModal(<?= (int)$p['id'] ?>, '<?= addslashes($p['full_name'] ?? '') ?>', '<?= addslashes($p['level_name'] ?? 'Level 1: First Touches') ?>', '<?= addslashes($p['unlocked_tier'] ?? 'Easy') ?>')">
                                         Promote &rarr;
                                     </button>
-                                    <a href="chat.php?user=<?= $p['id'] ?>" class="tool-btn" style="padding:6px 10px;font-size:11.5px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;background:rgba(45,212,191,0.15);border-color:rgba(45,212,191,0.3);color:#2dd4bf;" title="Chat remotely with <?= htmlspecialchars($p['full_name']) ?>">
+                                    <button type="button" onclick="window.openKickstartMessenger && window.openKickstartMessenger(<?= (int)$p['id'] ?>)" class="tool-btn" style="padding:6px 10px;font-size:11.5px;display:inline-flex;align-items:center;gap:4px;background:rgba(45,212,191,0.15);border-color:rgba(45,212,191,0.3);color:#2dd4bf;cursor:pointer;" title="Chat remotely with <?= htmlspecialchars($p['full_name']) ?>">
                                         💬 Chat
-                                    </a>
+                                    </button>
                                 </div>
                             </td>
                         </tr>

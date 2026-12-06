@@ -772,10 +772,10 @@ include __DIR__ . '/sidebar.php';
                         </div>
                     </div>
                 </div>
-                <a href="chat.php" style="background:rgba(243,178,51,0.18);border:1px solid rgba(243,178,51,0.45);color:#f3b233;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease;">
+                <button type="button" onclick="window.openKickstartMessenger && window.openKickstartMessenger()" style="background:rgba(243,178,51,0.18);border:1px solid rgba(243,178,51,0.45);color:#f3b233;font-weight:800;font-size:13px;padding:9px 18px;border-radius:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:all 0.2s ease;cursor:pointer;">
                     <span>Open Messenger</span>
                     <span>&rarr;</span>
-                </a>
+                </button>
             </div>
 
             <!-- Bottom Split Row: Start with the basics & Level journey -->

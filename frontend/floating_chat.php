@@ -17,6 +17,8 @@
     cursor: pointer;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5), 0 0 22px rgba(243, 178, 51, 0.25);
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    touch-action: none;
+    user-select: none;
 }
 .ks-float-chat-btn:hover {
     transform: translateY(-3px) scale(1.05);
@@ -77,7 +79,11 @@
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
 }
+.ks-fc-header.dragging { cursor: grabbing; }
 .ks-fc-icon-btn {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -1231,7 +1237,74 @@
         }
     }
 
-    toggleBtn.addEventListener('click', () => setOpen(!isOpen));
+    let toggleWasDragged = false;
+    function makeDraggable(el, handleEl, options) {
+        if (!el || !handleEl) return;
+        let dragging = false;
+        let startX = 0, startY = 0, origLeft = 0, origTop = 0, moved = 0;
+        const ignoreInteractive = !!(options && options.ignoreInteractive);
+
+        handleEl.addEventListener('pointerdown', (e) => {
+            if (e.button !== undefined && e.button !== 0) return;
+            if (ignoreInteractive && e.target.closest('button, a, input, select')) return;
+            const rect = el.getBoundingClientRect();
+            dragging = true;
+            moved = 0;
+            startX = e.clientX;
+            startY = e.clientY;
+            origLeft = rect.left;
+            origTop = rect.top;
+            el.style.left = origLeft + 'px';
+            el.style.top = origTop + 'px';
+            el.style.right = 'auto';
+            el.style.bottom = 'auto';
+            handleEl.classList.add('dragging');
+            try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+
+        handleEl.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            moved = Math.hypot(dx, dy);
+            const maxL = Math.max(8, window.innerWidth - el.offsetWidth - 8);
+            const maxT = Math.max(8, window.innerHeight - el.offsetHeight - 8);
+            const nextL = Math.min(maxL, Math.max(8, origLeft + dx));
+            const nextT = Math.min(maxT, Math.max(8, origTop + dy));
+            el.style.left = nextL + 'px';
+            el.style.top = nextT + 'px';
+        });
+
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            handleEl.classList.remove('dragging');
+            try { handleEl.releasePointerCapture(e.pointerId); } catch (err) {}
+            if (options && typeof options.onEnd === 'function') options.onEnd(moved);
+        };
+        handleEl.addEventListener('pointerup', endDrag);
+        handleEl.addEventListener('pointercancel', endDrag);
+    }
+
+    makeDraggable(chatBox, chatBox.querySelector('.ks-fc-header'), { ignoreInteractive: true });
+    makeDraggable(toggleBtn, toggleBtn, {
+        ignoreInteractive: false,
+        onEnd: (dist) => { if (dist > 6) toggleWasDragged = true; }
+    });
+
+    toggleBtn.addEventListener('click', () => {
+        if (toggleWasDragged) { toggleWasDragged = false; return; }
+        setOpen(!isOpen);
+    });
+
+    window.openKickstartMessenger = async function(targetUserId) {
+        setOpen(true);
+        if (targetUserId) {
+            if (allContacts.length === 0) await loadContacts();
+            const c = allContacts.find(x => x.id === parseInt(targetUserId, 10));
+            if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), isGroup: false, avatar: c.avatar, picture: c.picture });
+        }
+    };
     closeBtn.addEventListener('click', () => setOpen(false));
     backBtn.addEventListener('click', showListView);
     newGroupBtn.addEventListener('click', showGroupView);
