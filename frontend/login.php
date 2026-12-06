@@ -1582,38 +1582,52 @@ body:not(.is-signup) {
 }
 body:not(.is-signup) .page-container {
     height: 100dvh;
-    padding: 12px 20px;
+    padding: 8px 20px;
     justify-content: center;
 }
 body:not(.is-signup) .brand-header-center {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 body:not(.is-signup) .glass-card {
-    padding: 20px 26px;
+    padding: 18px 24px;
 }
 body:not(.is-signup) .signin-card-header {
-    margin-bottom: 12px;
-}
-body:not(.is-signup) .input-group {
     margin-bottom: 10px;
 }
+body:not(.is-signup) .signin-card-header h2 {
+    font-size: 24px;
+}
+body:not(.is-signup) .alert-box {
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+body:not(.is-signup) .input-group {
+    margin-bottom: 8px;
+}
 body:not(.is-signup) .pill-input {
-    min-height: 46px;
+    min-height: 44px;
+}
+body:not(.is-signup) .btn-primary-action {
+    min-height: 44px;
 }
 body:not(.is-signup) .divider-row {
-    margin: 10px 0;
+    margin: 9px 0;
 }
 body:not(.is-signup) .btn-google-pill,
 body:not(.is-signup) .btn-facebook-pill {
-    min-height: 42px;
-    margin-bottom: 8px;
+    min-height: 40px;
+    margin-bottom: 7px;
 }
 body:not(.is-signup) .btn-google-pill .g-circle,
 body:not(.is-signup) .btn-facebook-pill .fb-circle {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
 }
 body:not(.is-signup) .footer-switch-text {
+    margin-top: 8px;
+}
+body:not(.is-signup) .trust-strip {
     margin-top: 10px;
 }
 @media (max-height: 620px) {
