@@ -125,6 +125,13 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span>Leaderboard</span>
             </a>
 
+            <a href="certificate.php" class="nav-link <?= ($activeNav === 'certificate') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                </span>
+                <span>Certificates</span>
+            </a>
+
             <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
                 ACADEMY GUIDE
             </div>
@@ -191,6 +198,13 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span>Leaderboard</span>
             </a>
 
+            <a href="certificate.php" class="nav-link <?= ($activeNav === 'certificate') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                </span>
+                <span>Certificates</span>
+            </a>
+
             <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
                 ACADEMY GUIDE
             </div>
@@ -248,6 +262,13 @@ if ($currentUserId > 0 && isset($conn)) {
                     <svg viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 01-2-2V5a2 2 0 012-2h2M18 9h2a2 2 0 002-2V5a2 2 0 00-2-2h-2M4 22h16M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34M18 14.66V17c0 .55-.45 1-1 1h-2c-.55 0-1-.45-1-1v-2.34M10 22v-5M14 22v-5M6 4h12v7a6 6 0 01-12 0V4z"/></svg>
                 </span>
                 <span>Leaderboard</span>
+            </a>
+
+            <a href="certificate.php" class="nav-link <?= ($activeNav === 'certificate') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+                </span>
+                <span>Certificates</span>
             </a>
 
             <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
