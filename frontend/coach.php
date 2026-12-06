@@ -249,6 +249,22 @@ $profilePicSrc = $hasCustomPic ? 'uploads/' . htmlspecialchars($user['profile_pi
             border-radius: 10px;
             cursor: pointer;
         }
+        .proof-review-card {
+            display: grid;
+            grid-template-columns: minmax(220px, 360px) minmax(240px, 1fr);
+            gap: 18px;
+            align-items: start;
+            background: rgba(26, 8, 16, 0.72);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 720px) {
+            .proof-review-card {
+                grid-template-columns: 1fr;
+            }
+        }
 
         .mini-progress-wrap {
             width: 110px;
@@ -353,10 +369,10 @@ include __DIR__ . '/sidebar.php';
                     $proofPath = activityProofFilePath((string)$proof['video_file']);
                     $proofTitle = $proof['activity_type'] === 'lesson' ? ($proof['lesson_title'] ?? 'Lesson') : ($proof['drill_name'] ?? 'Drill');
                 ?>
-                <article style="display:grid;grid-template-columns:minmax(220px,360px) minmax(250px,1fr);gap:18px;align-items:start;background:rgba(14,33,26,.55);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;">
+                <article class="proof-review-card">
                     <div>
                         <?php if ($proofPath && is_file($proofPath)): ?>
-                            <video controls preload="metadata" style="width:100%;max-height:260px;background:#000;border-radius:10px;display:block;">
+                            <video controls playsinline preload="metadata" style="width:100%;max-height:260px;background:#000;border-radius:10px;display:block;">
                                 <source src="../backend/activity_proof_video.php?id=<?= (int)$proof['id'] ?>">
                                 Your browser cannot play this video.
                             </video>
@@ -377,7 +393,7 @@ include __DIR__ . '/sidebar.php';
                         <form class="activity-proof-review-form" style="display:grid;gap:10px;">
                             <input type="hidden" name="action" value="review">
                             <input type="hidden" name="submission_id" value="<?= (int)$proof['id'] ?>">
-                            <textarea name="feedback" rows="2" maxlength="1000" placeholder="Optional coaching feedback" style="width:100%;box-sizing:border-box;padding:9px;border-radius:8px;background:#0d261d;color:#fff;border:1px solid rgba(255,255,255,.15);"></textarea>
+                            <textarea name="feedback" rows="2" maxlength="1000" placeholder="Optional coaching feedback" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,.15);"></textarea>
                             <div style="display:flex;gap:10px;flex-wrap:wrap;">
                                 <button class="btn-approve" type="submit" name="status" value="approved">Approve &amp; Complete</button>
                                 <button class="btn-reject" type="submit" name="status" value="rejected">Reject &amp; Request New Video</button>
@@ -566,17 +582,24 @@ include __DIR__ . '/sidebar.php';
 
 <script>
 document.querySelectorAll('.activity-proof-review-form').forEach(form => {
+    let clickedStatus = 'approved';
+    form.querySelectorAll('button[name="status"]').forEach(btn => {
+        btn.addEventListener('click', () => { clickedStatus = btn.value || 'approved'; });
+    });
     form.addEventListener('submit', async event => {
         event.preventDefault();
         const button = event.submitter;
         const feedback = form.querySelector('.activity-proof-review-feedback');
         const data = new FormData(form);
-        data.set('status', button.value);
+        data.set('status', (button && button.value) ? button.value : clickedStatus);
         form.querySelectorAll('button').forEach(item => item.disabled = true);
         feedback.textContent = 'Saving review...';
         try {
             const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: data });
-            const result = await response.json();
+            const rawText = await response.text();
+            let result = null;
+            try { result = JSON.parse(rawText); } catch (parseErr) {}
+            if (!result) throw new Error('Server returned an unexpected response. Please refresh and try again.');
             if (!response.ok || !result.success) throw new Error(result.message || 'Could not save review.');
             feedback.textContent = result.message;
             form.closest('article').style.opacity = '0.55';
