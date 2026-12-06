@@ -68,8 +68,8 @@ if ($currentUserId > 0 && isset($conn)) {
 
         <?php if ($isAdminRole): ?>
             <!-- ══════ ADMIN NAVIGATION ══════ -->
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#f3b233;text-transform:uppercase;padding:12px 14px 6px;display:flex;align-items:center;gap:6px;">
-                <span>🛡️ ADMIN WORKSPACE</span>
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#f3b233;text-transform:uppercase;padding:12px 14px 6px;">
+                WORKSPACE
             </div>
 
             <a href="admin.php" class="nav-link <?= ($activeNav === 'admin') ? 'active' : '' ?>">
@@ -145,8 +145,8 @@ if ($currentUserId > 0 && isset($conn)) {
 
         <?php elseif ($isCoachRole): ?>
             <!-- ══════ COACH NAVIGATION ══════ -->
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#2dd4bf;text-transform:uppercase;padding:12px 14px 6px;display:flex;align-items:center;gap:6px;">
-                <span>📋 COACH WORKSPACE</span>
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#2dd4bf;text-transform:uppercase;padding:12px 14px 6px;">
+                WORKSPACE
             </div>
 
             <a href="coach.php" class="nav-link <?= ($activeNav === 'coach' || $activeNav === 'players') ? 'active' : '' ?>">
@@ -211,8 +211,8 @@ if ($currentUserId > 0 && isset($conn)) {
 
         <?php else: ?>
             <!-- ══════ PLAYER NAVIGATION ══════ -->
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#f3b233;text-transform:uppercase;padding:12px 14px 6px;display:flex;align-items:center;gap:6px;">
-                <span>⚽ PLAYER WORKSPACE</span>
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#f3b233;text-transform:uppercase;padding:12px 14px 6px;">
+                WORKSPACE
             </div>
 
             <a href="index.php" class="nav-link <?= in_array($activeNav, ['overview', 'dashboard'], true) ? 'active' : '' ?>">
