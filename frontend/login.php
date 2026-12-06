@@ -35,6 +35,10 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
+if (!empty($_GET['oauth_error'])) {
+    $error = trim((string)$_GET['oauth_error']);
+}
+
 /* =========================================================
    LOGIN AND REGISTRATION PROCESSING
 ========================================================= */
@@ -1822,6 +1826,11 @@ body.is-signup .divider-row {
                     <span>Sign in with Google</span>
                 </a>
 
+                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" style="margin-top:10px;" onclick="return startKickstartFacebook('signin');">
+                    <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+                    <span>Continue with Facebook</span>
+                </a>
+
                 <!-- Switch to Signup -->
                 <p class="footer-switch-text">
                     Don't have an account?
@@ -2075,6 +2084,11 @@ body.is-signup .divider-row {
                         </svg>
                     </span>
                     <span>Sign up with Google</span>
+                </a>
+
+                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" style="margin-top:10px;" onclick="return startKickstartFacebook('signup');">
+                    <svg viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.1 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047V9.41c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.971H15.83c-1.491 0-1.956.93-1.956 1.886v2.267h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.1 24 12.073z"/></svg>
+                    <span>Continue with Facebook</span>
                 </a>
 
                 <!-- Switch to Login -->
@@ -2514,6 +2528,17 @@ window.startKickstartOAuth = function (provider, mode, button) {
     });
 
     tokenClient.requestAccessToken({ prompt: 'select_account' });
+    return false;
+};
+
+window.startKickstartFacebook = function (mode) {
+    let url = '../backend/facebook_oauth.php?start=1';
+    if (mode === 'signup') {
+        const roleSelect = document.querySelector('#signupForm select[name="role"]');
+        const role = roleSelect ? roleSelect.value : 'player';
+        url += '&role=' + encodeURIComponent(role);
+    }
+    window.location.href = url;
     return false;
 };
 
