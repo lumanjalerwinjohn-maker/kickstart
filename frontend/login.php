@@ -12,6 +12,16 @@ $resetSuccess = '';
 $activeForm = $_GET['form'] ?? 'signin';
 $redirectParam = trim($_GET['redirect'] ?? ($_POST['redirect'] ?? ''));
 
+$availableCoaches = [];
+if ($conn) {
+    $cRes = @$conn->query("SELECT id, full_name, username, position FROM users WHERE role = 'coach' ORDER BY full_name ASC");
+    if ($cRes) {
+        while ($cRow = $cRes->fetch_assoc()) {
+            $availableCoaches[] = $cRow;
+        }
+    }
+}
+
 function getSafeRedirectUrl(string $target, string $default): string {
     if (!empty($target)) {
         if (preg_match('#^/kickstart/([a-zA-Z0-9_\-\./]+\.php(?:\?[a-zA-Z0-9_\-\.=&%]*)?)$#', $target)) {
@@ -132,6 +142,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $medicalNotes = 'None (Fit to play)';
         }
         $medicalSeverity = ($role === 'player' && $hasMedical === 'yes') ? trim($_POST['medical_severity'] ?? '') : ($role === 'player' && $hasMedical === 'no' ? 'none' : null);
+        $selectedCoachId = ($role === 'player' && !empty($_POST['coach_id'])) ? (int)$_POST['coach_id'] : null;
+        if ($selectedCoachId !== null && $selectedCoachId <= 0) {
+            $selectedCoachId = null;
+        }
         $privacyConsent = isset($_POST['privacy_consent']) && $_POST['privacy_consent'] === '1';
 
         if ($email === '' || $password === '' || $fullName === '') {
@@ -190,6 +204,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_medical_condition VARCHAR(10) DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_notes TEXT DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_severity VARCHAR(20) DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS coach_id INTEGER DEFAULT NULL");
                     } else {
                         foreach ([
                             "height_cm DECIMAL(5,2) DEFAULT NULL",
@@ -198,6 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             "has_medical_condition VARCHAR(10) DEFAULT NULL",
                             "medical_notes TEXT DEFAULT NULL",
                             "medical_severity VARCHAR(20) DEFAULT NULL",
+                            "coach_id INT DEFAULT NULL",
                         ] as $colDef) {
                             $colName = explode(' ', $colDef)[0];
                             $chkCol = @$conn->query("SHOW COLUMNS FROM users LIKE '$colName'");
@@ -208,11 +224,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $stmt = @$conn->prepare(
                         "INSERT INTO users
-                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi, has_medical_condition, medical_notes, medical_severity)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi, has_medical_condition, medical_notes, medical_severity, coach_id)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     );
                     if ($stmt) {
-                        $stmt->bind_param('ssssssssdddsss', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes, $medicalSeverity);
+                        $stmt->bind_param('ssssssssdddsssi', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes, $medicalSeverity, $selectedCoachId);
                         if ($stmt->execute()) {
                             $newId = $conn->insert_id;
                             $registered = true;
@@ -2050,6 +2066,29 @@ body.is-signup .divider-row {
 
                 <!-- Player Body Mass Index (BMI) -->
                 <div id="playerBmiGroup" class="bmi-signup-group">
+                    <!-- Choose Your Coach -->
+                    <div class="input-group" style="margin-bottom:10px;">
+                        <div class="pill-input">
+                            <div class="pill-icon">
+                                <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            </div>
+                            <div class="pill-body">
+                                <span class="pill-label">Choose Your Coach</span>
+                                <select name="coach_id" id="signupCoachId">
+                                    <option value=""><?= empty($availableCoaches) ? 'Academy Coaching Staff (Default)' : '-- Choose your Coach (Optional) --' ?></option>
+                                    <?php foreach ($availableCoaches as $ac): ?>
+                                        <option value="<?= (int)$ac['id'] ?>" <?= ((string)($_POST['coach_id'] ?? '') === (string)$ac['id']) ? 'selected' : '' ?>>
+                                            <?= htmlspecialchars($ac['full_name'] ?: $ac['username']) ?><?= !empty($ac['position']) ? ' (' . htmlspecialchars($ac['position']) . ')' : '' ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="pill-chevron">
+                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="bmi-signup-grid">
                         <div class="input-group" style="margin-bottom:0;">
                             <div class="pill-input">

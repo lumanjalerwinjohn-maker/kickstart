@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS users (
     bmi NUMERIC(4,1) DEFAULT NULL,
     has_medical_condition VARCHAR(10) DEFAULT NULL,
     medical_notes TEXT DEFAULT NULL,
+    medical_severity VARCHAR(20) DEFAULT NULL,
+    coach_id INTEGER DEFAULT NULL,
     phone VARCHAR(50) DEFAULT NULL,
     address VARCHAR(255) DEFAULT NULL,
     last_seen TIMESTAMP DEFAULT NULL,

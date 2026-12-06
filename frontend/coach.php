@@ -539,7 +539,11 @@ include __DIR__ . '/sidebar.php';
                                         <?php endif; ?>
                                     </div>
                                     <div>
-                                        <strong style="display:block;"><?= htmlspecialchars($p['full_name']) ?></strong>
+                                        <strong style="display:block;"><?= htmlspecialchars($p['full_name']) ?>
+                                            <?php if ((int)($p['coach_id'] ?? 0) === $coachId): ?>
+                                                <span style="margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(45,212,191,0.16);border:1px solid rgba(45,212,191,0.4);color:#2dd4bf;font-size:10px;font-weight:800;">Your Player</span>
+                                            <?php endif; ?>
+                                        </strong>
                                         <small style="color:var(--text-muted);">@<?= htmlspecialchars($p['username']) ?></small>
                                         <?php if (!empty($p['phone']) || !empty($p['address'])): ?>
                                             <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:3px;display:flex;flex-direction:column;gap:1px;">
