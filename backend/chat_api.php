@@ -690,32 +690,40 @@ if ($action === 'contacts') {
         FROM chat_groups g
         JOIN chat_group_members gm ON g.id = gm.group_id
         WHERE gm.user_id = ?
-        ORDER BY (last_created_at IS NOT NULL) DESC, last_created_at DESC, g.id DESC
+        ORDER BY g.id DESC
     ";
     $stmtG = $conn->prepare($sqlGroups);
-    $stmtG->bind_param("i", $userId);
-    $stmtG->execute();
-    $gRes = $stmtG->get_result();
-
     $groups = [];
-    while ($g = $gRes->fetch_assoc()) {
-        $lastTime = !empty($g['last_created_at']) ? date('g:i A', strtotime($g['last_created_at'])) : '';
-        $lastTimestamp = !empty($g['last_created_at']) ? strtotime($g['last_created_at']) : strtotime($g['created_at']);
-        $lastIsMe = (!empty($g['last_sender_id']) && (int)$g['last_sender_id'] === $userId);
+    if ($stmtG) {
+        $stmtG->bind_param("i", $userId);
+        $stmtG->execute();
+        $gRes = $stmtG->get_result();
 
-        $groups[] = [
-            'id'               => (int)$g['id'],
-            'name'             => $g['name'],
-            'description'      => $g['description'],
-            'avatar_emoji'     => $g['avatar_emoji'] ?: '⚽',
-            'member_count'     => (int)$g['member_count'],
-            'last_message'     => $g['last_message'] ?: 'No messages yet',
-            'last_sender_name' => $g['last_sender_name'] ?: '',
-            'last_time'        => $lastTime,
-            'last_timestamp'   => $lastTimestamp,
-            'last_is_me'       => $lastIsMe,
-            'is_group'         => true
-        ];
+        while ($gRes && ($g = $gRes->fetch_assoc())) {
+            $lastTime = !empty($g['last_created_at']) ? date('g:i A', strtotime($g['last_created_at'])) : '';
+            $lastTimestamp = !empty($g['last_created_at']) ? strtotime($g['last_created_at']) : strtotime($g['created_at']);
+            $lastIsMe = (!empty($g['last_sender_id']) && (int)$g['last_sender_id'] === $userId);
+
+            $groups[] = [
+                'id'               => (int)$g['id'],
+                'name'             => $g['name'],
+                'description'      => $g['description'],
+                'avatar_emoji'     => $g['avatar_emoji'] ?: '⚽',
+                'member_count'     => (int)$g['member_count'],
+                'last_message'     => $g['last_message'] ?: 'No messages yet',
+                'last_sender_name' => $g['last_sender_name'] ?: '',
+                'last_time'        => $lastTime,
+                'last_timestamp'   => $lastTimestamp,
+                'last_is_me'       => $lastIsMe,
+                'is_group'         => true
+            ];
+        }
+        usort($groups, function($a, $b) {
+            if ($a['last_timestamp'] !== $b['last_timestamp']) {
+                return $b['last_timestamp'] <=> $a['last_timestamp'];
+            }
+            return $b['id'] <=> $a['id'];
+        });
     }
 
     echo json_encode([
