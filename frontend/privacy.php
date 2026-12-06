@@ -78,13 +78,33 @@ $activeNav = 'privacy';
         </div>
 
         <div>
-            <h2>3. Data Protection &amp; Confidentiality</h2>
+            <h2>3. Exact Philippine Republic Acts Governing This Platform</h2>
+            <ul>
+                <li><strong>Republic Act No. 10173 — Data Privacy Act of 2012:</strong> Governs the lawful collection, processing, and protection of your personal information and sensitive personal information (including BMI, height, weight, and health/medical status) under the principles of transparency, legitimate purpose, and proportionality.</li>
+                <li><strong>Republic Act No. 10175 — Cybercrime Prevention Act of 2012:</strong> Protects user accounts, training videos, and team communications against unauthorized access, data interference, and unlawful interception.</li>
+                <li><strong>Republic Act No. 8792 — Electronic Commerce Act of 2000:</strong> Recognizes your electronic sign-up consent and digital training/assessment records as valid electronic documents.</li>
+                <li><strong>Republic Act No. 7610 &amp; Republic Act No. 10627 — Youth Protection &amp; Anti-Bullying Acts:</strong> Safeguards student-athletes and youth beginners in all coaching interactions, video reviews, and team chat spaces.</li>
+            </ul>
+        </div>
+
+        <div>
+            <h2>4. World Health Organization (WHO) Guidelines for Beginner Football Learning</h2>
+            <p>Kickstart aligns its conditioning and progressive tier system with the <strong>WHO Guidelines on Physical Activity and Sedentary Behaviour</strong>:</p>
+            <ul>
+                <li><strong>Youth &amp; Adolescent Beginners (Ages 5–17):</strong> WHO recommends at least an average of <strong>60 minutes per day</strong> of moderate-to-vigorous aerobic activity (such as passing, dribbling, and endurance drills), including muscle- and bone-strengthening activities at least <strong>3 days per week</strong>.</li>
+                <li><strong>Adult Beginners (Ages 18–64):</strong> WHO recommends <strong>150–300 minutes</strong> of moderate-intensity or <strong>75–150 minutes</strong> of vigorous-intensity physical activity per week, plus leg and core strengthening on 2 or more days per week.</li>
+                <li><strong>Safe Progression Principle ("Start Low, Go Slow"):</strong> Beginners start at the <em>Easy</em> tier with light conditioning and proper warm-up/hydration, gradually progressing to <em>Medium</em>, <em>Hard</em>, and <em>Very Hard</em> only after coach verification and medical fitness clearance.</li>
+            </ul>
+        </div>
+
+        <div>
+            <h2>5. Data Protection &amp; Confidentiality</h2>
             <p>We never sell or rent your personal or medical data. Passwords are encrypted, sessions use HttpOnly cookies, and private contact or health details are restricted to authorized academy staff.</p>
         </div>
 
         <div>
-            <h2>4. Your Rights Under RA 10173</h2>
-            <p>You have the right to access, correct, or request deletion of your personal data at any time. See our <a href="data-deletion.php">User Data Deletion Instructions</a> or contact your Academy Administrator.</p>
+            <h2>6. Your Rights Under RA 10173</h2>
+            <p>Under the Data Privacy Act of 2012, you have the right to be informed, access, rectify, object, block/erase, and port your personal data at any time. See our <a href="data-deletion.php">User Data Deletion Instructions</a> or contact your Academy Administrator.</p>
         </div>
     </div>
 
