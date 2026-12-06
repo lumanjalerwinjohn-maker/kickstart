@@ -60,9 +60,10 @@ $activeNav = 'user_guide';
 </head>
 <body>
 <?php if ($isLoggedIn): ?>
-<div class="app-layout">
-    <?php include __DIR__ . '/sidebar.php'; ?>
-    <main class="main-content">
+<?php include __DIR__ . '/sidebar.php'; ?>
+<div class="app">
+    <div class="main">
+        <div class="content">
 <?php else: ?>
 <div class="guest-wrap">
     <div style="margin-bottom:16px;">
@@ -125,7 +126,8 @@ $activeNav = 'user_guide';
     </div>
 
 <?php if ($isLoggedIn): ?>
-    </main>
+        </div>
+    </div>
 </div>
 <?php else: ?>
 </div>
