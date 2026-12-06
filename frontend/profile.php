@@ -167,7 +167,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['change_password'])) {
     }
 }
 
-// Request Level Advancement (Requires exact/enough XP + Coach approval + Photo/Video evidence)
+// Request Level Advancement (Requires enough XP + Coach approval; no video proof upload needed)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_level'])) {
     if (!$canEdit || $isCoach || !validProfileCsrf($_POST['csrf_token'] ?? null)) {
         http_response_code(403);
@@ -185,23 +185,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_level'])) {
         $errMsg = "You need at least {$reqXp} XP to request " . htmlspecialchars($targetTier) . " (You currently have {$userXp} XP).";
     } elseif ($pendingReq) {
         $errMsg = "You already have a pending assessment request awaiting coach review.";
-    } elseif (!isset($_FILES['evidence_file']) || $_FILES['evidence_file']['error'] !== UPLOAD_ERR_OK) {
-        $errMsg = "Please select a training picture or short video as evidence.";
+    } elseif (!$conn) {
+        $errMsg = 'Database connection unavailable. Please ensure the database is running.';
     } else {
-        $uploadRes = processEvidenceUpload($_FILES['evidence_file']);
-        if (!$uploadRes['success']) {
-            $errMsg = $uploadRes['error'];
-        } elseif (!$conn) {
-            $errMsg = 'Database connection unavailable. Please ensure MySQL is running.';
+        $emptyEvidence = null;
+        $defaultType = 'image';
+        $stmtReq = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
+        $stmtReq->bind_param("issss", $userId, $targetTier, $emptyEvidence, $defaultType, $playerNote);
+        if ($stmtReq->execute()) {
+            $saveMsg = "Next tier unlock request (" . htmlspecialchars($targetTier) . ") submitted to your coach!";
+            $pendingReq = getPendingLevelRequest($conn, $userId);
         } else {
-            $stmtReq = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
-            $stmtReq->bind_param("issss", $userId, $targetTier, $uploadRes['filename'], $uploadRes['type'], $playerNote);
-            if ($stmtReq->execute()) {
-                $saveMsg = "Level assessment request and training {$uploadRes['type']} evidence submitted to coach!";
-                $pendingReq = getPendingLevelRequest($conn, $userId);
-            } else {
-                $errMsg = "Could not record request. Please try again.";
-            }
+            $errMsg = "Could not record request. Please try again.";
         }
     }
 }
@@ -894,21 +889,21 @@ include __DIR__ . '/sidebar.php';
                     <!-- Player Advancement Request Section -->
                     <div style="margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);">
                         <h4 style="font-size:16px;font-weight:800;color:var(--gold);margin-bottom:6px;">
-                            🏅 Request Difficulty Tier Unlock from Coach
+                            🏅 Request Next Tier Unlock from Coach
                         </h4>
                         <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:16px;line-height:1.5;">
-                            To unlock Medium, Hard, or Very Hard lessons &amp; drills, earn the required XP and submit a photo or short video proving you performed your training routines.
+                            To unlock Medium, Hard, or Very Hard lessons &amp; drills, earn the required XP and send a next-tier unlock request to your coach.
                         </p>
 
                         <?php if ($pendingReq): ?>
                             <div style="background:rgba(245, 158, 11, 0.12);border:1px solid rgba(245, 158, 11, 0.35);border-radius:14px;padding:16px;color:#fcd34d;font-size:13px;line-height:1.5;">
                                 <div style="display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:4px;">
                                     <span>⏳</span>
-                                    <span>Assessment Request Pending Coach Approval</span>
+                                    <span>Next Tier Request Pending Coach Approval</span>
                                 </div>
                                 <p style="color:#fef3c7;margin:0;">
                                     Target Tier: <strong><?= htmlspecialchars($pendingReq['requested_level']) ?></strong> &bull;
-                                    Evidence: <strong><?= ucfirst(htmlspecialchars($pendingReq['evidence_type'])) ?></strong> submitted on <?= date('M j, Y g:i A', strtotime($pendingReq['created_at'])) ?>.
+                                    Submitted on <?= date('M j, Y g:i A', strtotime($pendingReq['created_at'])) ?>.
                                 </p>
                                 <?php if (!empty($pendingReq['player_note'])): ?>
                                     <p style="color:var(--text-muted);font-size:12px;margin-top:6px;font-style:italic;">
@@ -917,7 +912,7 @@ include __DIR__ . '/sidebar.php';
                                 <?php endif; ?>
                             </div>
                         <?php else: ?>
-                            <form method="POST" action="profile.php" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:14px;">
+                            <form method="POST" action="profile.php" style="display:flex;flex-direction:column;gap:14px;">
                                 <input type="hidden" name="request_level" value="1">
                                 <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
@@ -938,24 +933,14 @@ include __DIR__ . '/sidebar.php';
                                 </div>
 
                                 <div class="form-row" style="margin-bottom:0;">
-                                    <label for="prof_evidence_file">Training Picture or Short Video Proof <span style="color:#ef4444;">*</span></label>
-                                    <input type="file" id="prof_evidence_file" name="evidence_file"
-                                           accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                                           class="form-field" style="padding:10px;height:auto;" required>
-                                    <small style="color:var(--text-muted);font-size:11.5px;display:block;margin-top:4px;">
-                                        Upload JPG, PNG, WEBP photo or MP4, WEBM, MOV video clip showing your physical drill execution.
-                                    </small>
-                                </div>
-
-                                <div class="form-row" style="margin-bottom:0;">
-                                    <label for="prof_player_note">Training Notes / Reflection</label>
+                                    <label for="prof_player_note">Notes for Coach (Optional)</label>
                                     <textarea id="prof_player_note" name="player_note" class="form-field" rows="2"
-                                              placeholder="What drills did you train? Mention reps, key skills practiced, or coach feedback needed..."></textarea>
+                                              placeholder="Mention completed drills, skills practiced, or a short message for your coach..."></textarea>
                                 </div>
 
                                 <div>
                                     <button type="submit" class="btn-save" style="padding:12px 22px;font-size:13.5px;">
-                                        <span>📤 Submit Training Proof &amp; Request Unlock</span>
+                                        <span>🏅 Request Next Tier Unlock</span>
                                         <span>&rarr;</span>
                                     </button>
                                 </div>
