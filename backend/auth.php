@@ -1,5 +1,15 @@
 <?php
 if (session_status() === PHP_SESSION_NONE) {
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    @session_set_cookie_params([
+        'lifetime' => 60 * 60 * 24 * 30,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    @ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
     @session_start();
 }
 
@@ -132,17 +142,66 @@ function touchUserPresence($conn, $userId) {
     return false;
 }
 
+function kickstartAuthSecret(): string {
+    $envSecret = getenv('APP_SECRET') ?: getenv('RAILWAY_SERVICE_ID') ?: getenv('DATABASE_URL') ?: '';
+    return hash('sha256', 'kickstart_session_v1_' . $envSecret . '_' . __DIR__);
+}
+
+function kickstartSetRememberCookie(int $userId): void {
+    if ($userId <= 0 || headers_sent()) return;
+    $exp = time() + (60 * 60 * 24 * 30);
+    $payload = $userId . '|' . $exp;
+    $sig = hash_hmac('sha256', $payload, kickstartAuthSecret());
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    @setcookie('kickstart_auth', $payload . '|' . $sig, [
+        'expires'  => $exp,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+function kickstartClearRememberCookie(): void {
+    if (headers_sent()) return;
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    @setcookie('kickstart_auth', '', [
+        'expires'  => time() - 42000,
+        'path'     => '/',
+        'secure'   => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
 /**
  * Get currently logged-in user array, or null if guest.
  */
 function getCurrentUser($conn = null) {
+    if (!isset($_SESSION['user_id']) && !empty($_COOKIE['kickstart_auth'])) {
+        $parts = explode('|', (string)$_COOKIE['kickstart_auth']);
+        if (count($parts) === 3) {
+            [$uidStr, $expStr, $sig] = $parts;
+            $uid = (int)$uidStr;
+            $exp = (int)$expStr;
+            $expected = hash_hmac('sha256', $uid . '|' . $exp, kickstartAuthSecret());
+            if ($uid > 0 && $exp > time() && hash_equals($expected, $sig)) {
+                $_SESSION['user_id'] = $uid;
+            } else {
+                kickstartClearRememberCookie();
+            }
+        }
+    }
+
     if (!isset($_SESSION['user_id'])) {
         return null;
     }
     
     $userId = (int)$_SESSION['user_id'];
     
-    // 1. Try MySQL if connection is available
+    // 1. Try MySQL/PostgreSQL if connection is available
     if ($conn) {
         $stmt = @$conn->prepare("SELECT id, username, email, full_name, position, preferred_foot, jersey_number, avatar, profile_picture, bio, age, phone, address, xp, streak_days, level_name, role, unlocked_tier, created_at, last_seen FROM users WHERE id = ?");
         if ($stmt) {
@@ -150,6 +209,11 @@ function getCurrentUser($conn = null) {
             $stmt->execute();
             $res = $stmt->get_result();
             if ($res && $row = $res->fetch_assoc()) {
+                $_SESSION['username'] = $row['username'];
+                $_SESSION['full_name'] = $row['full_name'];
+                $_SESSION['avatar'] = $row['avatar'] ?? '⚽';
+                $_SESSION['profile_picture'] = $row['profile_picture'] ?? null;
+                $_SESSION['role'] = $row['role'] ?? 'player';
                 touchUserPresence($conn, $userId);
                 return $row;
             }
@@ -182,6 +246,7 @@ function loginUser($user) {
     $_SESSION['avatar'] = $user['avatar'] ?? '⚽';
     $_SESSION['profile_picture'] = $user['profile_picture'] ?? null;
     $_SESSION['role'] = $user['role'] ?? 'player';
+    kickstartSetRememberCookie((int)$user['id']);
 
     global $conn;
     if ($conn) {
@@ -194,6 +259,7 @@ function loginUser($user) {
  */
 function logoutUser() {
     $_SESSION = [];
+    kickstartClearRememberCookie();
     if (ini_get("session.use_cookies")) {
         $params = session_get_cookie_params();
         setcookie(session_name(), '', time() - 42000,
