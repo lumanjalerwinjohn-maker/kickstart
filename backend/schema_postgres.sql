@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     height_cm NUMERIC(5,2) DEFAULT NULL,
     weight_kg NUMERIC(5,2) DEFAULT NULL,
     bmi NUMERIC(4,1) DEFAULT NULL,
+    has_medical_condition VARCHAR(10) DEFAULT NULL,
+    medical_notes TEXT DEFAULT NULL,
     phone VARCHAR(50) DEFAULT NULL,
     address VARCHAR(255) DEFAULT NULL,
     last_seen TIMESTAMP DEFAULT NULL,

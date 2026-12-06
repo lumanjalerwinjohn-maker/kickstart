@@ -122,6 +122,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $heightM = $heightCm / 100.0;
             $bmiVal = round($weightKg / ($heightM * $heightM), 1);
         }
+        $hasMedical = ($role === 'player') ? trim($_POST['has_medical_condition'] ?? '') : null;
+        $medicalNotes = ($role === 'player') ? trim($_POST['medical_notes'] ?? '') : null;
+        if ($role === 'player' && $hasMedical === 'no') {
+            $medicalNotes = 'None (Fit to play)';
+        }
 
         if ($email === '' || $password === '' || $fullName === '') {
             $error = 'Please complete all required fields.';
@@ -135,6 +140,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please select a valid playing position.';
         } elseif ($role === 'player' && $bmiVal === null) {
             $error = 'Please enter a valid Height (80–250 cm) and Weight (20–250 kg) for your player BMI.';
+        } elseif ($role === 'player' && !in_array($hasMedical, ['no', 'yes'], true)) {
+            $error = 'Please indicate whether you have any medical condition or illness.';
+        } elseif ($role === 'player' && $hasMedical === 'yes' && $medicalNotes === '') {
+            $error = 'Please specify your medical condition or illness.';
         } else {
             $exists = false;
             if ($conn) {
@@ -166,11 +175,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS height_cm NUMERIC(5,2) DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5,2) DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS bmi NUMERIC(4,1) DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_medical_condition VARCHAR(10) DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_notes TEXT DEFAULT NULL");
                     } else {
                         foreach ([
                             "height_cm DECIMAL(5,2) DEFAULT NULL",
                             "weight_kg DECIMAL(5,2) DEFAULT NULL",
                             "bmi DECIMAL(4,1) DEFAULT NULL",
+                            "has_medical_condition VARCHAR(10) DEFAULT NULL",
+                            "medical_notes TEXT DEFAULT NULL",
                         ] as $colDef) {
                             $colName = explode(' ', $colDef)[0];
                             $chkCol = @$conn->query("SHOW COLUMNS FROM users LIKE '$colName'");
@@ -181,11 +194,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $stmt = @$conn->prepare(
                         "INSERT INTO users
-                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi, has_medical_condition, medical_notes)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     );
                     if ($stmt) {
-                        $stmt->bind_param('ssssssssddd', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal);
+                        $stmt->bind_param('ssssssssdddss', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes);
                         if ($stmt->execute()) {
                             $newId = $conn->insert_id;
                             $registered = true;
@@ -1986,6 +1999,40 @@ body.is-signup .divider-row {
                         <span class="bmi-preview-value" id="signupBmiValue">--.-</span>
                         <span class="bmi-preview-badge" id="signupBmiBadge">Enter height &amp; weight</span>
                     </div>
+
+                    <!-- Player Health / Medical Condition Declaration -->
+                    <div class="input-group" style="margin-top:12px;margin-bottom:0;">
+                        <div class="pill-input">
+                            <div class="pill-icon">
+                                <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            </div>
+                            <div class="pill-body">
+                                <span class="pill-label">Medical / Health Status</span>
+                                <select name="has_medical_condition" id="signupMedicalStatus" required>
+                                    <option value="" <?= empty($_POST['has_medical_condition']) ? 'selected' : '' ?>>-- Do you have any illness / condition? --</option>
+                                    <option value="no" <?= (($_POST['has_medical_condition'] ?? '') === 'no') ? 'selected' : '' ?>>No, I have no illness (Fit to play)</option>
+                                    <option value="yes" <?= (($_POST['has_medical_condition'] ?? '') === 'yes') ? 'selected' : '' ?>>Yes, I have a medical condition</option>
+                                </select>
+                            </div>
+                            <div class="pill-chevron">
+                                <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="input-group" id="signupMedicalNotesWrap" style="margin-top:10px;margin-bottom:0;display:none;">
+                        <div class="pill-input">
+                            <div class="pill-icon">
+                                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                            </div>
+                            <div class="pill-body">
+                                <span class="pill-label">Specify Illness / Condition</span>
+                                <input type="text" id="signupMedicalNotes" name="medical_notes" maxlength="300"
+                                       value="<?= htmlspecialchars($_POST['medical_notes'] ?? '') ?>"
+                                       placeholder="e.g. Asthma, Knee injury, Allergy">
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Sign Up Submit Button -->
@@ -2462,6 +2509,9 @@ window.startKickstartOAuth = function (provider, mode, button) {
     const weightInput = document.getElementById('signupWeightKg');
     const bmiValueEl = document.getElementById('signupBmiValue');
     const bmiBadgeEl = document.getElementById('signupBmiBadge');
+    const medStatus = document.getElementById('signupMedicalStatus');
+    const medNotesWrap = document.getElementById('signupMedicalNotesWrap');
+    const medNotesInput = document.getElementById('signupMedicalNotes');
     if (!roleSelect || !bmiGroup || !heightInput || !weightInput) return;
 
     function updateBmiPreview() {
@@ -2495,14 +2545,25 @@ window.startKickstartOAuth = function (provider, mode, button) {
         bmiBadgeEl.className = 'bmi-preview-badge ' + cls;
     }
 
+    function toggleMedicalNotes() {
+        if (!medStatus || !medNotesWrap || !medNotesInput) return;
+        const isPlayer = roleSelect.value === 'player';
+        const showNotes = isPlayer && medStatus.value === 'yes';
+        medNotesWrap.style.display = showNotes ? 'block' : 'none';
+        medNotesInput.required = showNotes;
+    }
+
     function togglePlayerBmi() {
         const isPlayer = roleSelect.value === 'player';
         bmiGroup.style.display = isPlayer ? 'block' : 'none';
         heightInput.required = isPlayer;
         weightInput.required = isPlayer;
+        if (medStatus) medStatus.required = isPlayer;
+        toggleMedicalNotes();
     }
 
     roleSelect.addEventListener('change', togglePlayerBmi);
+    if (medStatus) medStatus.addEventListener('change', toggleMedicalNotes);
     heightInput.addEventListener('input', updateBmiPreview);
     weightInput.addEventListener('input', updateBmiPreview);
     togglePlayerBmi();

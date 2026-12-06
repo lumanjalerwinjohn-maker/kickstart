@@ -13,7 +13,7 @@ if ($canEdit) {
     // Public profile fields only. Password, email, phone, and address stay private.
     $user = null;
     if ($conn) {
-        $stmtProfile = @$conn->prepare("SELECT id, username, full_name, position, preferred_foot, jersey_number, avatar, profile_picture, bio, age, height_cm, weight_kg, bmi, xp, streak_days, level_name, role, unlocked_tier, created_at FROM users WHERE id = ? LIMIT 1");
+        $stmtProfile = @$conn->prepare("SELECT id, username, full_name, position, preferred_foot, jersey_number, avatar, profile_picture, bio, age, height_cm, weight_kg, bmi, has_medical_condition, medical_notes, xp, streak_days, level_name, role, unlocked_tier, created_at FROM users WHERE id = ? LIMIT 1");
         if ($stmtProfile) {
             $stmtProfile->bind_param("i", $viewProfileId);
             $stmtProfile->execute();
@@ -64,6 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $heightCm  = (!$isAdmin && !$isCoach && isset($_POST['height_cm']) && $_POST['height_cm'] !== '') ? round(max(80, min(250, (float)$_POST['height_cm'])), 2) : ($user['height_cm'] ?? null);
     $weightKg  = (!$isAdmin && !$isCoach && isset($_POST['weight_kg']) && $_POST['weight_kg'] !== '') ? round(max(20, min(250, (float)$_POST['weight_kg'])), 2) : ($user['weight_kg'] ?? null);
     $bmiVal    = ($heightCm !== null && $weightKg !== null && (float)$heightCm > 0) ? round((float)$weightKg / (((float)$heightCm / 100.0) * ((float)$heightCm / 100.0)), 1) : ($user['bmi'] ?? null);
+    $hasMedical = (!$isAdmin && !$isCoach && isset($_POST['has_medical_condition']) && in_array($_POST['has_medical_condition'], ['no', 'yes'], true)) ? $_POST['has_medical_condition'] : ($user['has_medical_condition'] ?? null);
+    $medicalNotes = (!$isAdmin && !$isCoach && isset($_POST['medical_notes'])) ? trim($_POST['medical_notes']) : ($user['medical_notes'] ?? null);
+    if (!$isAdmin && !$isCoach && $hasMedical === 'no') {
+        $medicalNotes = 'None (Fit to play)';
+    }
     $phone     = trim($_POST['phone'] ?? '');
     $address   = trim($_POST['address'] ?? '');
 
@@ -78,10 +83,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
                 @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS height_cm NUMERIC(5,2) DEFAULT NULL");
                 @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5,2) DEFAULT NULL");
                 @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS bmi NUMERIC(4,1) DEFAULT NULL");
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_medical_condition VARCHAR(10) DEFAULT NULL");
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_notes TEXT DEFAULT NULL");
             }
-            $stmt = @$conn->prepare("UPDATE users SET full_name = ?, position = ?, preferred_foot = ?, jersey_number = ?, avatar = ?, bio = ?, age = ?, height_cm = ?, weight_kg = ?, bmi = ?, phone = ?, address = ? WHERE id = ?");
+            $stmt = @$conn->prepare("UPDATE users SET full_name = ?, position = ?, preferred_foot = ?, jersey_number = ?, avatar = ?, bio = ?, age = ?, height_cm = ?, weight_kg = ?, bmi = ?, has_medical_condition = ?, medical_notes = ?, phone = ?, address = ? WHERE id = ?");
             if ($stmt) {
-                $stmt->bind_param("sssissidddssi", $fullName, $position, $foot, $jersey, $avatar, $bio, $age, $heightCm, $weightKg, $bmiVal, $phone, $address, $userId);
+                $stmt->bind_param("sssissidddssssi", $fullName, $position, $foot, $jersey, $avatar, $bio, $age, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes, $phone, $address, $userId);
                 if ($stmt->execute()) {
                     $updated = true;
                 }
@@ -750,7 +757,27 @@ include __DIR__ . '/sidebar.php';
                                 <span id="profileBmiCat" style="font-size:12px;font-weight:700;color:var(--teal);"><?= htmlspecialchars($bmiCat) ?></span>
                             </div>
                         </div>
+                        <div class="form-row-2">
+                            <div class="form-row">
+                                <label for="has_medical_condition">Medical / Health Status</label>
+                                <?php $curMed = $user['has_medical_condition'] ?? ''; ?>
+                                <select id="has_medical_condition" name="has_medical_condition" class="form-field" onchange="toggleProfileMedical()">
+                                    <option value="no" <?= ($curMed === 'no' || $curMed === '') ? 'selected' : '' ?>>No illness (Fit to play)</option>
+                                    <option value="yes" <?= ($curMed === 'yes') ? 'selected' : '' ?>>Yes, has medical condition</option>
+                                </select>
+                            </div>
+                            <div class="form-row" id="profileMedicalNotesWrap" style="<?= ($curMed === 'yes') ? '' : 'display:none;' ?>">
+                                <label for="medical_notes">Specify Illness / Condition</label>
+                                <input type="text" id="medical_notes" name="medical_notes" class="form-field" maxlength="300"
+                                       value="<?= htmlspecialchars($user['medical_notes'] ?? '') ?>" placeholder="e.g. Asthma, Knee injury">
+                            </div>
+                        </div>
                         <script>
+                        function toggleProfileMedical() {
+                            const sel = document.getElementById('has_medical_condition');
+                            const wrap = document.getElementById('profileMedicalNotesWrap');
+                            if (sel && wrap) wrap.style.display = (sel.value === 'yes') ? '' : 'none';
+                        }
                         function updateProfileBmi() {
                             const h = parseFloat(document.getElementById('height_cm')?.value);
                             const w = parseFloat(document.getElementById('weight_kg')?.value);
@@ -844,6 +871,20 @@ include __DIR__ . '/sidebar.php';
                                 <div class="form-field" aria-readonly="true">
                                     <?= !empty($user['bmi']) ? number_format((float)$user['bmi'], 1) : 'Not set' ?>
                                 </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label>Medical / Health Status</label>
+                            <div class="form-field" aria-readonly="true">
+                                <?php
+                                if (($user['has_medical_condition'] ?? '') === 'yes') {
+                                    echo 'Has condition: ' . htmlspecialchars($user['medical_notes'] ?: 'Specified');
+                                } elseif (($user['has_medical_condition'] ?? '') === 'no') {
+                                    echo 'No illness (Fit to play)';
+                                } else {
+                                    echo 'Not declared';
+                                }
+                                ?>
                             </div>
                         </div>
                         <?php endif; ?>
