@@ -288,6 +288,27 @@ if ($currentUserId > 0 && isset($conn)) {
             <span><?= $isAdminRole ? 'Admin Profile' : ($isCoachRole ? 'Coach Profile' : 'Profile & settings') ?></span>
         </a>
 
+        <a href="user_guide.php" class="nav-link <?= ($activeNav === 'user_guide') ? 'active' : '' ?>">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span>User Guide</span>
+        </a>
+
+        <a href="privacy.php" class="nav-link <?= ($activeNav === 'privacy') ? 'active' : '' ?>">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <span>Privacy Policy</span>
+        </a>
+
+        <a href="about.php" class="nav-link <?= ($activeNav === 'about') ? 'active' : '' ?>">
+            <span class="nav-icon">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            </span>
+            <span>About Kickstart</span>
+        </a>
+
         <a href="logout.php" class="nav-link" style="color:#f87171;">
             <span class="nav-icon">
                 <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
