@@ -240,7 +240,15 @@ body {
 
 @media(max-width: 768px){
     .sidebar {
-        width: min(295px, 84vw);
+        width: min(230px, 68vw);
+        padding: 16px 12px;
+    }
+    .sidebar .brand {
+        margin-bottom: 12px;
+    }
+    .sidebar .nav-link {
+        padding: 9px 11px;
+        font-size: 13px;
     }
 }
 

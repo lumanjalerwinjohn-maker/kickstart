@@ -131,6 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($role === 'player' && $hasMedical === 'no') {
             $medicalNotes = 'None (Fit to play)';
         }
+        $medicalSeverity = ($role === 'player' && $hasMedical === 'yes') ? trim($_POST['medical_severity'] ?? '') : ($role === 'player' && $hasMedical === 'no' ? 'none' : null);
         $privacyConsent = isset($_POST['privacy_consent']) && $_POST['privacy_consent'] === '1';
 
         if ($email === '' || $password === '' || $fullName === '') {
@@ -149,6 +150,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please indicate whether you have any medical condition or illness.';
         } elseif ($role === 'player' && $hasMedical === 'yes' && $medicalNotes === '') {
             $error = 'Please specify your medical condition or illness.';
+        } elseif ($role === 'player' && $hasMedical === 'yes' && !in_array($medicalSeverity, ['mild', 'moderate', 'severe'], true)) {
+            $error = 'Please select the severity of your medical condition.';
+        } elseif ($role === 'player' && $hasMedical === 'yes' && $medicalSeverity === 'severe') {
+            $error = 'For your safety, players with severe or serious medical conditions are not allowed to use this web app for physical training. Please consult a physician first.';
         } elseif (!$privacyConsent) {
             $error = 'You must agree to the Data Privacy Policy (RA 10173) before creating an account.';
         } else {
@@ -184,6 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS bmi NUMERIC(4,1) DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_medical_condition VARCHAR(10) DEFAULT NULL");
                         @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_notes TEXT DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS medical_severity VARCHAR(20) DEFAULT NULL");
                     } else {
                         foreach ([
                             "height_cm DECIMAL(5,2) DEFAULT NULL",
@@ -191,6 +197,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             "bmi DECIMAL(4,1) DEFAULT NULL",
                             "has_medical_condition VARCHAR(10) DEFAULT NULL",
                             "medical_notes TEXT DEFAULT NULL",
+                            "medical_severity VARCHAR(20) DEFAULT NULL",
                         ] as $colDef) {
                             $colName = explode(' ', $colDef)[0];
                             $chkCol = @$conn->query("SHOW COLUMNS FROM users LIKE '$colName'");
@@ -201,11 +208,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                     $stmt = @$conn->prepare(
                         "INSERT INTO users
-                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi, has_medical_condition, medical_notes)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi, has_medical_condition, medical_notes, medical_severity)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     );
                     if ($stmt) {
-                        $stmt->bind_param('ssssssssdddss', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes);
+                        $stmt->bind_param('ssssssssdddsss', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal, $hasMedical, $medicalNotes, $medicalSeverity);
                         if ($stmt->execute()) {
                             $newId = $conn->insert_id;
                             $registered = true;
@@ -2097,17 +2104,43 @@ body.is-signup .divider-row {
                         </div>
                     </div>
 
-                    <div class="input-group" id="signupMedicalNotesWrap" style="margin-top:10px;margin-bottom:0;display:none;">
-                        <div class="pill-input">
-                            <div class="pill-icon">
-                                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                    <div id="signupMedicalNotesWrap" style="margin-top:10px;display:none;">
+                        <div class="input-group" style="margin-bottom:10px;">
+                            <div class="pill-input">
+                                <div class="pill-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                                </div>
+                                <div class="pill-body">
+                                    <span class="pill-label">Specify Illness / Condition</span>
+                                    <input type="text" id="signupMedicalNotes" name="medical_notes" maxlength="300"
+                                           value="<?= htmlspecialchars($_POST['medical_notes'] ?? '') ?>"
+                                           placeholder="e.g. Asthma, Heart condition, Knee injury">
+                                </div>
                             </div>
-                            <div class="pill-body">
-                                <span class="pill-label">Specify Illness / Condition</span>
-                                <input type="text" id="signupMedicalNotes" name="medical_notes" maxlength="300"
-                                       value="<?= htmlspecialchars($_POST['medical_notes'] ?? '') ?>"
-                                       placeholder="e.g. Asthma, Knee injury, Allergy">
+                        </div>
+
+                        <div class="input-group" style="margin-bottom:0;">
+                            <div class="pill-input">
+                                <div class="pill-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                </div>
+                                <div class="pill-body">
+                                    <span class="pill-label">Condition Severity</span>
+                                    <select name="medical_severity" id="signupMedicalSeverity">
+                                        <option value="" <?= empty($_POST['medical_severity']) ? 'selected' : '' ?>>-- Select severity --</option>
+                                        <option value="mild" <?= (($_POST['medical_severity'] ?? '') === 'mild') ? 'selected' : '' ?>>Mild (Manageable for light drills)</option>
+                                        <option value="moderate" <?= (($_POST['medical_severity'] ?? '') === 'moderate') ? 'selected' : '' ?>>Moderate (Needs coach monitoring)</option>
+                                        <option value="severe" <?= (($_POST['medical_severity'] ?? '') === 'severe') ? 'selected' : '' ?>>Severe / Serious (Not safe for training)</option>
+                                    </select>
+                                </div>
+                                <div class="pill-chevron">
+                                    <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
                             </div>
+                        </div>
+
+                        <div id="signupMedicalSevereAlert" style="display:none;margin-top:8px;padding:10px 13px;border-radius:12px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.45);color:#fca5a5;font-size:12px;line-height:1.45;">
+                            <strong>⚠️ Training Restricted:</strong> Players with severe or serious medical conditions are not allowed to use this web app for physical training. Please consult a physician first.
                         </div>
                     </div>
                 </div>
@@ -2620,6 +2653,9 @@ window.startKickstartFacebook = function (mode) {
     const medStatus = document.getElementById('signupMedicalStatus');
     const medNotesWrap = document.getElementById('signupMedicalNotesWrap');
     const medNotesInput = document.getElementById('signupMedicalNotes');
+    const medSeverity = document.getElementById('signupMedicalSeverity');
+    const medSevereAlert = document.getElementById('signupMedicalSevereAlert');
+    const signupSubmitBtn = document.querySelector('#signupForm button[type="submit"]');
     if (!roleSelect || !bmiGroup || !heightInput || !weightInput) return;
 
     function updateBmiPreview() {
@@ -2659,6 +2695,14 @@ window.startKickstartFacebook = function (mode) {
         const showNotes = isPlayer && medStatus.value === 'yes';
         medNotesWrap.style.display = showNotes ? 'block' : 'none';
         medNotesInput.required = showNotes;
+        if (medSeverity) medSeverity.required = showNotes;
+        const isSevere = showNotes && medSeverity && medSeverity.value === 'severe';
+        if (medSevereAlert) medSevereAlert.style.display = isSevere ? 'block' : 'none';
+        if (signupSubmitBtn) {
+            signupSubmitBtn.disabled = isSevere;
+            signupSubmitBtn.style.opacity = isSevere ? '0.45' : '';
+            signupSubmitBtn.style.cursor = isSevere ? 'not-allowed' : '';
+        }
     }
 
     function togglePlayerBmi() {
@@ -2672,6 +2716,7 @@ window.startKickstartFacebook = function (mode) {
 
     roleSelect.addEventListener('change', togglePlayerBmi);
     if (medStatus) medStatus.addEventListener('change', toggleMedicalNotes);
+    if (medSeverity) medSeverity.addEventListener('change', toggleMedicalNotes);
     heightInput.addEventListener('input', updateBmiPreview);
     weightInput.addEventListener('input', updateBmiPreview);
     togglePlayerBmi();
