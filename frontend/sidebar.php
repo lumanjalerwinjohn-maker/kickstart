@@ -79,59 +79,8 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span>Admin Portal</span>
             </a>
 
-            <a href="coach.php" class="nav-link <?= ($activeNav === 'coach' || $activeNav === 'players') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
-                </span>
-                <span>Players &amp; Progress</span>
-            </a>
-
-            <a href="coach.php#pending-requests-section" class="nav-link <?= ($activeNav === 'requests') ? 'active' : '' ?>" style="display:flex;align-items:center;justify-content:space-between;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <span class="nav-icon">
-                        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-                    </span>
-                    <span>Player Requests</span>
-                </div>
-                <?php if ($pendingReqCount > 0): ?>
-                    <span style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
-                        <?= $pendingReqCount ?>
-                    </span>
-                <?php endif; ?>
-            </a>
-
-            <a href="pitch.php" class="nav-link <?= ($activeNav === 'pitch') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
-                </span>
-                <span>Pitch &amp; Tactics</span>
-            </a>
-
-            <a href="leaderboard.php" class="nav-link <?= ($activeNav === 'leaderboard') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 01-2-2V5a2 2 0 012-2h2M18 9h2a2 2 0 002-2V5a2 2 0 00-2-2h-2M4 22h16M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34M18 14.66V17c0 .55-.45 1-1 1h-2c-.55 0-1-.45-1-1v-2.34M10 22v-5M14 22v-5M6 4h12v7a6 6 0 01-12 0V4z"/></svg>
-                </span>
-                <span>Leaderboard</span>
-            </a>
-
-            <a href="rules.php" class="nav-link <?= ($activeNav === 'rules') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                </span>
-                <span>Rules (11 &amp; 7v7)</span>
-            </a>
-
-            <a href="equipment.php" class="nav-link <?= ($activeNav === 'equipment') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.5a9 9 0 007.82 7.74L12 22l1.32-5.07a9 9 0 007.82-7.74l.58-3.5a2 2 0 00-1.34-2.23z"/></svg>
-                </span>
-                <span>Equipment &amp; Gear</span>
-            </a>
-
-        <?php elseif ($isCoachRole): ?>
-            <!-- ══════ COACH NAVIGATION ══════ -->
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,0.4);text-transform:uppercase;padding:12px 14px 6px;">
-                COACH WORKSPACE
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
+                COACHING &amp; ROSTER
             </div>
 
             <a href="coach.php" class="nav-link <?= ($activeNav === 'coach' || $activeNav === 'players') ? 'active' : '' ?>">
@@ -155,6 +104,13 @@ if ($currentUserId > 0 && isset($conn)) {
                 <?php endif; ?>
             </a>
 
+            <a href="coach.php#activity-proof-review-section" class="nav-link">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </span>
+                <span>Video Reviews</span>
+            </a>
+
             <a href="pitch.php" class="nav-link <?= ($activeNav === 'pitch') ? 'active' : '' ?>">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
@@ -168,6 +124,76 @@ if ($currentUserId > 0 && isset($conn)) {
                 </span>
                 <span>Leaderboard</span>
             </a>
+
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
+                ACADEMY GUIDE
+            </div>
+
+            <a href="rules.php" class="nav-link <?= ($activeNav === 'rules') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </span>
+                <span>Rules (11 &amp; 7v7)</span>
+            </a>
+
+            <a href="equipment.php" class="nav-link <?= ($activeNav === 'equipment') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.5a9 9 0 007.82 7.74L12 22l1.32-5.07a9 9 0 007.82-7.74l.58-3.5a2 2 0 00-1.34-2.23z"/></svg>
+                </span>
+                <span>Equipment &amp; Gear</span>
+            </a>
+
+        <?php elseif ($isCoachRole): ?>
+            <!-- ══════ COACH NAVIGATION ══════ -->
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#2dd4bf;text-transform:uppercase;padding:12px 14px 6px;display:flex;align-items:center;gap:6px;">
+                <span>📋 COACH WORKSPACE</span>
+            </div>
+
+            <a href="coach.php" class="nav-link <?= ($activeNav === 'coach' || $activeNav === 'players') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                </span>
+                <span>Players &amp; Progress</span>
+            </a>
+
+            <a href="coach.php#pending-requests-section" class="nav-link <?= ($activeNav === 'requests') ? 'active' : '' ?>" style="display:flex;align-items:center;justify-content:space-between;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                    </span>
+                    <span>Player Requests</span>
+                </div>
+                <?php if ($pendingReqCount > 0): ?>
+                    <span style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
+                        <?= $pendingReqCount ?>
+                    </span>
+                <?php endif; ?>
+            </a>
+
+            <a href="coach.php#activity-proof-review-section" class="nav-link">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+                </span>
+                <span>Video Reviews</span>
+            </a>
+
+            <a href="pitch.php" class="nav-link <?= ($activeNav === 'pitch') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/><circle cx="12" cy="12" r="3"/></svg>
+                </span>
+                <span>Pitch &amp; Tactics</span>
+            </a>
+
+            <a href="leaderboard.php" class="nav-link <?= ($activeNav === 'leaderboard') ? 'active' : '' ?>">
+                <span class="nav-icon">
+                    <svg viewBox="0 0 24 24"><path d="M6 9H4a2 2 0 01-2-2V5a2 2 0 012-2h2M18 9h2a2 2 0 002-2V5a2 2 0 00-2-2h-2M4 22h16M10 14.66V17c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-2.34M18 14.66V17c0 .55-.45 1-1 1h-2c-.55 0-1-.45-1-1v-2.34M10 22v-5M14 22v-5M6 4h12v7a6 6 0 01-12 0V4z"/></svg>
+                </span>
+                <span>Leaderboard</span>
+            </a>
+
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
+                ACADEMY GUIDE
+            </div>
 
             <a href="rules.php" class="nav-link <?= ($activeNav === 'rules') ? 'active' : '' ?>">
                 <span class="nav-icon">
@@ -185,8 +211,8 @@ if ($currentUserId > 0 && isset($conn)) {
 
         <?php else: ?>
             <!-- ══════ PLAYER NAVIGATION ══════ -->
-            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:rgba(255,255,255,0.4);text-transform:uppercase;padding:12px 14px 6px;">
-                WORKSPACE
+            <div style="font-size:11px;font-weight:800;letter-spacing:1.2px;color:#f3b233;text-transform:uppercase;padding:12px 14px 6px;display:flex;align-items:center;gap:6px;">
+                <span>⚽ PLAYER WORKSPACE</span>
             </div>
 
             <a href="index.php" class="nav-link <?= in_array($activeNav, ['overview', 'dashboard'], true) ? 'active' : '' ?>">
@@ -207,14 +233,14 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a4.5 4.5 0 010 9 4.5 4.5 0 010 9"/><path d="M3 12h18"/></svg>
                 </span>
-                <span>Drills</span>
+                <span>Drills &amp; Programs</span>
             </a>
 
             <a href="progress.php" class="nav-link <?= ($activeNav === 'progress') ? 'active' : '' ?>">
                 <span class="nav-icon">
                     <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                 </span>
-                <span>My progress</span>
+                <span>My Progress</span>
             </a>
 
             <a href="leaderboard.php" class="nav-link <?= ($activeNav === 'leaderboard') ? 'active' : '' ?>">
@@ -223,6 +249,10 @@ if ($currentUserId > 0 && isset($conn)) {
                 </span>
                 <span>Leaderboard</span>
             </a>
+
+            <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
+                FIELD &amp; GUIDE
+            </div>
 
             <a href="pitch.php" class="nav-link <?= ($activeNav === 'pitch') ? 'active' : '' ?>">
                 <span class="nav-icon">
