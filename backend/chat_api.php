@@ -21,7 +21,7 @@ $userRole = $user['role'] ?? 'player';
 
 if (!$conn) {
     http_response_code(503);
-    echo json_encode(['success' => false, 'error' => 'Database connection unavailable. Please ensure MySQL is running in XAMPP.']);
+    echo json_encode(['success' => false, 'error' => kickstartDatabaseUnavailableMessage($isRailwayRuntime)]);
     exit();
 }
 
@@ -47,6 +47,48 @@ if (!$action && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $_POST = array_merge($_POST, $jsonData);
     }
 }
+
+function ensureChatEnhancements($conn) {
+    if (!empty($_SESSION['chat_schema_v2'])) return;
+    if ($conn instanceof PgMysqliCompat) {
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_url VARCHAR(500) DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_type VARCHAR(20) DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS media_url VARCHAR(500) DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS media_type VARCHAR(20) DEFAULT NULL");
+        @$conn->query("CREATE TABLE IF NOT EXISTS chat_call_signals (
+            id SERIAL PRIMARY KEY,
+            caller_id INTEGER NOT NULL,
+            callee_id INTEGER NOT NULL,
+            call_type VARCHAR(20) NOT NULL DEFAULT 'video',
+            signal_type VARCHAR(30) NOT NULL,
+            payload TEXT DEFAULT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'active',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )");
+    } else {
+        foreach (['messages', 'chat_group_messages'] as $tbl) {
+            foreach (["media_url VARCHAR(500) DEFAULT NULL", "media_type VARCHAR(20) DEFAULT NULL"] as $colDef) {
+                $colName = explode(' ', $colDef)[0];
+                $chk = @$conn->query("SHOW COLUMNS FROM $tbl LIKE '$colName'");
+                if ($chk && $chk->num_rows == 0) {
+                    @$conn->query("ALTER TABLE $tbl ADD COLUMN $colDef");
+                }
+            }
+        }
+        @$conn->query("CREATE TABLE IF NOT EXISTS chat_call_signals (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            caller_id INT NOT NULL,
+            callee_id INT NOT NULL,
+            call_type VARCHAR(20) NOT NULL DEFAULT 'video',
+            signal_type VARCHAR(30) NOT NULL,
+            payload MEDIUMTEXT DEFAULT NULL,
+            status VARCHAR(20) NOT NULL DEFAULT 'active',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+    $_SESSION['chat_schema_v2'] = true;
+}
+ensureChatEnhancements($conn);
 
 // Group auto-enrollment for default groups removed — groups are user-created only
 
@@ -138,7 +180,7 @@ if ($action === 'fetch') {
 
     if ($afterId > 0) {
         $stmtM = $conn->prepare("
-            SELECT id, sender_id, receiver_id, message, is_read, created_at
+            SELECT id, sender_id, receiver_id, message, media_url, media_type, is_read, created_at
             FROM messages
             WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
               AND id > ?
@@ -147,7 +189,7 @@ if ($action === 'fetch') {
         $stmtM->bind_param("iiiii", $userId, $withId, $withId, $userId, $afterId);
     } else {
         $stmtM = $conn->prepare("
-            SELECT id, sender_id, receiver_id, message, is_read, created_at
+            SELECT id, sender_id, receiver_id, message, media_url, media_type, is_read, created_at
             FROM messages
             WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
             ORDER BY id ASC
@@ -173,6 +215,8 @@ if ($action === 'fetch') {
             'sender_id'   => (int)$row['sender_id'],
             'receiver_id' => (int)$row['receiver_id'],
             'message'     => $row['message'],
+            'media_url'   => $row['media_url'] ?? null,
+            'media_type'  => $row['media_type'] ?? null,
             'is_read'     => (int)$row['is_read'],
             'created_at'  => $row['created_at'],
             'time'        => date('g:i A', $cTime),
@@ -345,7 +389,7 @@ if ($action === 'group_fetch') {
     // Fetch messages
     if ($afterId > 0) {
         $stmtM = $conn->prepare("
-            SELECT m.id, m.group_id, m.sender_id, m.message, m.created_at,
+            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.created_at,
                    u.full_name AS sender_name, u.username AS sender_username, u.role AS sender_role,
                    u.avatar AS sender_avatar, u.profile_picture AS sender_picture,
                    u.jersey_number AS sender_jersey, u.position AS sender_position
@@ -357,7 +401,7 @@ if ($action === 'group_fetch') {
         $stmtM->bind_param("ii", $groupId, $afterId);
     } else {
         $stmtM = $conn->prepare("
-            SELECT m.id, m.group_id, m.sender_id, m.message, m.created_at,
+            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.created_at,
                    u.full_name AS sender_name, u.username AS sender_username, u.role AS sender_role,
                    u.avatar AS sender_avatar, u.profile_picture AS sender_picture,
                    u.jersey_number AS sender_jersey, u.position AS sender_position
@@ -389,6 +433,8 @@ if ($action === 'group_fetch') {
             'sender_jersey'   => (int)($row['sender_jersey'] ?? 10),
             'sender_position' => $row['sender_position'] ?? 'Player',
             'message'         => $row['message'],
+            'media_url'       => $row['media_url'] ?? null,
+            'media_type'      => $row['media_type'] ?? null,
             'created_at'      => $row['created_at'],
             'time'            => date('g:i A', $cTime),
             'date'            => date('M j, Y', $cTime),
@@ -690,6 +736,188 @@ if ($action === 'unread_count') {
     $cnt = (int)$stmtU->get_result()->fetch_assoc()['cnt'];
 
     echo json_encode(['success' => true, 'unread_count' => $cnt]);
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: SEND MEDIA (PICTURE / VIDEO) FOR DM OR GROUP
+// ─────────────────────────────────────────────
+if ($action === 'send_media') {
+    $receiverId = isset($_POST['receiver_id']) ? (int)$_POST['receiver_id'] : 0;
+    $groupId    = isset($_POST['group_id']) ? (int)$_POST['group_id'] : 0;
+    $caption    = trim($_POST['caption'] ?? '');
+
+    if (($receiverId <= 0 || $receiverId === $userId) && $groupId <= 0) {
+        echo json_encode(['success' => false, 'error' => 'Invalid target']);
+        exit();
+    }
+
+    if (empty($_FILES['media']) || $_FILES['media']['error'] !== UPLOAD_ERR_OK) {
+        echo json_encode(['success' => false, 'error' => 'Please select a valid image or video file']);
+        exit();
+    }
+
+    $file = $_FILES['media'];
+    if ($file['size'] > 25 * 1024 * 1024) {
+        echo json_encode(['success' => false, 'error' => 'File too large (max 25 MB)']);
+        exit();
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = $finfo ? finfo_file($finfo, $file['tmp_name']) : ($file['type'] ?? '');
+    if ($finfo) finfo_close($finfo);
+
+    $allowedMimes = [
+        'image/jpeg'      => 'jpg',
+        'image/png'       => 'png',
+        'image/gif'       => 'gif',
+        'image/webp'      => 'webp',
+        'video/mp4'       => 'mp4',
+        'video/webm'      => 'webm',
+        'video/quicktime' => 'mov',
+    ];
+    if (!isset($allowedMimes[$mime])) {
+        echo json_encode(['success' => false, 'error' => 'Unsupported format. Use JPG, PNG, GIF, WEBP, MP4, WEBM, or MOV.']);
+        exit();
+    }
+
+    $ext = $allowedMimes[$mime];
+    $mediaType = (strpos($mime, 'video/') === 0) ? 'video' : 'image';
+    $chatDir = (defined('KICKSTART_UPLOADS_DIR') ? KICKSTART_UPLOADS_DIR : (__DIR__ . '/../uploads')) . DIRECTORY_SEPARATOR . 'chat';
+    if (!is_dir($chatDir)) {
+        @mkdir($chatDir, 0775, true);
+    }
+
+    $filename = 'chat_' . $userId . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
+    $destPath = $chatDir . DIRECTORY_SEPARATOR . $filename;
+    if (!@move_uploaded_file($file['tmp_name'], $destPath)) {
+        echo json_encode(['success' => false, 'error' => 'Failed to save uploaded media']);
+        exit();
+    }
+
+    $mediaUrl = 'uploads/chat/' . $filename;
+    $msgText  = $caption !== '' ? $caption : ($mediaType === 'video' ? '🎬 Video' : '📷 Photo');
+    $now      = date('Y-m-d H:i:s');
+
+    if ($groupId > 0) {
+        $stmtIns = $conn->prepare("INSERT INTO chat_group_messages (group_id, sender_id, message, media_url, media_type, created_at) VALUES (?, ?, ?, ?, ?, NOW())");
+        $stmtIns->bind_param("iisss", $groupId, $userId, $msgText, $mediaUrl, $mediaType);
+        if ($stmtIns->execute()) {
+            echo json_encode([
+                'success' => true,
+                'message' => [
+                    'id' => (int)$stmtIns->insert_id,
+                    'group_id' => $groupId,
+                    'sender_id' => $userId,
+                    'sender_name' => $user['full_name'],
+                    'sender_role' => $user['role'],
+                    'sender_avatar' => $user['avatar'] ?: '⚽',
+                    'sender_picture' => resolvePicUrl($user['profile_picture']),
+                    'message' => $msgText,
+                    'media_url' => $mediaUrl,
+                    'media_type' => $mediaType,
+                    'created_at' => $now,
+                    'time' => date('g:i A', strtotime($now)),
+                    'date' => date('M j, Y', strtotime($now)),
+                    'is_me' => true,
+                ]
+            ]);
+            exit();
+        }
+    } else {
+        $stmtIns = $conn->prepare("INSERT INTO messages (sender_id, receiver_id, message, media_url, media_type, is_read, created_at) VALUES (?, ?, ?, ?, ?, 0, NOW())");
+        $stmtIns->bind_param("iisss", $userId, $receiverId, $msgText, $mediaUrl, $mediaType);
+        if ($stmtIns->execute()) {
+            echo json_encode([
+                'success' => true,
+                'message' => [
+                    'id' => (int)$stmtIns->insert_id,
+                    'sender_id' => $userId,
+                    'receiver_id' => $receiverId,
+                    'message' => $msgText,
+                    'media_url' => $mediaUrl,
+                    'media_type' => $mediaType,
+                    'is_read' => 0,
+                    'created_at' => $now,
+                    'time' => date('g:i A', strtotime($now)),
+                    'date' => date('M j, Y', strtotime($now)),
+                    'is_me' => true,
+                ]
+            ]);
+            exit();
+        }
+    }
+
+    echo json_encode(['success' => false, 'error' => 'Failed to save media message']);
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: WEBRTC CALL SIGNALING (SEND)
+// ─────────────────────────────────────────────
+if ($action === 'call_signal') {
+    $calleeId   = isset($_POST['callee_id']) ? (int)$_POST['callee_id'] : 0;
+    $callType   = ($_POST['call_type'] ?? 'video') === 'audio' ? 'audio' : 'video';
+    $signalType = trim($_POST['signal_type'] ?? '');
+    $payload    = $_POST['payload'] ?? '';
+
+    if ($calleeId <= 0 || $calleeId === $userId || !in_array($signalType, ['ring', 'offer', 'answer', 'ice', 'accept', 'decline', 'hangup'], true)) {
+        echo json_encode(['success' => false, 'error' => 'Invalid call signal']);
+        exit();
+    }
+
+    if (in_array($signalType, ['decline', 'hangup'], true)) {
+        $stmtEnd = $conn->prepare("UPDATE chat_call_signals SET status = 'ended' WHERE ((caller_id = ? AND callee_id = ?) OR (caller_id = ? AND callee_id = ?)) AND status = 'active'");
+        $stmtEnd->bind_param("iiii", $userId, $calleeId, $calleeId, $userId);
+        $stmtEnd->execute();
+    }
+
+    $stmtSig = $conn->prepare("INSERT INTO chat_call_signals (caller_id, callee_id, call_type, signal_type, payload, status, created_at) VALUES (?, ?, ?, ?, ?, 'active', NOW())");
+    $stmtSig->bind_param("iisss", $userId, $calleeId, $callType, $signalType, $payload);
+    if ($stmtSig->execute()) {
+        echo json_encode(['success' => true, 'signal_id' => (int)$stmtSig->insert_id]);
+    } else {
+        echo json_encode(['success' => false, 'error' => 'Failed to send signal']);
+    }
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: WEBRTC CALL SIGNALING (POLL)
+// ─────────────────────────────────────────────
+if ($action === 'call_poll') {
+    $afterId = isset($_GET['after_id']) ? (int)$_GET['after_id'] : 0;
+    $stmtPoll = $conn->prepare("
+        SELECT s.id, s.caller_id, s.callee_id, s.call_type, s.signal_type, s.payload, s.status, s.created_at,
+               u.full_name AS caller_name, u.avatar AS caller_avatar, u.profile_picture AS caller_picture
+        FROM chat_call_signals s
+        JOIN users u ON s.caller_id = u.id
+        WHERE s.callee_id = ? AND s.id > ? AND s.created_at >= DATE_SUB(NOW(), INTERVAL 90 SECOND)
+        ORDER BY s.id ASC
+    ");
+    $stmtPoll->bind_param("ii", $userId, $afterId);
+    $stmtPoll->execute();
+    $res = $stmtPoll->get_result();
+
+    $signals = [];
+    $lastId = $afterId;
+    while ($row = $res->fetch_assoc()) {
+        $sid = (int)$row['id'];
+        if ($sid > $lastId) $lastId = $sid;
+        $signals[] = [
+            'id'             => $sid,
+            'caller_id'      => (int)$row['caller_id'],
+            'caller_name'    => $row['caller_name'],
+            'caller_avatar'  => $row['caller_avatar'] ?: '⚽',
+            'caller_picture' => resolvePicUrl($row['caller_picture']),
+            'call_type'      => $row['call_type'],
+            'signal_type'    => $row['signal_type'],
+            'payload'        => $row['payload'],
+            'status'         => $row['status'],
+        ];
+    }
+
+    echo json_encode(['success' => true, 'signals' => $signals, 'last_id' => $lastId]);
     exit();
 }
 
