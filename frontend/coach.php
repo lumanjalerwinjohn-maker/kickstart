@@ -42,10 +42,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_player_direct'
     }
 }
 
+// Handle Player Tier Unlock Request (Approve / Reject)
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_level_request']) && $conn) {
+    $reqId = (int)($_POST['request_id'] ?? 0);
+    $decision = ($_POST['decision'] ?? '') === 'approved' ? 'approved' : (($_POST['decision'] ?? '') === 'rejected' ? 'rejected' : '');
+    $coachNote = trim($_POST['coach_feedback'] ?? '');
+
+    if ($reqId > 0 && $decision !== '') {
+        $stmtChkReq = $conn->prepare("SELECT id, user_id, requested_level FROM level_requests WHERE id = ? AND status = 'pending' LIMIT 1");
+        if ($stmtChkReq) {
+            $stmtChkReq->bind_param("i", $reqId);
+            $stmtChkReq->execute();
+            $reqRow = $stmtChkReq->get_result()->fetch_assoc();
+            if ($reqRow) {
+                $stmtUpdReq = $conn->prepare("UPDATE level_requests SET status = ?, coach_feedback = ?, reviewed_by = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ?");
+                if ($stmtUpdReq) {
+                    $stmtUpdReq->bind_param("ssii", $decision, $coachNote, $coachId, $reqId);
+                    $stmtUpdReq->execute();
+                }
+                if ($decision === 'approved') {
+                    $targetTier = $reqRow['requested_level'];
+                    $targetUserId = (int)$reqRow['user_id'];
+                    $stmtUnlock = $conn->prepare("UPDATE users SET unlocked_tier = ?, level_name = ? WHERE id = ?");
+                    if ($stmtUnlock) {
+                        $stmtUnlock->bind_param("ssi", $targetTier, $targetTier, $targetUserId);
+                        $stmtUnlock->execute();
+                    }
+                    $notice = "Player tier request approved! Unlocked " . htmlspecialchars($targetTier) . " tier.";
+                } else {
+                    $notice = "Player tier request rejected.";
+                }
+            }
+        }
+    }
+}
+
 // Total Lessons in Database
 $totalLessonsCount = 18;
 $players = [];
 $playerProgressMap = [];
+$pendingLevelRequests = [];
 $pendingActivityProofs = [];
 
 if ($conn) {
@@ -84,6 +120,14 @@ if ($conn) {
                                WHERE s.status = 'pending'
                                ORDER BY s.created_at ASC");
     if ($proofRes) $pendingActivityProofs = $proofRes->fetch_all(MYSQLI_ASSOC);
+
+    $reqRes = @$conn->query("SELECT lr.id, lr.user_id, lr.requested_level, lr.player_note, lr.created_at,
+                                    u.full_name, u.username, u.position, u.xp, u.unlocked_tier
+                             FROM level_requests lr
+                             JOIN users u ON u.id = lr.user_id
+                             WHERE lr.status = 'pending'
+                             ORDER BY lr.created_at ASC");
+    if ($reqRes) $pendingLevelRequests = $reqRes->fetch_all(MYSQLI_ASSOC);
 }
 
 // Cloud Firestore Fallback if MySQL is unavailable
@@ -358,6 +402,52 @@ include __DIR__ . '/sidebar.php';
             </div>
 
             <!-- Pending lesson and drill video proofs -->
+            <!-- Player Tier Unlock Requests Section -->
+            <div class="section-header" id="pending-requests-section" style="margin-top:22px;">
+                <div>
+                    <h2>Player Tier Requests (<?= count($pendingLevelRequests) ?>)</h2>
+                    <p style="font-size:13px;color:var(--text-muted);margin-top:2px;">Players who reached the required XP and requested coach approval to unlock their next difficulty tier.</p>
+                </div>
+            </div>
+            <?php if ($pendingLevelRequests): ?>
+                <?php foreach ($pendingLevelRequests as $lr): ?>
+                <article class="proof-review-card" style="grid-template-columns:1fr;">
+                    <div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+                            <div>
+                                <div style="font-size:16px;font-weight:800;color:#fff;">
+                                    <?= htmlspecialchars($lr['full_name'] ?: $lr['username']) ?>
+                                    <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);">(@<?= htmlspecialchars($lr['username']) ?> &bull; <?= htmlspecialchars($lr['position'] ?: 'Player') ?>)</span>
+                                </div>
+                                <div style="font-size:12.5px;color:var(--text-muted);margin-top:3px;">
+                                    Current Tier: <strong style="color:#fff;"><?= htmlspecialchars($lr['unlocked_tier'] ?: 'Easy') ?></strong>
+                                    &rarr; Requested: <strong style="color:var(--gold);"><?= htmlspecialchars($lr['requested_level']) ?></strong>
+                                    &bull; ⭐ <?= (int)$lr['xp'] ?> XP
+                                    &bull; <?= htmlspecialchars((string)$lr['created_at']) ?>
+                                </div>
+                            </div>
+                        </div>
+                        <?php if (!empty($lr['player_note'])): ?>
+                            <p style="font-size:13px;color:var(--text-light);background:rgba(255,255,255,.05);padding:10px 12px;border-radius:10px;margin-bottom:12px;">
+                                Player note: <?= nl2br(htmlspecialchars($lr['player_note'])) ?>
+                            </p>
+                        <?php endif; ?>
+                        <form method="POST" action="coach.php#pending-requests-section" style="display:grid;gap:10px;">
+                            <input type="hidden" name="review_level_request" value="1">
+                            <input type="hidden" name="request_id" value="<?= (int)$lr['id'] ?>">
+                            <input type="text" name="coach_feedback" maxlength="500" placeholder="Optional coaching note..." style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;background:rgba(255,255,255,0.06);color:#fff;border:1px solid rgba(255,255,255,.15);">
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <button class="btn-approve" type="submit" name="decision" value="approved">✓ Approve &amp; Unlock <?= htmlspecialchars($lr['requested_level']) ?></button>
+                                <button class="btn-reject" type="submit" name="decision" value="rejected">✕ Reject Request</button>
+                            </div>
+                        </form>
+                    </div>
+                </article>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <div style="background:rgba(26,8,16,.55);border:1px solid var(--border);border-radius:14px;padding:18px;color:var(--text-muted);font-size:13px;margin-bottom:18px;">No player tier unlock requests are waiting for review.</div>
+            <?php endif; ?>
+
             <div class="section-header" id="activity-proof-review-section" style="margin-top:22px;">
                 <div>
                     <h2>Training Video Reviews (<?= count($pendingActivityProofs) ?>)</h2>
