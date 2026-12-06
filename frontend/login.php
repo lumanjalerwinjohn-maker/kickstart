@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($identifier === '' || $password === '') {
             $error = 'Please enter your username/email and password.';
         } elseif (!$conn) {
-            $error = 'Database connection is unavailable. If you just updated php.ini, please Stop and Start Apache in XAMPP.';
+            $error = kickstartDatabaseUnavailableMessage($isRailwayRuntime);
         } else {
             $user = null;
             $stmt = @$conn->prepare(
@@ -115,6 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $allowedPositions = ['Striker', 'Midfielder', 'Defender', 'Goalkeeper'];
+        $heightCm = ($role === 'player' && isset($_POST['height_cm']) && $_POST['height_cm'] !== '') ? round((float)$_POST['height_cm'], 2) : null;
+        $weightKg = ($role === 'player' && isset($_POST['weight_kg']) && $_POST['weight_kg'] !== '') ? round((float)$_POST['weight_kg'], 2) : null;
+        $bmiVal = null;
+        if ($role === 'player' && $heightCm !== null && $weightKg !== null && $heightCm >= 80 && $heightCm <= 250 && $weightKg >= 20 && $weightKg <= 250) {
+            $heightM = $heightCm / 100.0;
+            $bmiVal = round($weightKg / ($heightM * $heightM), 1);
+        }
 
         if ($email === '' || $password === '' || $fullName === '') {
             $error = 'Please complete all required fields.';
@@ -126,6 +133,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Password must contain at least 8 characters.';
         } elseif (!in_array($position, $allowedPositions, true)) {
             $error = 'Please select a valid playing position.';
+        } elseif ($role === 'player' && $bmiVal === null) {
+            $error = 'Please enter a valid Height (80–250 cm) and Weight (20–250 kg) for your player BMI.';
         } else {
             $exists = false;
             if ($conn) {
@@ -153,13 +162,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $newId = null;
 
                 if ($conn) {
+                    if ($conn instanceof PgMysqliCompat) {
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS height_cm NUMERIC(5,2) DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5,2) DEFAULT NULL");
+                        @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS bmi NUMERIC(4,1) DEFAULT NULL");
+                    } else {
+                        foreach ([
+                            "height_cm DECIMAL(5,2) DEFAULT NULL",
+                            "weight_kg DECIMAL(5,2) DEFAULT NULL",
+                            "bmi DECIMAL(4,1) DEFAULT NULL",
+                        ] as $colDef) {
+                            $colName = explode(' ', $colDef)[0];
+                            $chkCol = @$conn->query("SHOW COLUMNS FROM users LIKE '$colName'");
+                            if ($chkCol && $chkCol->num_rows == 0) {
+                                @$conn->query("ALTER TABLE users ADD COLUMN $colDef");
+                            }
+                        }
+                    }
                     $stmt = @$conn->prepare(
                         "INSERT INTO users
-                         (full_name, username, email, password, position, avatar, role, level_name)
-                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+                         (full_name, username, email, password, position, avatar, role, level_name, height_cm, weight_kg, bmi)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
                     );
                     if ($stmt) {
-                        $stmt->bind_param('ssssssss', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level);
+                        $stmt->bind_param('ssssssssddd', $displayName, $username, $email, $hashedPassword, $position, $initial, $role, $level, $heightCm, $weightKg, $bmiVal);
                         if ($stmt->execute()) {
                             $newId = $conn->insert_id;
                             $registered = true;
@@ -1914,7 +1940,7 @@ body.is-signup .divider-row {
                         </div>
                         <div class="pill-body">
                             <span class="pill-label">Account Type</span>
-                            <select name="role" required>
+                            <select name="role" id="signupRoleSelect" required>
                                 <option value="player" selected>Player</option>
                                 <option value="coach">Coach / Trainer</option>
                             </select>
@@ -1922,6 +1948,43 @@ body.is-signup .divider-row {
                         <div class="pill-chevron">
                             <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Player Body Mass Index (BMI) -->
+                <div id="playerBmiGroup" class="bmi-signup-group">
+                    <div class="bmi-signup-grid">
+                        <div class="input-group" style="margin-bottom:0;">
+                            <div class="pill-input">
+                                <div class="pill-icon">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2v20M8 6h4M8 10h2M8 14h4M8 18h2"/></svg>
+                                </div>
+                                <div class="pill-body">
+                                    <span class="pill-label">Height (cm)</span>
+                                    <input type="number" id="signupHeightCm" name="height_cm" min="80" max="250" step="0.1"
+                                           value="<?= htmlspecialchars($_POST['height_cm'] ?? '') ?>"
+                                           placeholder="e.g. 170" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;">
+                            <div class="pill-input">
+                                <div class="pill-icon">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M5 21h14l-1.5-10h-11z"/></svg>
+                                </div>
+                                <div class="pill-body">
+                                    <span class="pill-label">Weight (kg)</span>
+                                    <input type="number" id="signupWeightKg" name="weight_kg" min="20" max="250" step="0.1"
+                                           value="<?= htmlspecialchars($_POST['weight_kg'] ?? '') ?>"
+                                           placeholder="e.g. 62" required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bmi-preview-bar" id="signupBmiPreview">
+                        <span class="bmi-preview-title">Player BMI</span>
+                        <span class="bmi-preview-value" id="signupBmiValue">--.-</span>
+                        <span class="bmi-preview-badge" id="signupBmiBadge">Enter height &amp; weight</span>
                     </div>
                 </div>
 
@@ -2390,8 +2453,108 @@ window.startKickstartOAuth = function (provider, mode, button) {
     tokenClient.requestAccessToken({ prompt: 'select_account' });
     return false;
 };
+
+// Player BMI live calculator & role toggle on Sign Up
+(function initSignupBmi() {
+    const roleSelect = document.getElementById('signupRoleSelect');
+    const bmiGroup = document.getElementById('playerBmiGroup');
+    const heightInput = document.getElementById('signupHeightCm');
+    const weightInput = document.getElementById('signupWeightKg');
+    const bmiValueEl = document.getElementById('signupBmiValue');
+    const bmiBadgeEl = document.getElementById('signupBmiBadge');
+    if (!roleSelect || !bmiGroup || !heightInput || !weightInput) return;
+
+    function updateBmiPreview() {
+        const h = parseFloat(heightInput.value);
+        const w = parseFloat(weightInput.value);
+        if (!Number.isFinite(h) || !Number.isFinite(w) || h < 80 || h > 250 || w < 20 || w > 250) {
+            bmiValueEl.textContent = '--.-';
+            bmiBadgeEl.textContent = 'Enter height & weight';
+            bmiBadgeEl.className = 'bmi-preview-badge';
+            return;
+        }
+        const hm = h / 100;
+        const bmi = w / (hm * hm);
+        bmiValueEl.textContent = bmi.toFixed(1);
+        let label = 'Normal';
+        let cls = 'bmi-normal';
+        if (bmi < 18.5) {
+            label = 'Underweight';
+            cls = 'bmi-under';
+        } else if (bmi < 25) {
+            label = 'Normal';
+            cls = 'bmi-normal';
+        } else if (bmi < 30) {
+            label = 'Overweight';
+            cls = 'bmi-over';
+        } else {
+            label = 'Obese';
+            cls = 'bmi-obese';
+        }
+        bmiBadgeEl.textContent = label;
+        bmiBadgeEl.className = 'bmi-preview-badge ' + cls;
+    }
+
+    function togglePlayerBmi() {
+        const isPlayer = roleSelect.value === 'player';
+        bmiGroup.style.display = isPlayer ? 'block' : 'none';
+        heightInput.required = isPlayer;
+        weightInput.required = isPlayer;
+    }
+
+    roleSelect.addEventListener('change', togglePlayerBmi);
+    heightInput.addEventListener('input', updateBmiPreview);
+    weightInput.addEventListener('input', updateBmiPreview);
+    togglePlayerBmi();
+    updateBmiPreview();
+})();
 </script>
 <style>
+.bmi-signup-group {
+    margin-bottom: 14px;
+}
+.bmi-signup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.bmi-preview-bar {
+    margin-top: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+}
+.bmi-preview-title {
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+}
+.bmi-preview-value {
+    color: #f3b233;
+    font-weight: 800;
+    font-size: 14px;
+    margin-left: auto;
+}
+.bmi-preview-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.78);
+}
+.bmi-preview-badge.bmi-normal { background: rgba(45, 212, 191, 0.18); color: #2dd4bf; }
+.bmi-preview-badge.bmi-under  { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+.bmi-preview-badge.bmi-over   { background: rgba(243, 178, 51, 0.2); color: #f3b233; }
+.bmi-preview-badge.bmi-obese  { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+@media (max-width: 480px) {
+    .bmi-signup-grid { grid-template-columns: 1fr; }
+}
 .oauth-loading-dot {
     display: inline-block;
     width: 11px;

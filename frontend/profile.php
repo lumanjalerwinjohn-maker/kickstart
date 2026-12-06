@@ -13,7 +13,7 @@ if ($canEdit) {
     // Public profile fields only. Password, email, phone, and address stay private.
     $user = null;
     if ($conn) {
-        $stmtProfile = @$conn->prepare("SELECT id, username, full_name, position, preferred_foot, jersey_number, avatar, profile_picture, bio, age, xp, streak_days, level_name, role, unlocked_tier, created_at FROM users WHERE id = ? LIMIT 1");
+        $stmtProfile = @$conn->prepare("SELECT id, username, full_name, position, preferred_foot, jersey_number, avatar, profile_picture, bio, age, height_cm, weight_kg, bmi, xp, streak_days, level_name, role, unlocked_tier, created_at FROM users WHERE id = ? LIMIT 1");
         if ($stmtProfile) {
             $stmtProfile->bind_param("i", $viewProfileId);
             $stmtProfile->execute();
@@ -61,6 +61,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
     $jersey    = $isAdmin ? (int)($user['jersey_number'] ?? 10) : max(1, min(99, (int)($_POST['jersey_number'] ?? 10)));
     $bio       = trim($_POST['bio'] ?? '');
     $age       = !empty($_POST['age']) ? max(6, min(99, (int)$_POST['age'])) : null;
+    $heightCm  = (!$isAdmin && !$isCoach && isset($_POST['height_cm']) && $_POST['height_cm'] !== '') ? round(max(80, min(250, (float)$_POST['height_cm'])), 2) : ($user['height_cm'] ?? null);
+    $weightKg  = (!$isAdmin && !$isCoach && isset($_POST['weight_kg']) && $_POST['weight_kg'] !== '') ? round(max(20, min(250, (float)$_POST['weight_kg'])), 2) : ($user['weight_kg'] ?? null);
+    $bmiVal    = ($heightCm !== null && $weightKg !== null && (float)$heightCm > 0) ? round((float)$weightKg / (((float)$heightCm / 100.0) * ((float)$heightCm / 100.0)), 1) : ($user['bmi'] ?? null);
     $phone     = trim($_POST['phone'] ?? '');
     $address   = trim($_POST['address'] ?? '');
 
@@ -71,9 +74,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_profile'])) {
         $updated = false;
 
         if ($conn) {
-            $stmt = @$conn->prepare("UPDATE users SET full_name = ?, position = ?, preferred_foot = ?, jersey_number = ?, avatar = ?, bio = ?, age = ?, phone = ?, address = ? WHERE id = ?");
+            if ($conn instanceof PgMysqliCompat) {
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS height_cm NUMERIC(5,2) DEFAULT NULL");
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(5,2) DEFAULT NULL");
+                @$conn->query("ALTER TABLE users ADD COLUMN IF NOT EXISTS bmi NUMERIC(4,1) DEFAULT NULL");
+            }
+            $stmt = @$conn->prepare("UPDATE users SET full_name = ?, position = ?, preferred_foot = ?, jersey_number = ?, avatar = ?, bio = ?, age = ?, height_cm = ?, weight_kg = ?, bmi = ?, phone = ?, address = ? WHERE id = ?");
             if ($stmt) {
-                $stmt->bind_param("sssississi", $fullName, $position, $foot, $jersey, $avatar, $bio, $age, $phone, $address, $userId);
+                $stmt->bind_param("sssissidddssi", $fullName, $position, $foot, $jersey, $avatar, $bio, $age, $heightCm, $weightKg, $bmiVal, $phone, $address, $userId);
                 if ($stmt->execute()) {
                     $updated = true;
                 }
@@ -711,6 +719,55 @@ include __DIR__ . '/sidebar.php';
                                 </select>
                             </div>
                         </div>
+
+                        <?php if (!$isCoach): ?>
+                        <?php
+                            $curBmi = isset($user['bmi']) && $user['bmi'] !== null ? (float)$user['bmi'] : null;
+                            $bmiCat = 'Not set';
+                            if ($curBmi !== null) {
+                                if ($curBmi < 18.5) $bmiCat = 'Underweight';
+                                elseif ($curBmi < 25) $bmiCat = 'Normal';
+                                elseif ($curBmi < 30) $bmiCat = 'Overweight';
+                                else $bmiCat = 'Obese';
+                            }
+                        ?>
+                        <div class="form-row-2">
+                            <div class="form-row">
+                                <label for="height_cm">Height (cm)</label>
+                                <input type="number" id="height_cm" name="height_cm" class="form-field" min="80" max="250" step="0.1"
+                                       value="<?= htmlspecialchars($user['height_cm'] ?? '') ?>" placeholder="e.g. 170" oninput="updateProfileBmi()">
+                            </div>
+                            <div class="form-row">
+                                <label for="weight_kg">Weight (kg)</label>
+                                <input type="number" id="weight_kg" name="weight_kg" class="form-field" min="20" max="250" step="0.1"
+                                       value="<?= htmlspecialchars($user['weight_kg'] ?? '') ?>" placeholder="e.g. 62" oninput="updateProfileBmi()">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <label>Body Mass Index (BMI)</label>
+                            <div class="form-field" id="profileBmiReadout" aria-readonly="true" style="display:flex;align-items:center;justify-content:space-between;">
+                                <span id="profileBmiVal" style="font-weight:800;color:var(--gold);"><?= $curBmi !== null ? number_format($curBmi, 1) : '--.-' ?></span>
+                                <span id="profileBmiCat" style="font-size:12px;font-weight:700;color:var(--teal);"><?= htmlspecialchars($bmiCat) ?></span>
+                            </div>
+                        </div>
+                        <script>
+                        function updateProfileBmi() {
+                            const h = parseFloat(document.getElementById('height_cm')?.value);
+                            const w = parseFloat(document.getElementById('weight_kg')?.value);
+                            const vEl = document.getElementById('profileBmiVal');
+                            const cEl = document.getElementById('profileBmiCat');
+                            if (!vEl || !cEl) return;
+                            if (!Number.isFinite(h) || !Number.isFinite(w) || h < 80 || h > 250 || w < 20 || w > 250) {
+                                vEl.textContent = '--.-';
+                                cEl.textContent = 'Enter height & weight';
+                                return;
+                            }
+                            const bmi = w / ((h / 100) * (h / 100));
+                            vEl.textContent = bmi.toFixed(1);
+                            cEl.textContent = bmi < 18.5 ? 'Underweight' : (bmi < 25 ? 'Normal' : (bmi < 30 ? 'Overweight' : 'Obese'));
+                        }
+                        </script>
+                        <?php endif; ?>
                         <?php endif; ?>
 
                         <div class="form-row-2">
@@ -774,6 +831,22 @@ include __DIR__ . '/sidebar.php';
                                 <div class="form-field" aria-readonly="true">#<?= (int)$user['jersey_number'] ?></div>
                             </div>
                         </div>
+                        <?php if (!$isCoach): ?>
+                        <div class="form-row-2">
+                            <div class="form-row">
+                                <label>Height / Weight</label>
+                                <div class="form-field" aria-readonly="true">
+                                    <?= (!empty($user['height_cm']) && !empty($user['weight_kg'])) ? htmlspecialchars($user['height_cm']) . ' cm / ' . htmlspecialchars($user['weight_kg']) . ' kg' : 'Not set' ?>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <label>Player BMI</label>
+                                <div class="form-field" aria-readonly="true">
+                                    <?= !empty($user['bmi']) ? number_format((float)$user['bmi'], 1) : 'Not set' ?>
+                                </div>
+                            </div>
+                        </div>
+                        <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if ($canEdit && $user['role'] !== 'coach' && $user['role'] !== 'admin'): ?>

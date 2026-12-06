@@ -311,5 +311,631 @@ if ($currentUserId > 0 && isset($conn)) {
 
 </aside>
 
+<?php if (($activeNav ?? '') !== 'chat'): ?>
+<!-- Floating Kickstart Chatbox Widget -->
+<style>
+.ks-float-chat-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1200;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(243, 178, 51, 0.55);
+    background: linear-gradient(135deg, #681333 0%, #3d091d 100%);
+    color: #f3b233;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 18px rgba(243, 178, 51, 0.22);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.ks-float-chat-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(243, 178, 51, 0.35);
+}
+.ks-float-chat-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #16060d;
+}
+.ks-float-chat-box {
+    position: fixed;
+    right: 20px;
+    bottom: 86px;
+    z-index: 1200;
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    height: 490px;
+    max-height: calc(100vh - 110px);
+    border-radius: 18px;
+    background: rgba(24, 9, 16, 0.97);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(243, 178, 51, 0.28);
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    color: #f8fafc;
+}
+.ks-float-chat-box.open {
+    display: flex;
+    animation: ksFloatChatIn 0.18s ease-out;
+}
+@keyframes ksFloatChatIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ks-fc-header {
+    padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(104, 19, 51, 0.92), rgba(45, 7, 22, 0.95));
+    border-bottom: 1px solid rgba(243, 178, 51, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ks-fc-back {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #f3b233;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+}
+.ks-fc-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ks-fc-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(243, 178, 51, 0.85);
+}
+.ks-fc-full-link {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f3b233;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(243, 178, 51, 0.12);
+}
+.ks-fc-close {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+.ks-fc-search-wrap {
+    padding: 10px 12px 6px;
+}
+.ks-fc-search {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 12.5px;
+    outline: none;
+}
+.ks-fc-search:focus {
+    border-color: rgba(243, 178, 51, 0.55);
+}
+.ks-fc-list, .ks-fc-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px 12px;
+}
+.ks-fc-section-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(243, 178, 51, 0.75);
+    padding: 6px 6px 4px;
+}
+.ks-fc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.ks-fc-item:hover {
+    background: rgba(255, 255, 255, 0.07);
+}
+.ks-fc-avatar {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7c183d, #420b20);
+    border: 1px solid rgba(243, 178, 51, 0.4);
+    color: #f3b233;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+.ks-fc-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ks-fc-online-dot {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #2dd4bf;
+    border: 2px solid #180910;
+}
+.ks-fc-item-body {
+    flex: 1;
+    min-width: 0;
+}
+.ks-fc-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+.ks-fc-item-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ks-fc-item-time {
+    font-size: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    flex-shrink: 0;
+}
+.ks-fc-item-preview {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ks-fc-unread {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #f3b233;
+    color: #250814;
+    font-size: 10.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ks-fc-thread-wrap {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+.ks-fc-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ks-fc-msg {
+    max-width: 80%;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 12.5px;
+    line-height: 1.42;
+    word-wrap: break-word;
+}
+.ks-fc-msg.me {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #f3b233, #d99416);
+    color: #230611;
+    font-weight: 600;
+    border-bottom-right-radius: 4px;
+}
+.ks-fc-msg.them {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.09);
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom-left-radius: 4px;
+}
+.ks-fc-msg-sender {
+    font-size: 10px;
+    font-weight: 700;
+    color: #2dd4bf;
+    margin-bottom: 2px;
+}
+.ks-fc-msg-time {
+    display: block;
+    font-size: 9.5px;
+    opacity: 0.65;
+    margin-top: 3px;
+    text-align: right;
+}
+.ks-fc-input-row {
+    padding: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(15, 5, 10, 0.85);
+    display: flex;
+    gap: 8px;
+}
+.ks-fc-input {
+    flex: 1;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+    font-size: 12.5px;
+    outline: none;
+}
+.ks-fc-input:focus {
+    border-color: rgba(243, 178, 51, 0.6);
+}
+.ks-fc-send {
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #f3b233, #d99416);
+    color: #230611;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+}
+.ks-fc-empty {
+    text-align: center;
+    padding: 28px 16px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.55);
+}
+@media (max-width: 520px) {
+    .ks-float-chat-btn { right: 14px; bottom: 14px; width: 52px; height: 52px; }
+    .ks-float-chat-box { right: 12px; left: 12px; width: auto; max-width: none; bottom: 76px; height: 68vh; }
+}
+</style>
+
+<button type="button" id="ksFloatChatToggle" class="ks-float-chat-btn" aria-label="Open Team Chat" title="Team Chat">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span id="ksFloatChatBadge" class="ks-float-chat-badge" style="<?= ($unreadMsgCount ?? 0) > 0 ? '' : 'display:none;' ?>">
+        <?= ($unreadMsgCount ?? 0) > 99 ? '99+' : (int)($unreadMsgCount ?? 0) ?>
+    </span>
+</button>
+
+<div id="ksFloatChatBox" class="ks-float-chat-box" role="dialog" aria-label="Kickstart Team Chat">
+    <div class="ks-fc-header">
+        <button type="button" id="ksFcBack" class="ks-fc-back" aria-label="Back to contacts">&#8592;</button>
+        <div class="ks-fc-title">
+            <span id="ksFcTitleText">Team &amp; Coach Chat</span>
+            <span id="ksFcSubText" class="ks-fc-sub">Quick Messenger</span>
+        </div>
+        <a href="chat.php" class="ks-fc-full-link" title="Open full chat page">Full</a>
+        <button type="button" id="ksFcClose" class="ks-fc-close" aria-label="Close chat">&times;</button>
+    </div>
+
+    <div id="ksFcListView" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="ks-fc-search-wrap">
+            <input type="text" id="ksFcSearch" class="ks-fc-search" placeholder="Search players, coaches, or groups...">
+        </div>
+        <div id="ksFcList" class="ks-fc-list">
+            <div class="ks-fc-empty">Loading conversations...</div>
+        </div>
+    </div>
+
+    <div id="ksFcThreadView" class="ks-fc-thread-wrap">
+        <div id="ksFcMessages" class="ks-fc-messages"></div>
+        <form id="ksFcForm" class="ks-fc-input-row">
+            <input type="text" id="ksFcInput" class="ks-fc-input" placeholder="Type a message..." maxlength="3000" autocomplete="off">
+            <button type="submit" class="ks-fc-send">Send</button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function initFloatingChatbox() {
+    const toggleBtn = document.getElementById('ksFloatChatToggle');
+    const chatBox = document.getElementById('ksFloatChatBox');
+    const closeBtn = document.getElementById('ksFcClose');
+    const backBtn = document.getElementById('ksFcBack');
+    const badgeEl = document.getElementById('ksFloatChatBadge');
+    const titleEl = document.getElementById('ksFcTitleText');
+    const subEl = document.getElementById('ksFcSubText');
+    const listView = document.getElementById('ksFcListView');
+    const threadView = document.getElementById('ksFcThreadView');
+    const searchInput = document.getElementById('ksFcSearch');
+    const listEl = document.getElementById('ksFcList');
+    const messagesEl = document.getElementById('ksFcMessages');
+    const formEl = document.getElementById('ksFcForm');
+    const msgInput = document.getElementById('ksFcInput');
+    if (!toggleBtn || !chatBox) return;
+
+    let isOpen = false;
+    let allContacts = [];
+    let allGroups = [];
+    let activeTarget = null; // { id, name, sub, isGroup }
+    let lastMsgId = 0;
+    let pollTimer = null;
+
+    function escHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function fixPic(pic) {
+        if (!pic) return '';
+        if (pic.startsWith('http') || pic.startsWith('/') || pic.startsWith('../')) return pic;
+        return '../' + pic;
+    }
+
+    function updateBadge(cnt) {
+        const n = parseInt(cnt || 0, 10);
+        if (n > 0) {
+            badgeEl.textContent = n > 99 ? '99+' : String(n);
+            badgeEl.style.display = 'inline-flex';
+        } else {
+            badgeEl.style.display = 'none';
+        }
+    }
+
+    async function refreshUnread() {
+        try {
+            const res = await fetch('../backend/chat_api.php?action=unread_count');
+            const data = await res.json();
+            if (data && data.success) updateBadge(data.unread_count);
+        } catch (e) {}
+    }
+
+    async function loadContacts() {
+        try {
+            const res = await fetch('../backend/chat_api.php?action=contacts');
+            const data = await res.json();
+            if (!data || !data.success) {
+                listEl.innerHTML = '<div class="ks-fc-empty">Could not load contacts.</div>';
+                return;
+            }
+            allContacts = data.contacts || [];
+            allGroups = data.groups || [];
+            renderList();
+        } catch (e) {
+            listEl.innerHTML = '<div class="ks-fc-empty">Network error loading chat.</div>';
+        }
+    }
+
+    function renderList() {
+        const q = (searchInput.value || '').trim().toLowerCase();
+        const groups = allGroups.filter(g => !q || g.name.toLowerCase().includes(q));
+        const contacts = allContacts.filter(c => !q || c.name.toLowerCase().includes(q) || (c.role || '').toLowerCase().includes(q));
+
+        let html = '';
+        if (groups.length > 0) {
+            html += '<div class="ks-fc-section-label">Group Chats</div>';
+            groups.forEach(g => {
+                html += `
+                <div class="ks-fc-item" data-type="group" data-id="${g.id}" data-name="${escHtml(g.name)}" data-sub="${g.member_count} members">
+                    <div class="ks-fc-avatar">${escHtml(g.avatar_emoji || '⚽')}</div>
+                    <div class="ks-fc-item-body">
+                        <div class="ks-fc-item-top">
+                            <span class="ks-fc-item-name">${escHtml(g.name)}</span>
+                            <span class="ks-fc-item-time">${escHtml(g.last_time || '')}</span>
+                        </div>
+                        <div class="ks-fc-item-preview">${escHtml(g.last_message || 'No messages yet')}</div>
+                    </div>
+                </div>`;
+            });
+        }
+
+        html += '<div class="ks-fc-section-label">Direct Messages</div>';
+        if (contacts.length === 0) {
+            html += '<div class="ks-fc-empty">No matching contacts.</div>';
+        } else {
+            contacts.forEach(c => {
+                const pic = fixPic(c.picture);
+                const avatarHtml = pic
+                    ? `<img src="${escHtml(pic)}" alt="">`
+                    : escHtml(c.avatar || c.name.charAt(0).toUpperCase());
+                const roleLabel = c.role ? (c.role.charAt(0).toUpperCase() + c.role.slice(1)) : 'Player';
+                const preview = c.last_message ? ((c.last_is_me ? 'You: ' : '') + c.last_message) : `${roleLabel} • Start chatting`;
+                html += `
+                <div class="ks-fc-item" data-type="dm" data-id="${c.id}" data-name="${escHtml(c.name)}" data-sub="${escHtml(roleLabel)}">
+                    <div class="ks-fc-avatar">
+                        ${avatarHtml}
+                        ${c.is_online ? '<span class="ks-fc-online-dot"></span>' : ''}
+                    </div>
+                    <div class="ks-fc-item-body">
+                        <div class="ks-fc-item-top">
+                            <span class="ks-fc-item-name">${escHtml(c.name)}</span>
+                            <span class="ks-fc-item-time">${escHtml(c.last_time || '')}</span>
+                        </div>
+                        <div class="ks-fc-item-preview">${escHtml(preview)}</div>
+                    </div>
+                    ${c.unread > 0 ? `<span class="ks-fc-unread">${c.unread}</span>` : ''}
+                </div>`;
+            });
+        }
+        listEl.innerHTML = html;
+
+        listEl.querySelectorAll('.ks-fc-item').forEach(item => {
+            item.addEventListener('click', () => {
+                openThread({
+                    id: parseInt(item.dataset.id, 10),
+                    name: item.dataset.name,
+                    sub: item.dataset.sub,
+                    isGroup: item.dataset.type === 'group'
+                });
+            });
+        });
+    }
+
+    function appendMessages(msgs, reset) {
+        if (reset) {
+            messagesEl.innerHTML = '';
+            lastMsgId = 0;
+        }
+        if (reset && (!msgs || msgs.length === 0)) {
+            messagesEl.innerHTML = '<div class="ks-fc-empty">Say hello to start the conversation!</div>';
+            return;
+        }
+        if (!msgs || msgs.length === 0) return;
+        const emptyEl = messagesEl.querySelector('.ks-fc-empty');
+        if (emptyEl) emptyEl.remove();
+
+        msgs.forEach(m => {
+            if (m.id <= lastMsgId) return;
+            lastMsgId = m.id;
+            const div = document.createElement('div');
+            div.className = 'ks-fc-msg ' + (m.is_me ? 'me' : 'them');
+            let inner = '';
+            if (activeTarget && activeTarget.isGroup && !m.is_me && m.sender_name) {
+                inner += `<div class="ks-fc-msg-sender">${escHtml(m.sender_name)}</div>`;
+            }
+            inner += `${escHtml(m.message).replace(/\n/g, '<br>')}<span class="ks-fc-msg-time">${escHtml(m.time || '')}</span>`;
+            div.innerHTML = inner;
+            messagesEl.appendChild(div);
+        });
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function fetchMessages(reset) {
+        if (!activeTarget) return;
+        const afterParam = reset ? 0 : lastMsgId;
+        const url = activeTarget.isGroup
+            ? `../backend/chat_api.php?action=group_fetch&group_id=${activeTarget.id}&after_id=${afterParam}`
+            : `../backend/chat_api.php?action=fetch&with_id=${activeTarget.id}&after_id=${afterParam}`;
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            if (data && data.success) {
+                appendMessages(data.messages || [], reset);
+                if (!activeTarget.isGroup) refreshUnread();
+            }
+        } catch (e) {}
+    }
+
+    function openThread(target) {
+        activeTarget = target;
+        titleEl.textContent = target.name;
+        subEl.textContent = target.sub || 'Chat';
+        backBtn.style.display = 'inline-flex';
+        listView.style.display = 'none';
+        threadView.style.display = 'flex';
+        messagesEl.innerHTML = '<div class="ks-fc-empty">Loading messages...</div>';
+        fetchMessages(true);
+        msgInput.focus();
+    }
+
+    function showListView() {
+        activeTarget = null;
+        titleEl.textContent = 'Team & Coach Chat';
+        subEl.textContent = 'Quick Messenger';
+        backBtn.style.display = 'none';
+        threadView.style.display = 'none';
+        listView.style.display = 'flex';
+        loadContacts();
+    }
+
+    function setOpen(open) {
+        isOpen = open;
+        chatBox.classList.toggle('open', open);
+        if (open) {
+            if (activeTarget) {
+                fetchMessages(false);
+            } else {
+                loadContacts();
+            }
+            if (!pollTimer) {
+                pollTimer = setInterval(() => {
+                    if (!isOpen) return;
+                    if (activeTarget) fetchMessages(false);
+                    else loadContacts();
+                }, 4000);
+            }
+        }
+    }
+
+    toggleBtn.addEventListener('click', () => setOpen(!isOpen));
+    closeBtn.addEventListener('click', () => setOpen(false));
+    backBtn.addEventListener('click', showListView);
+    searchInput.addEventListener('input', renderList);
+
+    formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!activeTarget) return;
+        const text = msgInput.value.trim();
+        if (!text) return;
+        msgInput.value = '';
+        const payload = activeTarget.isGroup
+            ? { action: 'group_send', group_id: activeTarget.id, message: text }
+            : { action: 'send', receiver_id: activeTarget.id, message: text };
+        try {
+            const res = await fetch('../backend/chat_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data && data.success) {
+                if (data.message && typeof data.message === 'object') {
+                    appendMessages([data.message], false);
+                } else {
+                    fetchMessages(false);
+                }
+            }
+        } catch (err) {}
+    });
+
+    setInterval(refreshUnread, 15000);
+})();
+</script>
+<?php endif; ?>
+
 <!-- Core Standalone Kickstart JavaScript -->
 <script src="script.js"></script>
