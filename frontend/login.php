@@ -144,6 +144,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Please indicate whether you have any medical condition or illness.';
         } elseif ($role === 'player' && $hasMedical === 'yes' && $medicalNotes === '') {
             $error = 'Please specify your medical condition or illness.';
+        } elseif (empty($_POST['privacy_consent'])) {
+            $error = 'Please agree to the Data Privacy Policy (RA 10173) to sign up.';
         } else {
             $exists = false;
             if ($conn) {
@@ -2033,6 +2035,19 @@ body.is-signup .divider-row {
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <div class="options-line" style="margin: 12px 0 6px; align-items: flex-start;">
+                    <label class="custom-checkbox-wrap" style="align-items: flex-start; line-height: 1.4; font-size: 11.5px;">
+                        <input type="checkbox" name="privacy_consent" id="privacyConsent" value="1" <?= !empty($_POST['privacy_consent']) ? 'checked' : '' ?> required>
+                        <span class="custom-box" style="margin-top: 2px; flex-shrink: 0;">
+                            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        </span>
+                        <span>
+                            I agree to the <a href="privacy.php" target="_blank" style="color: var(--neon-green); text-decoration: underline;">Data Privacy Policy</a>
+                            and consent to the collection of my personal and health/medical information in accordance with RA 10173 (Data Privacy Act of 2012).
+                        </span>
+                    </label>
                 </div>
 
                 <!-- Sign Up Submit Button -->
