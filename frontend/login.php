@@ -1574,12 +1574,12 @@ body:not(.is-signup) .divider-row {
     margin: 9px 0;
 }
 body:not(.is-signup) .btn-google-pill {
-    min-height: 40px;
-    margin-bottom: 7px;
+    min-height: 46px;
+    margin-bottom: 10px;
 }
 body:not(.is-signup) .btn-google-pill .g-circle {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
 }
 body:not(.is-signup) .footer-switch-text {
     margin-top: 8px;
