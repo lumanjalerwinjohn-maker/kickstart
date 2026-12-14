@@ -807,7 +807,7 @@ if ($currentUserId > 0 && isset($conn)) {
     100% { transform: translateX(calc(min(300px, 78vw) - 34px)) rotate(360deg); }
 }
 </style>
-<div id="ksGlobalLoader" class="ks-global-loader" role="status" aria-live="polite" aria-hidden="true">
+<div id="ksGlobalLoader" class="ks-global-loader active" role="status" aria-live="polite" aria-hidden="false">
     <div class="ks-gl-brand">Kick<span style="color:#f3b233;">start</span></div>
     <div class="ks-gl-pitch" aria-hidden="true">
         <div class="ks-gl-ball">
@@ -825,18 +825,60 @@ if ($currentUserId > 0 && isset($conn)) {
         </div>
         <div class="ks-gl-line"><div class="ks-gl-fill"></div></div>
     </div>
-    <div id="ksGlobalLoaderText" class="ks-gl-text">Loading...</div>
+    <div id="ksGlobalLoaderText" class="ks-gl-text">Preparing your pitch...</div>
 </div>
+<script>
+// Smoothly fade out the unique refresh animation once page is ready
+(function () {
+    function dismissRefreshSplash() {
+        var el = document.getElementById('ksGlobalLoader');
+        if (!el) return;
+        setTimeout(function () {
+            el.classList.remove('active');
+            el.setAttribute('aria-hidden', 'true');
+        }, 420);
+    }
+    if (document.readyState === 'complete') dismissRefreshSplash();
+    else window.addEventListener('load', dismissRefreshSplash);
+})();
+</script>
 
 <!-- Core Standalone Kickstart JavaScript -->
 <script src="script.js"></script>
 <script>
-(function initLeaveOrOfflineLogout() {
-    let leftApp = false;
+(function initAwayOneMinuteLogout() {
+    const AWAY_LIMIT_MS = 60 * 1000; // 1 minute or more away from browser
+    const STORAGE_KEY = 'ks_away_since_' + <?= (int)$currentUserId ?>;
     let pickingFile = false;
     let navigatingInside = false;
+    let redirecting = false;
 
-    // Do not trigger when clicking internal links/forms or opening file pickers
+    function forceTimeoutLogout() {
+        if (redirecting) return;
+        redirecting = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        if (window.ksShowLoader) window.ksShowLoader('Returning to login...');
+        window.location.replace('logout.php?timeout=1');
+    }
+
+    function checkAwayElapsed() {
+        if (document.hidden) return;
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                const awaySince = parseInt(raw, 10);
+                if (awaySince > 0 && (Date.now() - awaySince) >= AWAY_LIMIT_MS) {
+                    forceTimeoutLogout();
+                    return;
+                }
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        } catch (e) {}
+    }
+
+    // Check immediately on load/refresh in case user returned after >= 1 min away
+    checkAwayElapsed();
+
     document.addEventListener('click', function (e) {
         const fileInp = e.target.closest('input[type="file"]');
         if (fileInp || e.target.id === 'ksFcAttachBtn' || (e.target.closest && e.target.closest('#ksFcAttachBtn'))) {
@@ -847,12 +889,14 @@ if ($currentUserId > 0 && isset($conn)) {
         const link = e.target.closest('a[href]');
         if (link && link.origin === window.location.origin) {
             navigatingInside = true;
+            try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
             setTimeout(function () { navigatingInside = false; }, 4000);
         }
     }, true);
 
     document.addEventListener('submit', function () {
         navigatingInside = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
         setTimeout(function () { navigatingInside = false; }, 6000);
     }, true);
 
@@ -860,32 +904,18 @@ if ($currentUserId > 0 && isset($conn)) {
         if (pickingFile) {
             setTimeout(function () { pickingFile = false; }, 800);
         }
+        checkAwayElapsed();
     });
-
-    function endSessionNow() {
-        try {
-            if (navigator.sendBeacon) {
-                navigator.sendBeacon('logout.php?quiet=1');
-            } else {
-                fetch('logout.php?quiet=1', { method: 'POST', keepalive: true });
-            }
-        } catch (e) {}
-    }
 
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
             if (pickingFile || navigatingInside) return;
-            leftApp = true;
-            endSessionNow();
-        } else if (leftApp) {
-            window.location.replace('login.php?msg=offline');
+            try { localStorage.setItem(STORAGE_KEY, String(Date.now())); } catch (e) {}
+        } else {
+            checkAwayElapsed();
         }
     });
 
-    window.addEventListener('offline', function () {
-        leftApp = true;
-        endSessionNow();
-        window.location.replace('login.php?msg=offline');
-    });
+    window.addEventListener('pageshow', checkAwayElapsed);
 })();
 </script>
