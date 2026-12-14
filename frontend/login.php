@@ -492,13 +492,12 @@ body.is-signup .bg-video {
     z-index: 3;
     display: flex;
     flex-direction: column;
-    width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
     align-items: center;
     justify-content: center;
-    padding: 24px 20px;
-    max-width: 460px;
+    padding: 30px 20px;
+    max-width: 490px;
     margin: 0 auto;
 }
 
@@ -506,12 +505,11 @@ body.is-signup .bg-video {
    CENTERED LOGO HEADER
 ========================================================= */
 .brand-header-center {
-    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
 }
 
 .brand-row {
@@ -572,15 +570,15 @@ body.is-signup .bg-video {
    CURSIVE TAGLINE ON TOP OF CARD
 ========================================================= */
 .cursive-top-tag {
-    align-self: center;
+    align-self: flex-end;
     font-family: 'Caveat', cursive;
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 700;
     color: #ffffff;
-    text-align: center;
+    text-align: right;
     line-height: 1.1;
     margin-bottom: 8px;
-    margin-right: 0;
+    margin-right: 6px;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8);
     transition: opacity 0.35s ease, transform 0.35s ease;
 }
@@ -589,7 +587,8 @@ body.is-signup .bg-video {
     display: block;
     width: 95px;
     height: 7px;
-    margin: 2px auto 0;
+    margin-left: auto;
+    margin-top: 2px;
 }
 
 /* =========================================================
@@ -1531,156 +1530,10 @@ body.is-signup .bg-video {
 }
 
 /* =========================================================
-   NON-SCROLLABLE LOGIN VIEW & COMPACT SIGN UP VIEW
+   COMPACT SIGN UP VIEW
 ========================================================= */
-html:not(.is-signup),
-body:not(.is-signup) {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
-    overscroll-behavior: none;
-    touch-action: manipulation;
-}
-body:not(.is-signup) .page-container {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 100dvh;
-    max-height: 100dvh;
-    padding: clamp(6px, 1.5vh, 18px) clamp(12px, 3vw, 20px);
-    justify-content: center;
-    overflow: hidden;
-}
-body:not(.is-signup) .brand-header-center {
-    margin-bottom: clamp(4px, 1vh, 12px);
-}
-body:not(.is-signup) .cursive-top-tag {
-    font-size: clamp(17px, 2.4vh, 23px);
-    margin-bottom: clamp(4px, 0.8vh, 8px);
-}
-body:not(.is-signup) .glass-card {
-    padding: clamp(12px, 2vh, 22px) clamp(14px, 4vw, 26px);
-}
-body:not(.is-signup) .signin-card-header {
-    margin-bottom: clamp(4px, 1vh, 10px);
-}
-body:not(.is-signup) .signin-card-header h2 {
-    font-size: clamp(19px, 2.6vh, 25px);
-}
-body:not(.is-signup) .alert-box {
-    padding: 7px 12px;
-    margin-bottom: 6px;
-    font-size: 12px;
-}
-body:not(.is-signup) .input-group {
-    margin-bottom: clamp(5px, 0.9vh, 10px);
-}
-body:not(.is-signup) .pill-input {
-    min-height: clamp(38px, 5vh, 46px);
-}
-body:not(.is-signup) .options-line {
-    margin-bottom: clamp(6px, 1vh, 12px);
-    font-size: 12px;
-}
-body:not(.is-signup) .btn-primary-action {
-    min-height: clamp(40px, 5.2vh, 48px);
-}
-body:not(.is-signup) .divider-row {
-    margin: clamp(5px, 0.9vh, 10px) 0;
-}
-body:not(.is-signup) .btn-google-pill {
-    min-height: clamp(38px, 4.8vh, 44px);
-    margin-bottom: clamp(4px, 0.8vh, 8px);
-}
-body:not(.is-signup) .btn-google-pill .g-circle {
-    width: 26px;
-    height: 26px;
-}
-body:not(.is-signup) .footer-switch-text {
-    margin-top: clamp(4px, 0.9vh, 10px);
-}
-body:not(.is-signup) .trust-strip {
-    margin-top: clamp(4px, 1vh, 10px);
-}
-@media (max-width: 520px) {
-    body:not(.is-signup) .page-container {
-        padding: 8px 14px;
-        justify-content: center;
-    }
-    body:not(.is-signup) .brand-icon-wrap {
-        width: 36px;
-        height: 36px;
-    }
-    body:not(.is-signup) .brand-title {
-        font-size: 17px;
-    }
-    body:not(.is-signup) .brand-tagline {
-        font-size: 8.5px;
-    }
-    body:not(.is-signup) .cursive-top-tag {
-        font-size: 16px;
-        margin-bottom: 2px;
-    }
-    body:not(.is-signup) .cursive-top-tag .underline-svg {
-        width: 68px;
-        height: 5px;
-    }
-    body:not(.is-signup) .glass-card {
-        padding: 14px 16px;
-        border-radius: 20px;
-    }
-    body:not(.is-signup) .signin-card-header h2 {
-        font-size: 20px;
-    }
-    body:not(.is-signup) .signin-card-header p {
-        font-size: 11.5px;
-        margin-top: 2px;
-    }
-    body:not(.is-signup) .pill-input {
-        min-height: 42px;
-    }
-    body:not(.is-signup) .btn-primary-action {
-        min-height: 43px;
-        font-size: 14px;
-    }
-    body:not(.is-signup) .btn-google-pill {
-        min-height: 40px;
-        font-size: 13px;
-    }
-    body:not(.is-signup) .badges-container-center {
-        padding: 6px 10px;
-        gap: 8px;
-    }
-    body:not(.is-signup) .video-control-pill {
-        display: none;
-    }
-}
-@media (max-height: 380px) {
-    html:not(.is-signup),
-    body:not(.is-signup) {
-        position: static;
-        height: auto;
-        max-height: none;
-        overflow-y: auto;
-    }
-    body:not(.is-signup) .page-container {
-        height: auto;
-        max-height: none;
-        overflow: visible;
-    }
-}
-
-html.is-signup,
 body.is-signup {
-    height: auto;
-    min-height: 100dvh;
-    max-height: none;
     overflow-y: auto;
-    overflow-x: hidden;
 }
 
 body.is-signup .page-container {
