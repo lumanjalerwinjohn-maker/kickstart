@@ -2,7 +2,9 @@
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
 require_once file_exists(__DIR__ . '/../backend/activity_proof.php') ? __DIR__ . '/../backend/activity_proof.php' : __DIR__ . '/activity_proof.php';
+require_once file_exists(__DIR__ . '/../backend/program_drills.php') ? __DIR__ . '/../backend/program_drills.php' : __DIR__ . '/program_drills.php';
 ensureActivityProofSchema($conn);
+ensureProgramLessons($conn);
 
 $user = requireAuth($conn);
 $userId = (int)$user['id'];

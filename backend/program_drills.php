@@ -6,7 +6,7 @@
 function ensureProgramDrills($conn): void
 {
     if (!$conn) return;
-    $chk = @$conn->query("SELECT id FROM drills WHERE id = 201 LIMIT 1");
+    $chk = @$conn->query("SELECT id FROM drills WHERE id = 219 LIMIT 1");
     if ($chk && $chk->num_rows > 0) return;
 
     $programDrills = [
@@ -26,8 +26,10 @@ function ensureProgramDrills($conn): void
         [209, "Explosive V-Ups & Copenhagen Adductor Core", "Core Strengthening", "Hard", "16 mins", "4 sets x 12 V-Ups + 25s Copenhagen Plank/side + 16 Mountain Climbers", "Bench/Low step + Mat", "Target groin/adductors and fast-twitch core fibers essential for rapid cutting and 90-minute match durability.", "Program Target: 45s rest between sets. Keep hips lifted in a straight line on Copenhagen planks.", "yk5Gku_Ojas", "images/drill3.jpg"],
 
         // Role-Specific Programs
-        [210, "GK Set-Position, Low Scoop & Distribution", "Goalkeeper", "Easy", "16 mins", "4 sets x 10 Low Scoops + 10 W-Catch Volleys + 8 Side-Volley Throws", "1 Ball + Wall or Partner", "Exact Goalkeeper Program: Master ready stance on balls of feet, clean W-hand shape behind the ball, and fast accurate counter-attack throws.", "GK Key: Eyes level on contact, elbows tucked, and release within 2 seconds of securing the ball.", "V1s4G0v5K0Q", "images/drill1.jpg"],
-        [211, "GK Reaction Saves & Lateral Collapse Dives", "Goalkeeper", "Medium", "20 mins", "4 sets x 6 Left/Right Low Dives + 6 High-Tip Recoveries", "1 Ball + Soft Grass/Turf", "Exact Goalkeeper Program: Sharpen explosive lateral push-off, attacking the ball at a 45-degree forward angle, and rapid recovery for second-phase shots.", "GK Key: Step with the near foot toward the ball first—never dive backwards behind the goal line.", "S0STHSOPPSM", "images/drill2.jpg"],
+        [210, "GK Set-Position, Low Scoop & Distribution", "Goalkeeper", "Easy", "16 mins", "4 sets x 10 Low Scoops + 10 W-Catch Volleys + 8 Side-Volley Throws", "1 Ball + Wall or Partner", "Exact Goalkeeper Program: Master ready stance on balls of feet, clean W-hand shape behind the ball, and fast accurate counter-attack throws.", "GK Key: Eyes level on contact, elbows tucked, and release within 2 seconds of securing the ball.", "PY1oJFuM5qU", "images/drill1.jpg"],
+        [211, "GK Reaction Saves & Lateral Collapse Dives", "Goalkeeper", "Medium", "20 mins", "4 sets x 6 Left/Right Low Dives + 6 High-Tip Recoveries", "1 Ball + Soft Grass/Turf", "Exact Goalkeeper Program: Sharpen explosive lateral push-off, attacking the ball at a 45-degree forward angle, and rapid recovery for second-phase shots.", "GK Key: Step with the near foot toward the ball first—never dive backwards behind the goal line.", "SuCDYA970zk", "images/drill2.jpg"],
+        [218, "GK 1v1 Shot-Stopping & Angle Closing", "Goalkeeper", "Hard", "22 mins", "4 sets x 6 1v1 Block Smothers + 6 Close-Range Reflex Parries", "2 Cones (Goal) + 1 Ball", "Exact Goalkeeper Program: Sprint out to narrow the shooting angle, drop into a low spread-block barrier, and react cleanly to deflected close-range shots.", "GK Key: Set your feet just before the striker's plant foot lands; keep chest big and hands low-wide.", "SuCDYA970zk", "images/drill3.jpg"],
+        [219, "GK High Claims, Cross Command & Counter Kick", "Goalkeeper", "Very Hard", "24 mins", "4 sets x 8 High-Point Cross Claims + 8 Driven Side-Volley Launches", "1 Ball + Penalty Box Space", "Exact Goalkeeper Program: Command your penalty area on aerial crosses, attack the ball at its highest point with knee protection, and launch instant counterattacks.", "GK Key: Call 'KEEPER!' early and loudly, catch at peak jump height, and scan wide channels on landing.", "PY1oJFuM5qU", "images/drill1.jpg"],
 
         [212, "Defender 1v1 Jockeying & Weak-Foot Clearance", "Defender", "Easy", "16 mins", "4 sets x 8 Shadow Jockey Shuffles + 8 Weak-Foot Clearances", "4 Cones + 1 Ball", "Exact Defender Program: Perfect low side-on jockeying posture to delay attackers, force them onto their weak foot, and clear cleanly with both feet.", "Defender Key: Keep 1.5m cushion, stay on your toes, and never cross your feet while backpedaling.", "V1s4G0v5K0Q", "images/drill1.jpg"],
         [213, "Defender Recovery Sprint & Diagonal Switch", "Defender", "Medium", "20 mins", "4 sets x 6 Backpedal-to-Sprint Recoveries + 8 Driven Diagonal Switches", "4 Cones + 1 Ball", "Exact Defender Program: Train defensive line transitions from high press to recovery sprint, followed by composed 25m+ diagonal switches out of pressure.", "Defender Key: Drop hips sharply on the turn and scan over your shoulder every 3 strides.", "S0STHSOPPSM", "images/drill2.jpg"],
@@ -46,6 +48,34 @@ function ensureProgramDrills($conn): void
             if ($stmtProg) {
                 $stmtProg->bind_param("issssssssss", $pd[0], $pd[1], $pd[2], $pd[3], $pd[4], $pd[5], $pd[6], $pd[7], $pd[8], $pd[9], $pd[10]);
                 @$stmtProg->execute();
+            }
+        } elseif ($pd[2] === 'Goalkeeper') {
+            $stmtUpd = @$conn->prepare("UPDATE drills SET video_id = ? WHERE id = ?");
+            if ($stmtUpd) {
+                $stmtUpd->bind_param("si", $pd[9], $pd[0]);
+                @$stmtUpd->execute();
+            }
+        }
+    }
+}
+
+function ensureProgramLessons($conn): void
+{
+    if (!$conn) return;
+    $chk = @$conn->query("SELECT id FROM lessons WHERE id = 102 LIMIT 1");
+    if ($chk && $chk->num_rows > 0) return;
+
+    $gkLessons = [
+        [101, "Goalkeeper Catching & Set-Position Basics", "Goalkeeper", "Easy", "Learn the balanced goalkeeper ready stance, W-catch, basket catch, and low scoop mechanics with step-by-step video coaching.", "PY1oJFuM5qU"],
+        [102, "Goalkeeper Low Diving & Footwork Progression", "Goalkeeper", "Medium", "Master safe low-diving technique from seated to standing saves, pushing off the near foot and securing rebounds cleanly.", "SuCDYA970zk"],
+    ];
+    foreach ($gkLessons as $gl) {
+        $chkL = @$conn->query("SELECT id FROM lessons WHERE id = {$gl[0]} LIMIT 1");
+        if ($chkL && $chkL->num_rows == 0) {
+            $stmtL = @$conn->prepare("INSERT INTO lessons (id, title, category, difficulty, description, video_id) VALUES (?, ?, ?, ?, ?, ?)");
+            if ($stmtL) {
+                $stmtL->bind_param("isssss", $gl[0], $gl[1], $gl[2], $gl[3], $gl[4], $gl[5]);
+                @$stmtL->execute();
             }
         }
     }
