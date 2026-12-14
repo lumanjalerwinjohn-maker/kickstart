@@ -9,24 +9,24 @@ function ensureProgramDrills($conn): void
     if ($conn instanceof PgMysqliCompat) {
         @$conn->query("ALTER TABLE drills ALTER COLUMN reps TYPE VARCHAR(150)");
     }
-    $chk = @$conn->query("SELECT id FROM drills WHERE id = 219 LIMIT 1");
+    $chk = @$conn->query("SELECT id FROM drills WHERE id = 201 AND video_id = 'XxKLHd1_oVs' LIMIT 1");
     if ($chk && $chk->num_rows > 0) return;
 
     $programDrills = [
         // Endurance
-        [201, "Aerobic Pitch Tempo Intervals", "Endurance", "Easy", "20 mins", "4 sets x 3 mins run / 90s jog recovery", "2 Cones (20m shuttle) or Pitch Perimeter", "Build your 90-minute match aerobic engine. Run at a steady 65-70% pace for 3 minutes, then recover with a light 90-second jog without stopping.", "Program Target: Keep breathing rhythmic (2 steps in, 2 steps out) and stay relaxed in the shoulders.", "V1s4G0v5K0Q", "images/drill1.jpg"],
-        [202, "30-15 Football HIIT Shuttles", "Endurance", "Medium", "18 mins", "2 blocks x 8 reps (30s sprint / 15s walk)", "4 Cones at 20m apart", "High-intensity football conditioning that mirrors match sprints and recovery. Sprint shuttles for 30 seconds at 85-90% effort, walk 15 seconds, with 3 minutes rest between blocks.", "Program Target: Touch the line cleanly with your foot and accelerate out of each 180-degree turn.", "S0STHSOPPSM", "images/drill2.jpg"],
-        [203, "Box-to-Box Repeat Sprint Endurance", "Endurance", "Hard", "22 mins", "3 sets x 6 x 40m sprints (20s rest)", "2 Cones at 40m apart", "Train repeated sprint ability for late-match counterattacks and tracking back. Sprint 40m at full speed, rest 20 seconds, and repeat 6 times per set (2 mins between sets).", "Program Target: Maintain upright posture and strong arm drive even on rep 5 and 6.", "yk5Gku_Ojas", "images/drill3.jpg"],
+        [201, "Aerobic Pitch Tempo Intervals", "Endurance", "Easy", "20 mins", "4 sets x 3 mins run / 90s jog recovery", "2 Cones (20m shuttle) or Pitch Perimeter", "Build your 90-minute match aerobic engine. Run at a steady 65-70% pace for 3 minutes, then recover with a light 90-second jog without stopping.", "Program Target: Keep breathing rhythmic (2 steps in, 2 steps out) and stay relaxed in the shoulders.", "XxKLHd1_oVs", "images/drill1.jpg"],
+        [202, "30-15 Football HIIT Shuttles", "Endurance", "Medium", "18 mins", "2 blocks x 8 reps (30s sprint / 15s walk)", "4 Cones at 20m apart", "High-intensity football conditioning that mirrors match sprints and recovery. Sprint shuttles for 30 seconds at 85-90% effort, walk 15 seconds, with 3 minutes rest between blocks.", "Program Target: Touch the line cleanly with your foot and accelerate out of each 180-degree turn.", "XxKLHd1_oVs", "images/drill2.jpg"],
+        [203, "Box-to-Box Repeat Sprint Endurance", "Endurance", "Hard", "22 mins", "3 sets x 6 x 40m sprints (20s rest)", "2 Cones at 40m apart", "Train repeated sprint ability for late-match counterattacks and tracking back. Sprint 40m at full speed, rest 20 seconds, and repeat 6 times per set (2 mins between sets).", "Program Target: Maintain upright posture and strong arm drive even on rep 5 and 6.", "XxKLHd1_oVs", "images/drill3.jpg"],
 
         // Leg Strengthening
-        [204, "Footballer Bodyweight Lower-Body Circuit", "Leg Strengthening", "Easy", "15 mins", "3 sets x 12 Split Squats + 15 Glute Bridges", "Open flat space or mat", "Build foundational quad, glute, and calf strength to protect knees and power every kick. Lower for 3 seconds on each split squat and drive explosively up.", "Program Target: Keep front knee aligned over your second toe; 45s rest between rounds.", "V1s4G0v5K0Q", "images/drill1.jpg"],
-        [205, "Explosive Plyometric Leg Power", "Leg Strengthening", "Medium", "18 mins", "4 sets x 8 Broad Jumps + 10 Hop & Stick", "Flat turf or grass (5m space)", "Convert leg strength into explosive first-step acceleration and vertical leap for headers. Jump maximally forward, land softly, and hold single-leg landings for 2 full seconds.", "Program Target: 60s rest between sets. Soft, quiet landings build tendon resilience.", "S0STHSOPPSM", "images/drill2.jpg"],
-        [206, "Bulgarian Split Squats & Hamstring Shield", "Leg Strengthening", "Hard", "20 mins", "4 sets x 10 Split Squats + 6 Hamstring Lowers", "Bench/Step + Partner or Anchor", "Elite single-leg strength and hamstring injury prevention for high-speed sprinting and long-range shooting.", "Program Target: 90s rest between sets. Keep torso tall and hips square throughout.", "yk5Gku_Ojas", "images/drill3.jpg"],
+        [204, "Footballer Bodyweight Lower-Body Circuit", "Leg Strengthening", "Easy", "15 mins", "3 sets x 12 Split Squats + 15 Glute Bridges", "Open flat space or mat", "Build foundational quad, glute, and calf strength to protect knees and power every kick. Lower for 3 seconds on each split squat and drive explosively up.", "Program Target: Keep front knee aligned over your second toe; 45s rest between rounds.", "HHVF4K2aFTA", "images/drill1.jpg"],
+        [205, "Explosive Plyometric Leg Power", "Leg Strengthening", "Medium", "18 mins", "4 sets x 8 Broad Jumps + 10 Hop & Stick", "Flat turf or grass (5m space)", "Convert leg strength into explosive first-step acceleration and vertical leap for headers. Jump maximally forward, land softly, and hold single-leg landings for 2 full seconds.", "Program Target: 60s rest between sets. Soft, quiet landings build tendon resilience.", "HHVF4K2aFTA", "images/drill2.jpg"],
+        [206, "Bulgarian Split Squats & Hamstring Shield", "Leg Strengthening", "Hard", "20 mins", "4 sets x 10 Split Squats + 6 Hamstring Lowers", "Bench/Step + Partner or Anchor", "Elite single-leg strength and hamstring injury prevention for high-speed sprinting and long-range shooting.", "Program Target: 90s rest between sets. Keep torso tall and hips square throughout.", "HHVF4K2aFTA", "images/drill3.jpg"],
 
         // Core Strengthening
-        [207, "Match-Ready Core Stability Foundation", "Core Strengthening", "Easy", "12 mins", "3 sets x 40s Plank + 16 Dead Bugs", "Exercise mat or grass", "Strengthen deep transverse abdominis and obliques so you stay balanced during shoulder-to-shoulder duels.", "Program Target: Brace your ribs down, squeeze glutes, and avoid sagging your lower back. 30s rest.", "V1s4G0v5K0Q", "images/drill1.jpg"],
-        [208, "Rotational Shielding & Anti-Rotation Core", "Core Strengthening", "Medium", "15 mins", "3 sets x 20 Russian Twists + 12 Hollow Rocks", "Football + Mat", "Build rotational power for whipping crosses and shooting while off-balance. Hold a football during Russian twists for controlled resistance.", "Program Target: Rotate from your ribcage, not just your arms. 40s rest between sets.", "S0STHSOPPSM", "images/drill2.jpg"],
-        [209, "Explosive V-Ups & Copenhagen Adductor Core", "Core Strengthening", "Hard", "16 mins", "4 sets x 12 V-Ups + 25s Copenhagen Plank", "Bench/Low step + Mat", "Target groin/adductors and fast-twitch core fibers essential for rapid cutting and 90-minute match durability.", "Program Target: 45s rest between sets. Keep hips lifted in a straight line on Copenhagen planks.", "yk5Gku_Ojas", "images/drill3.jpg"],
+        [207, "Match-Ready Core Stability Foundation", "Core Strengthening", "Easy", "12 mins", "3 sets x 40s Plank + 16 Dead Bugs", "Exercise mat or grass", "Strengthen deep transverse abdominis and obliques so you stay balanced during shoulder-to-shoulder duels.", "Program Target: Brace your ribs down, squeeze glutes, and avoid sagging your lower back. 30s rest.", "Jc75w4ksvLg", "images/drill1.jpg"],
+        [208, "Rotational Shielding & Anti-Rotation Core", "Core Strengthening", "Medium", "15 mins", "3 sets x 20 Russian Twists + 12 Hollow Rocks", "Football + Mat", "Build rotational power for whipping crosses and shooting while off-balance. Hold a football during Russian twists for controlled resistance.", "Program Target: Rotate from your ribcage, not just your arms. 40s rest between sets.", "Jc75w4ksvLg", "images/drill2.jpg"],
+        [209, "Explosive V-Ups & Copenhagen Adductor Core", "Core Strengthening", "Hard", "16 mins", "4 sets x 12 V-Ups + 25s Copenhagen Plank", "Bench/Low step + Mat", "Target groin/adductors and fast-twitch core fibers essential for rapid cutting and 90-minute match durability.", "Program Target: 45s rest between sets. Keep hips lifted in a straight line on Copenhagen planks.", "Jc75w4ksvLg", "images/drill3.jpg"],
 
         // Role-Specific Programs
         [210, "GK Set-Position, Low Scoop & Distribution", "Goalkeeper", "Easy", "16 mins", "4 sets x 10 Low Scoops + 10 W-Catch Volleys", "1 Ball + Wall or Partner", "Exact Goalkeeper Program: Master ready stance on balls of feet, clean W-hand shape behind the ball, and fast accurate counter-attack throws.", "GK Key: Eyes level on contact, elbows tucked, and release within 2 seconds of securing the ball.", "PY1oJFuM5qU", "images/drill1.jpg"],
@@ -52,7 +52,7 @@ function ensureProgramDrills($conn): void
                 $stmtProg->bind_param("issssssssss", $pd[0], $pd[1], $pd[2], $pd[3], $pd[4], $pd[5], $pd[6], $pd[7], $pd[8], $pd[9], $pd[10]);
                 @$stmtProg->execute();
             }
-        } elseif ($pd[2] === 'Goalkeeper') {
+        } elseif (in_array($pd[2], ['Goalkeeper', 'Endurance', 'Leg Strengthening', 'Core Strengthening'], true)) {
             $stmtUpd = @$conn->prepare("UPDATE drills SET video_id = ? WHERE id = ?");
             if ($stmtUpd) {
                 $stmtUpd->bind_param("si", $pd[9], $pd[0]);
@@ -65,12 +65,15 @@ function ensureProgramDrills($conn): void
 function ensureProgramLessons($conn): void
 {
     if (!$conn) return;
-    $chk = @$conn->query("SELECT id FROM lessons WHERE id = 102 LIMIT 1");
+    $chk = @$conn->query("SELECT id FROM lessons WHERE id = 105 LIMIT 1");
     if ($chk && $chk->num_rows > 0) return;
 
     $gkLessons = [
         [101, "Goalkeeper Catching & Set-Position Basics", "Goalkeeper", "Easy", "Learn the balanced goalkeeper ready stance, W-catch, basket catch, and low scoop mechanics with step-by-step video coaching.", "PY1oJFuM5qU"],
         [102, "Goalkeeper Low Diving & Footwork Progression", "Goalkeeper", "Medium", "Master safe low-diving technique from seated to standing saves, pushing off the near foot and securing rebounds cleanly.", "SuCDYA970zk"],
+        [103, "Football Stamina & Match Endurance Guide", "Endurance", "Easy", "Follow along with football-specific stamina and aerobic conditioning drills to last all 90 minutes at peak intensity.", "XxKLHd1_oVs"],
+        [104, "Leg Strengthening for Speed & Shooting Power", "Leg Strengthening", "Medium", "Footballer lower-body strength and plyometric workout to build explosive sprint acceleration, balance, and shot power.", "HHVF4K2aFTA"],
+        [105, "10-Minute Core Strengthening for Footballers", "Core Strengthening", "Easy", "Follow-along core stability and rotational strength routine designed to improve balance, shielding, and injury prevention.", "Jc75w4ksvLg"],
     ];
     foreach ($gkLessons as $gl) {
         $chkL = @$conn->query("SELECT id FROM lessons WHERE id = {$gl[0]} LIMIT 1");

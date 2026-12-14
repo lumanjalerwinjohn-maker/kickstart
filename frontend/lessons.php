@@ -618,6 +618,9 @@ include __DIR__ . '/sidebar.php';
                 <a href="lessons.php?category=Tutorial&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Tutorial') ? 'active' : '' ?>">🎯 Skill Tutorials</a>
                 <a href="lessons.php?category=DIY&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'DIY') ? 'active' : '' ?>">🔨 DIY &amp; At-Home</a>
                 <a href="lessons.php?category=Goalkeeper&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Goalkeeper') ? 'active' : '' ?>">🧤 Goalkeeper</a>
+                <a href="lessons.php?category=Endurance&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Endurance') ? 'active' : '' ?>">🏃 Endurance</a>
+                <a href="lessons.php?category=Leg%20Strengthening&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Leg Strengthening') ? 'active' : '' ?>">🦵 Leg Strengthening</a>
+                <a href="lessons.php?category=Core%20Strengthening&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Core Strengthening') ? 'active' : '' ?>">🧱 Core Strengthening</a>
             </div>
 
             <!-- Search Field -->
