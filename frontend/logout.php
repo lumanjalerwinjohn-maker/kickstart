@@ -12,6 +12,7 @@ if (isset($_SESSION['user_id']) && isset($conn) && $conn) {
 }
 
 logoutUser();
-header("Location: login.php?msg=logged_out");
+$redirectUrl = isset($_GET['timeout']) ? 'login.php?timeout=1' : 'login.php?msg=logged_out';
+header("Location: " . $redirectUrl);
 exit();
 

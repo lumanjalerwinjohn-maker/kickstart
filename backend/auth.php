@@ -186,6 +186,15 @@ function getCurrentUser($conn = null) {
     if (!isset($_SESSION['user_id'])) {
         return null;
     }
+
+    $idleTimeout = 60; // 1 minute inactivity / away auto-logout
+    if (isset($_SESSION['last_activity']) && (time() - (int)$_SESSION['last_activity']) >= $idleTimeout) {
+        logoutUser();
+        return null;
+    }
+    if (!defined('KICKSTART_PASSIVE_POLL')) {
+        $_SESSION['last_activity'] = time();
+    }
     
     $userId = (int)$_SESSION['user_id'];
     
@@ -234,6 +243,7 @@ function loginUser($user) {
     $_SESSION['avatar'] = $user['avatar'] ?? '⚽';
     $_SESSION['profile_picture'] = $user['profile_picture'] ?? null;
     $_SESSION['role'] = $user['role'] ?? 'player';
+    $_SESSION['last_activity'] = time();
     kickstartClearRememberCookie();
 
     global $conn;

@@ -45,6 +45,10 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
+if (($_GET['timeout'] ?? '') === '1') {
+    $error = 'You were automatically logged out after 1 minute of inactivity. Please log in again.';
+}
+
 /* =========================================================
    LOGIN AND REGISTRATION PROCESSING
 ========================================================= */
@@ -488,12 +492,13 @@ body.is-signup .bg-video {
     z-index: 3;
     display: flex;
     flex-direction: column;
+    width: 100%;
     min-height: 100vh;
     min-height: 100dvh;
     align-items: center;
     justify-content: center;
-    padding: 30px 20px;
-    max-width: 490px;
+    padding: 24px 20px;
+    max-width: 460px;
     margin: 0 auto;
 }
 
@@ -501,11 +506,12 @@ body.is-signup .bg-video {
    CENTERED LOGO HEADER
 ========================================================= */
 .brand-header-center {
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .brand-row {
@@ -566,15 +572,15 @@ body.is-signup .bg-video {
    CURSIVE TAGLINE ON TOP OF CARD
 ========================================================= */
 .cursive-top-tag {
-    align-self: flex-end;
+    align-self: center;
     font-family: 'Caveat', cursive;
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     color: #ffffff;
-    text-align: right;
+    text-align: center;
     line-height: 1.1;
     margin-bottom: 8px;
-    margin-right: 6px;
+    margin-right: 0;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8);
     transition: opacity 0.35s ease, transform 0.35s ease;
 }
@@ -583,8 +589,7 @@ body.is-signup .bg-video {
     display: block;
     width: 95px;
     height: 7px;
-    margin-left: auto;
-    margin-top: 2px;
+    margin: 2px auto 0;
 }
 
 /* =========================================================

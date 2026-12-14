@@ -1,5 +1,8 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && in_array($_GET['action'] ?? '', ['call_poll', 'unread_count', 'fetch', 'group_fetch', 'contacts'], true) && !defined('KICKSTART_PASSIVE_POLL')) {
+    define('KICKSTART_PASSIVE_POLL', true);
+}
 require_once __DIR__ . '/auth.php';
 
 // Authentication check

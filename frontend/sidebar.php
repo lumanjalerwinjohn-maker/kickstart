@@ -730,3 +730,51 @@ if ($currentUserId > 0 && isset($conn)) {
 
 <!-- Core Standalone Kickstart JavaScript -->
 <script src="script.js"></script>
+<script>
+(function initAutoIdleLogout() {
+    const IDLE_LIMIT_MS = 60 * 1000; // 1 minute inactivity / away timeout
+    let lastActiveAt = Date.now();
+    let hiddenAt = document.hidden ? Date.now() : null;
+    let redirecting = false;
+
+    function triggerTimeoutLogout() {
+        if (redirecting) return;
+        redirecting = true;
+        window.location.replace('logout.php?timeout=1');
+    }
+
+    function markActive() {
+        if (redirecting) return;
+        if (hiddenAt !== null && (Date.now() - hiddenAt) >= IDLE_LIMIT_MS) {
+            triggerTimeoutLogout();
+            return;
+        }
+        lastActiveAt = Date.now();
+    }
+
+    ['mousedown', 'mousemove', 'keydown', 'touchstart', 'scroll', 'click'].forEach(function (ev) {
+        window.addEventListener(ev, markActive, { passive: true });
+    });
+
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            hiddenAt = Date.now();
+        } else {
+            const awayStart = hiddenAt !== null ? hiddenAt : lastActiveAt;
+            hiddenAt = null;
+            if ((Date.now() - awayStart) >= IDLE_LIMIT_MS) {
+                triggerTimeoutLogout();
+            } else {
+                lastActiveAt = Date.now();
+            }
+        }
+    });
+
+    setInterval(function () {
+        const ref = (hiddenAt !== null) ? Math.min(lastActiveAt, hiddenAt) : lastActiveAt;
+        if ((Date.now() - ref) >= IDLE_LIMIT_MS) {
+            triggerTimeoutLogout();
+        }
+    }, 2000);
+})();
+</script>
