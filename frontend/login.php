@@ -46,7 +46,9 @@ if (isset($_SESSION['user_id'])) {
 }
 
 if (($_GET['msg'] ?? '') === 'offline') {
-    $error = 'Connection lost or you left the app. Please log in again.';
+    $error = 'Connection lost. Please log in again.';
+} elseif (($_GET['timeout'] ?? '') === '1') {
+    $error = 'You were away from the browser for 1 minute or more. Please log in again.';
 }
 
 /* =========================================================
@@ -1523,6 +1525,17 @@ body.is-signup .bg-video {
         min-height: 55px;
         font-size: 15px;
     }
+}
+
+@keyframes ksLoginRefreshIn {
+    0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.brand-header-center {
+    animation: ksLoginRefreshIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.glass-card {
+    animation: ksLoginRefreshIn 0.56s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* =========================================================
