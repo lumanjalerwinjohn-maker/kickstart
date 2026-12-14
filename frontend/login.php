@@ -45,8 +45,8 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
-if (($_GET['timeout'] ?? '') === '1') {
-    $error = 'You were automatically logged out after 1 minute of inactivity. Please log in again.';
+if (($_GET['msg'] ?? '') === 'offline') {
+    $error = 'Connection lost or you left the app. Please log in again.';
 }
 
 /* =========================================================

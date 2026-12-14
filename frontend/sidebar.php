@@ -831,50 +831,61 @@ if ($currentUserId > 0 && isset($conn)) {
 <!-- Core Standalone Kickstart JavaScript -->
 <script src="script.js"></script>
 <script>
-(function initAutoIdleLogout() {
-    const IDLE_LIMIT_MS = 60 * 1000; // 1 minute inactivity / away timeout
-    let lastActiveAt = Date.now();
-    let hiddenAt = document.hidden ? Date.now() : null;
-    let redirecting = false;
+(function initLeaveOrOfflineLogout() {
+    let leftApp = false;
+    let pickingFile = false;
+    let navigatingInside = false;
 
-    function triggerTimeoutLogout() {
-        if (redirecting) return;
-        redirecting = true;
-        window.location.replace('logout.php?timeout=1');
-    }
-
-    function markActive() {
-        if (redirecting) return;
-        if (hiddenAt !== null && (Date.now() - hiddenAt) >= IDLE_LIMIT_MS) {
-            triggerTimeoutLogout();
+    // Do not trigger when clicking internal links/forms or opening file pickers
+    document.addEventListener('click', function (e) {
+        const fileInp = e.target.closest('input[type="file"]');
+        if (fileInp || e.target.id === 'ksFcAttachBtn' || (e.target.closest && e.target.closest('#ksFcAttachBtn'))) {
+            pickingFile = true;
+            setTimeout(function () { pickingFile = false; }, 15000);
             return;
         }
-        lastActiveAt = Date.now();
-    }
+        const link = e.target.closest('a[href]');
+        if (link && link.origin === window.location.origin) {
+            navigatingInside = true;
+            setTimeout(function () { navigatingInside = false; }, 4000);
+        }
+    }, true);
 
-    ['mousedown', 'mousemove', 'keydown', 'touchstart', 'scroll', 'click'].forEach(function (ev) {
-        window.addEventListener(ev, markActive, { passive: true });
+    document.addEventListener('submit', function () {
+        navigatingInside = true;
+        setTimeout(function () { navigatingInside = false; }, 6000);
+    }, true);
+
+    window.addEventListener('focus', function () {
+        if (pickingFile) {
+            setTimeout(function () { pickingFile = false; }, 800);
+        }
     });
+
+    function endSessionNow() {
+        try {
+            if (navigator.sendBeacon) {
+                navigator.sendBeacon('logout.php?quiet=1');
+            } else {
+                fetch('logout.php?quiet=1', { method: 'POST', keepalive: true });
+            }
+        } catch (e) {}
+    }
 
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) {
-            hiddenAt = Date.now();
-        } else {
-            const awayStart = hiddenAt !== null ? hiddenAt : lastActiveAt;
-            hiddenAt = null;
-            if ((Date.now() - awayStart) >= IDLE_LIMIT_MS) {
-                triggerTimeoutLogout();
-            } else {
-                lastActiveAt = Date.now();
-            }
+            if (pickingFile || navigatingInside) return;
+            leftApp = true;
+            endSessionNow();
+        } else if (leftApp) {
+            window.location.replace('login.php?msg=offline');
         }
     });
 
-    setInterval(function () {
-        const ref = (hiddenAt !== null) ? Math.min(lastActiveAt, hiddenAt) : lastActiveAt;
-        if ((Date.now() - ref) >= IDLE_LIMIT_MS) {
-            triggerTimeoutLogout();
-        }
-    }, 2000);
+    window.addEventListener('offline', function () {
+        leftApp = true;
+        endSessionNow();
+        window.location.replace('login.php?msg=offline');
+    });
 })();
 </script>
