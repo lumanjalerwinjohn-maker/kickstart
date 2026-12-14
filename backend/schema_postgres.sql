@@ -158,3 +158,17 @@ CREATE TABLE IF NOT EXISTS chat_group_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_group_msg ON chat_group_messages (group_id, id);
 CREATE INDEX IF NOT EXISTS idx_sender_msg ON chat_group_messages (sender_id);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    type VARCHAR(50) NOT NULL DEFAULT 'general',
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    link VARCHAR(255) DEFAULT '',
+    related_id INTEGER DEFAULT NULL,
+    is_read SMALLINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_notif_user_read ON notifications (user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_notif_related ON notifications (type, related_id);

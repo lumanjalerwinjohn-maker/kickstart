@@ -926,14 +926,35 @@ function closeModal() {
     const vIframe = document.getElementById('mIframe');
     if (vIframe) vIframe.src = '';
 }
-
+</script>
+<script src="video_compressor.js"></script>
+<script>
 document.getElementById('lessonProofForm').addEventListener('submit', async function(e) {
     e.preventDefault();
     const form = this, button = document.getElementById('lessonProofSubmit');
     const feedback = form.querySelector('.activity-proof-feedback');
-    button.disabled = true; feedback.textContent = 'Uploading video...';
+    const fileInput = form.querySelector('[name="video_proof"]');
+    const rawFile = fileInput && fileInput.files ? fileInput.files[0] : null;
+    button.disabled = true;
     try {
-        const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: new FormData(form) });
+        const fd = new FormData(form);
+        let uploadLabel = 'Uploading video...';
+        if (rawFile && typeof window.kickstartCompressVideo === 'function') {
+            feedback.textContent = 'Compressing video... 0%';
+            const comp = await window.kickstartCompressVideo(rawFile, (pct) => {
+                feedback.textContent = 'Compressing video... ' + pct + '%';
+            });
+            if (comp && comp.file) {
+                fd.set('video_proof', comp.file, comp.file.name);
+                if (comp.compressed) {
+                    const origMb = (comp.originalSize / (1024 * 1024)).toFixed(1);
+                    const compMb = (comp.compressedSize / (1024 * 1024)).toFixed(1);
+                    uploadLabel = `Uploading compressed video (${origMb} MB → ${compMb} MB)...`;
+                }
+            }
+        }
+        feedback.textContent = uploadLabel;
+        const response = await fetch('../backend/activity_proof.php', { method: 'POST', body: fd });
         const rawText = await response.text();
         let result = null;
         try { result = JSON.parse(rawText); } catch (parseErr) {}

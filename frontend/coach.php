@@ -2,6 +2,11 @@
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
 require_once file_exists(__DIR__ . '/../backend/activity_proof.php') ? __DIR__ . '/../backend/activity_proof.php' : __DIR__ . '/activity_proof.php';
+if (file_exists(__DIR__ . '/../backend/notifications_helper.php')) {
+    require_once __DIR__ . '/../backend/notifications_helper.php';
+} else {
+    require_once __DIR__ . '/notifications_helper.php';
+}
 
 $user = requireAuth($conn);
 ensureActivityProofSchema($conn);
@@ -60,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['review_level_request'
                     $stmtUpdReq->bind_param("ssii", $decision, $coachNote, $coachId, $reqId);
                     $stmtUpdReq->execute();
                 }
+                markLevelRequestNotificationsRead($conn, $reqId);
                 if ($decision === 'approved') {
                     $targetTier = $reqRow['requested_level'];
                     $targetUserId = (int)$reqRow['user_id'];

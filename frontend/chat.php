@@ -1498,7 +1498,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /* â”€â”€ Fetch Contacts and Groups â”€â”€ */
 async function loadChatData(initial = false) {
     try {
-        const res = await fetch('chat_api.php?action=contacts');
+        const res = await fetch('../backend/chat_api.php?action=contacts');
         const data = await res.json();
         if (!data.success) return;
 
@@ -1865,12 +1865,12 @@ async function loadActiveMessages(fullReload = false) {
         let url = '';
         if (activeChatType === 'group') {
             url = fullReload
-                ? `chat_api.php?action=group_fetch&group_id=${activeChatId}`
-                : `chat_api.php?action=group_fetch&group_id=${activeChatId}&after_id=${lastFetchedMsgId}`;
+                ? `../backend/chat_api.php?action=group_fetch&group_id=${activeChatId}`
+                : `../backend/chat_api.php?action=group_fetch&group_id=${activeChatId}&after_id=${lastFetchedMsgId}`;
         } else {
             url = fullReload
-                ? `chat_api.php?action=fetch&with_id=${activeChatId}`
-                : `chat_api.php?action=fetch&with_id=${activeChatId}&after_id=${lastFetchedMsgId}`;
+                ? `../backend/chat_api.php?action=fetch&with_id=${activeChatId}`
+                : `../backend/chat_api.php?action=fetch&with_id=${activeChatId}&after_id=${lastFetchedMsgId}`;
         }
 
         const res = await fetch(url);
@@ -2077,7 +2077,7 @@ async function handleSend(e) {
             formData.append('message', text);
         }
 
-        const res = await fetch('chat_api.php', {
+        const res = await fetch('../backend/chat_api.php', {
             method: 'POST',
             body: formData
         });
@@ -2155,7 +2155,7 @@ async function openCreateGroupModal() {
     container.innerHTML = '<div style="padding:12px;text-align:center;color:var(--text-muted);font-size:12px;">Loading members...</div>';
 
     try {
-        const res = await fetch('chat_api.php?action=all_users');
+        const res = await fetch('../backend/chat_api.php?action=all_users');
         const data = await res.json();
         if (!data.success || !data.users) {
             container.innerHTML = '<div style="padding:10px;text-align:center;color:var(--text-muted);">No members found.</div>';
@@ -2226,7 +2226,7 @@ async function handleCreateGroupSubmit(e) {
         formData.append('avatar_emoji', emoji);
         memberIds.forEach(id => formData.append('members[]', id));
 
-        const res = await fetch('chat_api.php', {
+        const res = await fetch('../backend/chat_api.php', {
             method: 'POST',
             body: formData
         });

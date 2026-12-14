@@ -208,6 +208,22 @@ $sqlChatGroupMessages = "CREATE TABLE IF NOT EXISTS chat_group_messages (
 $conn->query($sqlChatGroupMessages);
 // (Demo seed group chats removed — groups are now user-created only)
 
+// 6.7. Notifications table (Coach & Player alerts)
+$sqlNotifications = "CREATE TABLE IF NOT EXISTS notifications (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    type VARCHAR(50) NOT NULL DEFAULT 'general',
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    link VARCHAR(255) DEFAULT '',
+    related_id INT DEFAULT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_notif_user_read (user_id, is_read),
+    INDEX idx_notif_related (type, related_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+$conn->query($sqlNotifications);
+
 // 7. Seed beginner & advanced lessons if empty
 $lessonCount = (int)$conn->query("SELECT COUNT(*) as count FROM lessons")->fetch_assoc()['count'];
 if ($lessonCount == 0) {

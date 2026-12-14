@@ -52,6 +52,7 @@
     max-width: calc(100vw - 20px);
     height: 545px;
     max-height: calc(100vh - 108px);
+    max-height: calc(100dvh - 108px);
     border-radius: 18px;
     background: linear-gradient(180deg, rgba(31, 10, 20, 0.98) 0%, rgba(18, 6, 12, 0.99) 100%);
     backdrop-filter: blur(20px);
@@ -433,6 +434,166 @@
     color: #8a8d91;
     margin: 2px 6px 0;
 }
+.ks-fc-time-sep {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.45);
+    margin: 10px 0 6px;
+    letter-spacing: 0.2px;
+}
+.ks-fc-msg-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+}
+.ks-fc-msg-row.me .ks-fc-msg-wrap {
+    flex-direction: row-reverse;
+}
+.ks-fc-msg-actions {
+    display: none;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+.ks-fc-msg-row:hover .ks-fc-msg-actions,
+.ks-fc-msg-row.show-actions .ks-fc-msg-actions {
+    display: inline-flex;
+}
+.ks-fc-act-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+.ks-fc-act-btn:hover {
+    background: rgba(243, 178, 51, 0.22);
+    color: #f3b233;
+}
+.ks-fc-react-bar {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: #1c0812;
+    border: 1px solid rgba(243, 178, 51, 0.35);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+}
+.ks-fc-msg-row.me .ks-fc-react-bar { right: 0; }
+.ks-fc-msg-row.them .ks-fc-react-bar { left: 0; }
+.ks-fc-react-opt {
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 3px;
+    border-radius: 50%;
+    transition: transform 0.12s ease;
+}
+.ks-fc-react-opt:hover { transform: scale(1.25); }
+.ks-fc-reactions {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: -5px;
+    margin-bottom: 2px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #240b17;
+    border: 1px solid rgba(243, 178, 51, 0.25);
+    font-size: 11px;
+    color: #f8fafc;
+    cursor: pointer;
+    align-self: flex-start;
+    z-index: 2;
+}
+.ks-fc-msg-row.me .ks-fc-reactions { align-self: flex-end; }
+.ks-fc-reply-quote {
+    font-size: 11px;
+    line-height: 1.3;
+    padding: 5px 8px;
+    margin-bottom: 5px;
+    border-radius: 9px;
+    background: rgba(0, 0, 0, 0.28);
+    border-left: 2.5px solid #f3b233;
+    color: rgba(255, 255, 255, 0.78);
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.ks-fc-reply-quote strong {
+    display: block;
+    font-size: 10px;
+    color: #f3b233;
+    margin-bottom: 1px;
+}
+.ks-fc-bubble.unsent {
+    background: transparent !important;
+    border: 1px dashed rgba(255, 255, 255, 0.22) !important;
+    color: rgba(255, 255, 255, 0.5) !important;
+    font-style: italic;
+    font-size: 12.5px;
+}
+.ks-fc-reply-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 12px;
+    background: rgba(45, 7, 22, 0.92);
+    border-top: 1px solid rgba(243, 178, 51, 0.22);
+    font-size: 12px;
+}
+.ks-fc-reply-bar.open { display: flex; }
+.ks-fc-reply-bar-info {
+    flex: 1;
+    min-width: 0;
+}
+.ks-fc-reply-bar-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f3b233;
+}
+.ks-fc-reply-bar-text {
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ks-fc-typing-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 2px;
+}
+.ks-fc-typing-dots span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    animation: ksTypingBounce 1.2s infinite ease-in-out;
+}
+.ks-fc-typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+.ks-fc-typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+@keyframes ksTypingBounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+}
 
 /* Emoji Popover + Media Preview + Input Bar */
 .ks-fc-emoji-pop {
@@ -615,7 +776,8 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 .ks-call-overlay.open { display: flex; }
-.ks-call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; }
+.ks-call-remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; background: #000; transform: scaleX(-1); }
+.ks-call-unmirror { transform: none !important; }
 .ks-call-local-video {
     position: absolute;
     top: 20px;
@@ -629,6 +791,7 @@
     display: none;
     background: #111;
     z-index: 2;
+    transform: scaleX(-1);
 }
 .ks-call-center { position: relative; z-index: 2; text-align: center; padding: 24px; }
 .ks-call-avatar {
@@ -705,9 +868,44 @@
 .ks-incoming-toast.open { display: flex; }
 
 @media (max-width: 520px) {
-    .ks-float-chat-btn { right: 14px; bottom: 14px; width: 54px; height: 54px; }
-    .ks-float-chat-box { right: 10px; left: 10px; width: auto; max-width: none; bottom: 76px; height: 74vh; }
-    .ks-call-local-video { width: 105px; height: 145px; top: 14px; right: 14px; }
+    .ks-float-chat-btn {
+        right: max(14px, env(safe-area-inset-right));
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: 52px;
+        height: 52px;
+    }
+    .ks-float-chat-box {
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: none;
+        bottom: calc(74px + env(safe-area-inset-bottom));
+        height: min(74dvh, calc(100dvh - 96px - env(safe-area-inset-bottom)));
+        max-height: none;
+    }
+    .ks-call-local-video {
+        width: clamp(92px, 26vw, 120px);
+        height: clamp(124px, 34vw, 160px);
+        top: max(14px, env(safe-area-inset-top));
+        right: max(14px, env(safe-area-inset-right));
+    }
+    .ks-call-controls {
+        bottom: max(22px, env(safe-area-inset-bottom));
+        gap: 12px;
+        padding: 10px 16px;
+    }
+    .ks-call-ctrl-btn {
+        width: 46px;
+        height: 46px;
+        font-size: 18px;
+    }
+    .ks-incoming-toast {
+        top: max(12px, env(safe-area-inset-top));
+        right: 12px;
+        left: 12px;
+        width: auto;
+        max-width: none;
+    }
 }
 </style>
 
@@ -775,6 +973,13 @@
             <?php foreach (['👍','❤️','😂','😮','😢','🔥','⚽','🏆','👏','💯','🙏','😎'] as $em): ?>
                 <button type="button" class="ks-fc-emoji-btn" data-em="<?= $em ?>"><?= $em ?></button>
             <?php endforeach; ?>
+        </div>
+        <div id="ksFcReplyBar" class="ks-fc-reply-bar">
+            <div class="ks-fc-reply-bar-info">
+                <div id="ksFcReplyTitle" class="ks-fc-reply-bar-title">Replying</div>
+                <div id="ksFcReplyText" class="ks-fc-reply-bar-text"></div>
+            </div>
+            <button type="button" id="ksFcCancelReply" class="ks-fc-close" style="font-size:18px;">&times;</button>
         </div>
         <div id="ksFcMediaPreview" class="ks-fc-media-preview">
             <div id="ksFcMediaThumb" class="ks-fc-media-thumb">📷</div>
@@ -853,6 +1058,7 @@
     <div class="ks-call-controls">
         <button type="button" id="ksCallMuteBtn" class="ks-call-ctrl-btn" title="Mute / Unmute Mic">🎤</button>
         <button type="button" id="ksCallCamBtn" class="ks-call-ctrl-btn" title="Toggle Camera">📹</button>
+        <button type="button" id="ksCallFlipBtn" class="ks-call-ctrl-btn" title="Flip / Mirror Camera">⇄</button>
         <button type="button" id="ksCallEndBtn" class="ks-call-ctrl-btn end" title="End Call">📞</button>
     </div>
 </div>
@@ -894,6 +1100,10 @@
     const mediaNameEl = document.getElementById('ksFcMediaName');
     const mediaSizeEl = document.getElementById('ksFcMediaSize');
     const clearMediaBtn = document.getElementById('ksFcClearMedia');
+    const replyBar = document.getElementById('ksFcReplyBar');
+    const replyTitleEl = document.getElementById('ksFcReplyTitle');
+    const replyTextEl = document.getElementById('ksFcReplyText');
+    const cancelReplyBtn = document.getElementById('ksFcCancelReply');
     const lightbox = document.getElementById('ksFcLightbox');
     const lightboxImg = document.getElementById('ksFcLightboxImg');
     const groupNameInput = document.getElementById('ksFcGroupName');
@@ -916,6 +1126,13 @@
     let selectedEmoji = '⚽';
     let selectedMemberIds = new Set();
     let activeGroupMembers = [];
+    let lastReadId = 0;
+    let replyTarget = null;
+    let openReactMsgId = null;
+    let partnerTyping = false;
+    let groupTypingNames = [];
+    let lastTypingSentAt = 0;
+    let tempMsgSeq = -1;
 
     function esc(s) {
         return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1036,14 +1253,111 @@
                     if (g) openThread({ id: g.id, name: g.name, sub: `${g.member_count} members`, isOnline: false, isGroup: true, canDelete: !!g.can_delete, avatar: g.avatar_emoji || '⚽', picture: '' });
                 } else {
                     const c = allContacts.find(x => x.id === id);
-                    if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), isOnline: !!c.is_online, isGroup: false, avatar: c.avatar, picture: c.picture });
+                    if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), roleLabel: c.role || 'Player', isOnline: !!c.is_online, isGroup: false, avatar: c.avatar, picture: c.picture });
                 }
             });
         });
     }
 
-    function renderAllMessages() {
-        if (renderedMsgs.length === 0) {
+    function isNearBottom() {
+        return (messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight) < 95;
+    }
+
+    function playMsgPop() {
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(660, ctx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.08);
+            g.gain.setValueAtTime(0.06, ctx.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start();
+            o.stop(ctx.currentTime + 0.15);
+            setTimeout(() => ctx.close().catch(() => {}), 200);
+        } catch (e) {}
+    }
+
+    function setReplyTarget(m) {
+        if (!m || m.is_unsent) return;
+        const sender = m.is_me ? 'yourself' : (m.sender_name || (activeTarget ? activeTarget.name : 'Player'));
+        const snippet = m.media_url && (!m.message || m.message === '📷 Photo' || m.message === '🎬 Video')
+            ? (m.media_type === 'video' ? '🎬 Video' : '📷 Photo')
+            : (m.message || '');
+        replyTarget = { id: m.id, sender, preview: snippet.slice(0, 120) };
+        replyTitleEl.textContent = 'Replying to ' + sender;
+        replyTextEl.textContent = replyTarget.preview;
+        replyBar.classList.add('open');
+        msgInput.focus();
+    }
+
+    function clearReplyTarget() {
+        replyTarget = null;
+        replyBar.classList.remove('open');
+    }
+    cancelReplyBtn.addEventListener('click', clearReplyTarget);
+
+    async function toggleReaction(msgId, emoji) {
+        if (!activeTarget || msgId <= 0) return;
+        openReactMsgId = null;
+        try {
+            const r = await fetch('../backend/chat_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'react',
+                    target_type: activeTarget.isGroup ? 'group' : 'dm',
+                    message_id: msgId,
+                    emoji
+                })
+            });
+            const d = await r.json();
+            if (d && d.success) {
+                const target = renderedMsgs.find(x => x.id === msgId);
+                if (target) {
+                    target.reactions = d.reactions || {};
+                    renderAllMessages(false);
+                }
+            }
+        } catch (e) {}
+    }
+
+    async function unsendMessage(msgId) {
+        if (!activeTarget || msgId <= 0) return;
+        try {
+            const r = await fetch('../backend/chat_api.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'unsend',
+                    target_type: activeTarget.isGroup ? 'group' : 'dm',
+                    message_id: msgId
+                })
+            });
+            const d = await r.json();
+            if (d && d.success) {
+                const target = renderedMsgs.find(x => x.id === msgId);
+                if (target) {
+                    target.is_unsent = 1;
+                    target.message = '';
+                    target.media_url = null;
+                    target.reactions = {};
+                    renderAllMessages(false);
+                }
+            }
+        } catch (e) {}
+    }
+
+    function renderAllMessages(forceScroll = false) {
+        const shouldScroll = forceScroll || isNearBottom();
+        const hasTyping = (!activeTarget?.isGroup && partnerTyping) || (activeTarget?.isGroup && groupTypingNames.length > 0);
+
+        if (renderedMsgs.length === 0 && !hasTyping) {
             messagesEl.innerHTML = '<div class="ks-fc-empty">Say hi 👋 or send a photo/video!</div>';
             return;
         }
@@ -1052,9 +1366,19 @@
             const m = renderedMsgs[i];
             const prev = renderedMsgs[i - 1];
             const next = renderedMsgs[i + 1];
-            const sameAsPrev = prev && prev.sender_id === m.sender_id;
-            const sameAsNext = next && next.sender_id === m.sender_id;
-            const isThumbOnly = !m.media_url && m.message === '👍';
+
+            // Time separator (> 15 mins gap or first message)
+            const curTs = m.timestamp || 0;
+            const prevTs = prev ? (prev.timestamp || 0) : 0;
+            if (i === 0 || (curTs && prevTs && (curTs - prevTs) > 900)) {
+                const sepLabel = m.date ? `${m.date} · ${m.time || ''}` : (m.time || '');
+                if (sepLabel) html += `<div class="ks-fc-time-sep">${esc(sepLabel)}</div>`;
+            }
+
+            const sameAsPrev = prev && prev.sender_id === m.sender_id && (!curTs || !prevTs || (curTs - prevTs) <= 300);
+            const sameAsNext = next && next.sender_id === m.sender_id && (!next.timestamp || !curTs || (next.timestamp - curTs) <= 300);
+            const isUnsent = !!m.is_unsent;
+            const isThumbOnly = !isUnsent && !m.media_url && m.message === '👍';
             const rowCls = `ks-fc-msg-row ${m.is_me ? 'me' : 'them'} ${!sameAsNext ? 'group-end' : ''}`;
 
             let avHtml = '';
@@ -1069,23 +1393,79 @@
             if (activeTarget && activeTarget.isGroup && !m.is_me && !sameAsPrev && m.sender_name) {
                 colHtml += `<div class="ks-fc-msg-sender">${esc(m.sender_name)}</div>`;
             }
+
             let bubbleInner = '';
-            if (m.media_url) {
-                const mUrl = fixUrl(m.media_url);
-                bubbleInner += m.media_type === 'video'
-                    ? `<div class="ks-fc-bubble-media"><video controls playsinline preload="metadata" src="${esc(mUrl)}"></video></div>`
-                    : `<div class="ks-fc-bubble-media"><img src="${esc(mUrl)}" alt="Photo" data-full="${esc(mUrl)}"></div>`;
+            if (isUnsent) {
+                bubbleInner = m.is_me ? 'You unsent a message' : 'Message unsent';
+            } else {
+                if (m.reply_preview) {
+                    bubbleInner += `<div class="ks-fc-reply-quote"><strong>${esc(m.reply_sender || 'Reply')}</strong>${esc(m.reply_preview)}</div>`;
+                }
+                if (m.media_url) {
+                    const mUrl = fixUrl(m.media_url);
+                    bubbleInner += m.media_type === 'video'
+                        ? `<div class="ks-fc-bubble-media"><video controls playsinline preload="metadata" src="${esc(mUrl)}"></video></div>`
+                        : `<div class="ks-fc-bubble-media"><img src="${esc(mUrl)}" alt="Photo" data-full="${esc(mUrl)}"></div>`;
+                }
+                const showText = m.message && !(m.media_url && (m.message === '📷 Photo' || m.message === '🎬 Video'));
+                if (showText) {
+                    bubbleInner += `<div>${esc(m.message).replace(/\n/g, '<br>')}</div>`;
+                }
             }
-            const showText = m.message && !(m.media_url && (m.message === '📷 Photo' || m.message === '🎬 Video'));
-            if (showText) {
-                bubbleInner += `<div>${esc(m.message).replace(/\n/g, '<br>')}</div>`;
+
+            let actionsHtml = '';
+            if (!isUnsent && m.id > 0) {
+                actionsHtml = `<div class="ks-fc-msg-actions">
+                    <button type="button" class="ks-fc-act-btn ks-act-react" data-id="${m.id}" title="React">☺</button>
+                    <button type="button" class="ks-fc-act-btn ks-act-reply" data-id="${m.id}" title="Reply">↩</button>
+                    ${m.is_me ? `<button type="button" class="ks-fc-act-btn ks-act-unsend" data-id="${m.id}" title="Unsend">🗑</button>` : ''}
+                </div>`;
             }
-            colHtml += `<div class="ks-fc-bubble ${isThumbOnly ? 'thumb-only' : ''}" title="${esc(m.time || '')}">${bubbleInner}</div>`;
+
+            let reactBarHtml = '';
+            if (openReactMsgId === m.id && !isUnsent) {
+                reactBarHtml = `<div class="ks-fc-react-bar">${['👍','❤️','😂','😮','😢','🙏'].map(em => `<button type="button" class="ks-fc-react-opt" data-id="${m.id}" data-em="${em}">${em}</button>`).join('')}</div>`;
+            }
+
+            colHtml += `<div class="ks-fc-msg-wrap">
+                <div class="ks-fc-bubble ${isThumbOnly ? 'thumb-only' : ''} ${isUnsent ? 'unsent' : ''}" title="${esc(m.time || '')}">${bubbleInner}</div>
+                ${actionsHtml}
+                ${reactBarHtml}
+            </div>`;
+
+            // Reactions pill
+            const rxMap = (!isUnsent && m.reactions && typeof m.reactions === 'object') ? m.reactions : {};
+            const rxEntries = Object.entries(rxMap).filter(([, arr]) => Array.isArray(arr) && arr.length > 0);
+            if (rxEntries.length > 0) {
+                const totalRx = rxEntries.reduce((acc, [, arr]) => acc + arr.length, 0);
+                const icons = rxEntries.map(([em]) => em).join('');
+                colHtml += `<div class="ks-fc-reactions" data-id="${m.id}">${icons}${totalRx > 1 ? ` <span>${totalRx}</span>` : ''}</div>`;
+            }
+
+            // Status / Read receipt on latest message
             if (!sameAsNext && i === renderedMsgs.length - 1) {
-                colHtml += `<div class="ks-fc-msg-time">${m.is_me ? 'Delivered · ' : ''}${esc(m.time || '')}</div>`;
+                let statusLabel = esc(m.time || '');
+                if (m.is_me) {
+                    if (m._pending) statusLabel = 'Sending...';
+                    else if (!activeTarget?.isGroup && (m.is_read === 1 || (lastReadId > 0 && m.id <= lastReadId))) statusLabel = `Seen · ${esc(m.time || '')}`;
+                    else statusLabel = `Delivered · ${esc(m.time || '')}`;
+                }
+                colHtml += `<div class="ks-fc-msg-time">${statusLabel}</div>`;
             }
-            html += `<div class="${rowCls}">${avHtml}<div class="ks-fc-msg-col">${colHtml}</div></div>`;
+            html += `<div class="${rowCls}" data-msg-id="${m.id}">${avHtml}<div class="ks-fc-msg-col">${colHtml}</div></div>`;
         }
+
+        if (hasTyping) {
+            const label = activeTarget?.isGroup ? `${esc(groupTypingNames.join(', '))} typing` : '';
+            html += `<div class="ks-fc-msg-row them group-end">
+                <div class="ks-fc-msg-av-slot">${activeTarget && !activeTarget.isGroup ? (fixUrl(activeTarget.picture) ? `<img src="${esc(fixUrl(activeTarget.picture))}" alt="">` : esc(activeTarget.avatar || '⚽')) : '💬'}</div>
+                <div class="ks-fc-msg-col">
+                    ${label ? `<div class="ks-fc-msg-sender">${label}</div>` : ''}
+                    <div class="ks-fc-bubble"><div class="ks-fc-typing-dots"><span></span><span></span><span></span></div></div>
+                </div>
+            </div>`;
+        }
+
         messagesEl.innerHTML = html;
         messagesEl.querySelectorAll('.ks-fc-bubble-media img').forEach(img => {
             img.addEventListener('click', () => {
@@ -1093,7 +1473,44 @@
                 lightbox.classList.add('open');
             });
         });
-        messagesEl.scrollTop = messagesEl.scrollHeight;
+        messagesEl.querySelectorAll('.ks-act-react').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(btn.dataset.id, 10);
+                openReactMsgId = (openReactMsgId === id) ? null : id;
+                renderAllMessages(false);
+            });
+        });
+        messagesEl.querySelectorAll('.ks-fc-react-opt').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleReaction(parseInt(btn.dataset.id, 10), btn.dataset.em);
+            });
+        });
+        messagesEl.querySelectorAll('.ks-act-reply').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const m = renderedMsgs.find(x => x.id === parseInt(btn.dataset.id, 10));
+                if (m) setReplyTarget(m);
+            });
+        });
+        messagesEl.querySelectorAll('.ks-act-unsend').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                unsendMessage(parseInt(btn.dataset.id, 10));
+            });
+        });
+        messagesEl.querySelectorAll('.ks-fc-reactions').forEach(pill => {
+            pill.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = parseInt(pill.dataset.id, 10);
+                openReactMsgId = (openReactMsgId === id) ? null : id;
+                renderAllMessages(false);
+            });
+        });
+        if (shouldScroll) {
+            messagesEl.scrollTop = messagesEl.scrollHeight;
+        }
     }
 
     function appendMessages(msgs, reset) {
@@ -1102,14 +1519,23 @@
             lastMsgId = 0;
         }
         let changed = reset;
+        let hasNewIncoming = false;
         for (const m of (msgs || [])) {
+            // Remove matching optimistic placeholder if present
+            if (m.is_me) {
+                const optIdx = renderedMsgs.findIndex(x => x._pending && x.message === m.message);
+                if (optIdx !== -1) renderedMsgs.splice(optIdx, 1);
+            }
             if (m.id > lastMsgId) {
                 lastMsgId = m.id;
                 renderedMsgs.push(m);
                 changed = true;
+                if (!reset && !m.is_me) hasNewIncoming = true;
             }
         }
-        if (changed) renderAllMessages();
+        if (hasNewIncoming) playMsgPop();
+        if (changed) renderAllMessages(reset);
+        return changed;
     }
 
     async function fetchMessages(reset) {
@@ -1122,11 +1548,52 @@
             const r = await fetch(url);
             const d = await r.json();
             if (d && d.success) {
+                let needsRedraw = false;
                 if (activeTarget.isGroup && d.group && Array.isArray(d.group.members)) {
                     activeGroupMembers = d.group.members;
                     subEl.textContent = `${activeGroupMembers.length} members (tap to view)`;
+                    const newGT = Array.isArray(d.typing_names) ? d.typing_names : [];
+                    if (JSON.stringify(newGT) !== JSON.stringify(groupTypingNames)) {
+                        groupTypingNames = newGT;
+                        needsRedraw = true;
+                    }
+                } else if (!activeTarget.isGroup) {
+                    if (typeof d.last_read_id === 'number' && d.last_read_id !== lastReadId) {
+                        lastReadId = d.last_read_id;
+                        needsRedraw = true;
+                    }
+                    if (typeof d.partner_online === 'boolean') {
+                        activeTarget.isOnline = d.partner_online;
+                        subEl.textContent = d.partner_online ? 'Active now' : (activeTarget.roleLabel || 'Offline');
+                        subEl.classList.toggle('online', d.partner_online);
+                    }
+                    const newTyp = !!d.is_typing;
+                    if (newTyp !== partnerTyping) {
+                        partnerTyping = newTyp;
+                        needsRedraw = true;
+                    }
                 }
-                appendMessages(d.messages || [], reset);
+
+                // Sync reactions & unsent states for existing messages
+                if (d.recent_states && typeof d.recent_states === 'object') {
+                    for (const msg of renderedMsgs) {
+                        const st = d.recent_states[msg.id];
+                        if (!st) continue;
+                        if (st.is_unsent && !msg.is_unsent) {
+                            msg.is_unsent = 1;
+                            msg.message = '';
+                            msg.media_url = null;
+                            msg.reactions = {};
+                            needsRedraw = true;
+                        } else if (JSON.stringify(st.reactions || {}) !== JSON.stringify(msg.reactions || {})) {
+                            msg.reactions = st.reactions || {};
+                            needsRedraw = true;
+                        }
+                    }
+                }
+
+                const appended = appendMessages(d.messages || [], reset);
+                if (!appended && needsRedraw) renderAllMessages(false);
                 if (!activeTarget.isGroup) refreshUnread();
             }
         } catch (e) {}
@@ -1154,6 +1621,11 @@
         groupView.style.display = 'none';
         threadView.style.display = 'flex';
         emojiPop.classList.remove('open');
+        clearReplyTarget();
+        openReactMsgId = null;
+        lastReadId = 0;
+        partnerTyping = false;
+        groupTypingNames = [];
         messagesEl.innerHTML = '<div class="ks-fc-empty">Loading messages...</div>';
         fetchMessages(true);
         syncSendIcon();
@@ -1162,6 +1634,10 @@
 
     function showListView() {
         activeTarget = null;
+        clearReplyTarget();
+        openReactMsgId = null;
+        partnerTyping = false;
+        groupTypingNames = [];
         titleEl.textContent = 'Chats';
         titleEl.classList.add('chats-home');
         subEl.style.display = 'none';
@@ -1265,7 +1741,67 @@
         syncSendIcon();
     }
 
-    msgInput.addEventListener('input', syncSendIcon);
+    function sendTypingPing(isTypingFlag) {
+        if (!activeTarget) return;
+        const now = Date.now();
+        if (isTypingFlag && (now - lastTypingSentAt) < 2500) return;
+        lastTypingSentAt = isTypingFlag ? now : 0;
+        fetch('../backend/chat_api.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'typing',
+                target_type: activeTarget.isGroup ? 'group' : 'dm',
+                target_id: activeTarget.id,
+                is_typing: isTypingFlag
+            })
+        }).catch(() => {});
+    }
+
+    function attachFileFromBlob(f) {
+        if (!f) return;
+        if (f.size > 25 * 1024 * 1024) {
+            alert('File is too large. Max size is 25 MB.');
+            clearPendingMedia();
+            return;
+        }
+        pendingFile = f;
+        mediaNameEl.textContent = f.name || 'pasted-image.png';
+        mediaSizeEl.textContent = (f.size / (1024 * 1024)).toFixed(2) + ' MB';
+        if (f.type.startsWith('image/')) {
+            const url = URL.createObjectURL(f);
+            mediaThumb.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
+        } else {
+            mediaThumb.textContent = '🎬';
+        }
+        mediaPreview.style.display = 'flex';
+        syncSendIcon();
+    }
+
+    msgInput.addEventListener('input', () => {
+        syncSendIcon();
+        if (msgInput.value.trim().length > 0) sendTypingPing(true);
+    });
+    msgInput.addEventListener('paste', (e) => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+            if (item.type && item.type.startsWith('image/')) {
+                const file = item.getAsFile();
+                if (file) {
+                    e.preventDefault();
+                    attachFileFromBlob(file);
+                    break;
+                }
+            }
+        }
+    });
+    document.addEventListener('click', () => {
+        if (openReactMsgId !== null) {
+            openReactMsgId = null;
+            renderAllMessages(false);
+        }
+    });
     emojiBtn.addEventListener('click', () => emojiPop.classList.toggle('open'));
     emojiPop.querySelectorAll('.ks-fc-emoji-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1278,23 +1814,7 @@
     clearMediaBtn.addEventListener('click', clearPendingMedia);
     fileInput.addEventListener('change', () => {
         const f = fileInput.files && fileInput.files[0];
-        if (!f) return;
-        if (f.size > 25 * 1024 * 1024) {
-            alert('File is too large. Max size is 25 MB.');
-            clearPendingMedia();
-            return;
-        }
-        pendingFile = f;
-        mediaNameEl.textContent = f.name;
-        mediaSizeEl.textContent = (f.size / (1024 * 1024)).toFixed(2) + ' MB';
-        if (f.type.startsWith('image/')) {
-            const url = URL.createObjectURL(f);
-            mediaThumb.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
-        } else {
-            mediaThumb.textContent = '🎬';
-        }
-        mediaPreview.style.display = 'flex';
-        syncSendIcon();
+        if (f) attachFileFromBlob(f);
     });
 
     formEl.addEventListener('submit', async (e) => {
@@ -1304,6 +1824,9 @@
         if (!text && !pendingFile) return;
         sendBtn.disabled = true;
         emojiPop.classList.remove('open');
+        const currentReply = replyTarget;
+        clearReplyTarget();
+        lastTypingSentAt = 0;
 
         try {
             if (pendingFile) {
@@ -1322,18 +1845,47 @@
             } else {
                 msgInput.value = '';
                 syncSendIcon();
+                const tempId = tempMsgSeq--;
+                const nowTime = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+                renderedMsgs.push({
+                    id: tempId,
+                    sender_id: 0,
+                    message: text,
+                    reply_to_id: currentReply ? currentReply.id : null,
+                    reply_preview: currentReply ? currentReply.preview : null,
+                    reply_sender: currentReply ? currentReply.sender : null,
+                    reactions: {},
+                    is_unsent: 0,
+                    is_read: 0,
+                    timestamp: Math.floor(Date.now() / 1000),
+                    time: nowTime,
+                    is_me: true,
+                    _pending: true
+                });
+                renderAllMessages(true);
+
                 const payload = activeTarget.isGroup
                     ? { action: 'group_send', group_id: activeTarget.id, message: text }
                     : { action: 'send', receiver_id: activeTarget.id, message: text };
+                if (currentReply) {
+                    payload.reply_to_id = currentReply.id;
+                    payload.reply_preview = currentReply.preview;
+                    payload.reply_sender = currentReply.sender;
+                }
                 const r = await fetch('../backend/chat_api.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
                 const d = await r.json();
+                const pIdx = renderedMsgs.findIndex(x => x.id === tempId);
+                if (pIdx !== -1) renderedMsgs.splice(pIdx, 1);
                 if (d && d.success && d.message) appendMessages([d.message], false);
+                else renderAllMessages(false);
             }
-        } catch (err) {}
+        } catch (err) {
+            renderAllMessages(false);
+        }
         sendBtn.disabled = false;
     });
 
@@ -1391,7 +1943,7 @@
                     if (!isOpen) return;
                     if (activeTarget) fetchMessages(false);
                     else loadContacts();
-                }, 4000);
+                }, 2200);
             }
         }
     }
@@ -1459,7 +2011,7 @@
         if (targetUserId) {
             if (allContacts.length === 0) await loadContacts();
             const c = allContacts.find(x => x.id === parseInt(targetUserId, 10));
-            if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), isOnline: !!c.is_online, isGroup: false, avatar: c.avatar, picture: c.picture });
+            if (c) openThread({ id: c.id, name: c.name, sub: c.is_online ? 'Active now' : (c.role || 'Player'), roleLabel: c.role || 'Player', isOnline: !!c.is_online, isGroup: false, avatar: c.avatar, picture: c.picture });
         }
     };
 
@@ -1497,6 +2049,7 @@
     const callStatus = document.getElementById('ksCallStatus');
     const callMuteBtn = document.getElementById('ksCallMuteBtn');
     const callCamBtn = document.getElementById('ksCallCamBtn');
+    const callFlipBtn = document.getElementById('ksCallFlipBtn');
     const callEndBtn = document.getElementById('ksCallEndBtn');
     const incToast = document.getElementById('ksIncomingToast');
     const incAvatar = document.getElementById('ksIncAvatar');
@@ -1514,6 +2067,72 @@
     let callSeconds = 0;
     let micMuted = false;
     let camOff = false;
+    let camUnmirrored = false;
+    let ringCtx = null;
+    let ringInt = null;
+
+    function ensureRingCtx() {
+        try {
+            if (!ringCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) ringCtx = new AC();
+            }
+            if (ringCtx && ringCtx.state === 'suspended') {
+                ringCtx.resume().catch(() => {});
+            }
+        } catch (e) {}
+        return ringCtx;
+    }
+
+    document.addEventListener('pointerdown', () => { if (ringCtx && ringCtx.state === 'suspended') ringCtx.resume().catch(() => {}); }, { passive: true });
+    document.addEventListener('keydown', () => { if (ringCtx && ringCtx.state === 'suspended') ringCtx.resume().catch(() => {}); }, { passive: true });
+
+    function playToneBurst(freq1, freq2, startOffset, duration, volume) {
+        const ctx = ensureRingCtx();
+        if (!ctx || ctx.state !== 'running') return;
+        const now = ctx.currentTime + startOffset;
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        gain.connect(ctx.destination);
+
+        [freq1, freq2].forEach(f => {
+            if (!f) return;
+            const osc = ctx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            osc.connect(gain);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+        });
+    }
+
+    function stopRingtone() {
+        if (ringInt) {
+            clearInterval(ringInt);
+            ringInt = null;
+        }
+    }
+
+    function startRingtone(mode) {
+        stopRingtone();
+        ensureRingCtx();
+        const playPattern = () => {
+            if (mode === 'incoming') {
+                // Messenger-style double chime
+                playToneBurst(523.25, 659.25, 0.00, 0.22, 0.14);
+                playToneBurst(659.25, 783.99, 0.24, 0.28, 0.14);
+                playToneBurst(523.25, 659.25, 0.72, 0.22, 0.14);
+                playToneBurst(659.25, 783.99, 0.96, 0.30, 0.14);
+            } else {
+                // Outgoing ringback tone
+                playToneBurst(440, 480, 0.00, 0.90, 0.08);
+            }
+        };
+        playPattern();
+        ringInt = setInterval(playPattern, mode === 'incoming' ? 2400 : 3000);
+    }
 
     async function sendSignal(calleeId, callType, signalType, payloadObj) {
         try {
@@ -1532,6 +2151,7 @@
     }
 
     function startCallTimer() {
+        stopRingtone();
         stopCallTimer();
         callSeconds = 0;
         callTimerInt = setInterval(() => {
@@ -1573,10 +2193,12 @@
         remoteVideo.style.display = 'none';
         localVideo.style.display = peer.callType === 'video' ? 'block' : 'none';
         callCamBtn.style.display = peer.callType === 'video' ? 'inline-flex' : 'none';
+        callFlipBtn.style.display = peer.callType === 'video' ? 'inline-flex' : 'none';
         callOverlay.classList.add('open');
     }
 
     function cleanupCall() {
+        stopRingtone();
         stopCallTimer();
         if (pc) { try { pc.close(); } catch (e) {} pc = null; }
         if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
@@ -1588,12 +2210,17 @@
         incomingOffer = null;
         micMuted = false;
         camOff = false;
+        camUnmirrored = false;
+        localVideo.classList.remove('ks-call-unmirror');
+        remoteVideo.classList.remove('ks-call-unmirror');
         callMuteBtn.classList.remove('off');
         callCamBtn.classList.remove('off');
+        callFlipBtn.classList.remove('off');
     }
 
     async function startCall(callType) {
         if (!activeTarget || activeTarget.isGroup) return;
+        ensureRingCtx();
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
             alert('Your browser does not support voice/video calls.');
             return;
@@ -1608,6 +2235,7 @@
             const offer = await pc.createOffer();
             await pc.setLocalDescription(offer);
             callStatus.textContent = 'Ringing...';
+            startRingtone('outgoing');
             await sendSignal(callPeer.id, callType, 'offer', offer);
         } catch (err) {
             alert('Could not access microphone/camera.');
@@ -1634,9 +2262,16 @@
         localStream.getVideoTracks().forEach(t => { t.enabled = !camOff; });
         callCamBtn.classList.toggle('off', camOff);
     });
+    callFlipBtn.addEventListener('click', () => {
+        camUnmirrored = !camUnmirrored;
+        localVideo.classList.toggle('ks-call-unmirror', camUnmirrored);
+        remoteVideo.classList.toggle('ks-call-unmirror', camUnmirrored);
+        callFlipBtn.classList.toggle('off', camUnmirrored);
+    });
 
     incAccept.addEventListener('click', async () => {
         if (!incomingOffer || !callPeer) return;
+        stopRingtone();
         incToast.classList.remove('open');
         showCallUI(callPeer, 'Connecting...');
         try {
@@ -1676,6 +2311,7 @@
                     incName.textContent = sig.caller_name;
                     incType.textContent = sig.call_type === 'video' ? 'Incoming Video Call...' : 'Incoming Voice Call...';
                     incToast.classList.add('open');
+                    startRingtone('incoming');
                 } else if (sig.signal_type === 'answer' && pc && sig.payload) {
                     await pc.setRemoteDescription(new RTCSessionDescription(JSON.parse(sig.payload)));
                     startCallTimer();
@@ -1689,6 +2325,6 @@
     }
 
     setInterval(pollSignals, 2200);
-    setInterval(refreshUnread, 15000);
+    setInterval(refreshUnread, 4000);
 })();
 </script>

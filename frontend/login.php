@@ -45,10 +45,6 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
-if (!empty($_GET['oauth_error'])) {
-    $error = trim((string)$_GET['oauth_error']);
-}
-
 /* =========================================================
    LOGIN AND REGISTRATION PROCESSING
 ========================================================= */
@@ -343,7 +339,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="<?= $activeForm === 'signup' ? 'is-signup' : '' ?>">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -377,6 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 html, body {
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     color: #ffffff;
     background-color: #0c0409;
@@ -1360,51 +1357,6 @@ body.is-signup .bg-video {
     height: 18px;
 }
 
-.btn-facebook-pill {
-    position: relative;
-    width: 100%;
-    min-height: 46px;
-    padding: 0 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 999px;
-    background: #131314;
-    border: 1px solid #5f6368;
-    color: #e3e3e3;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-    cursor: pointer;
-    text-decoration: none;
-    margin-bottom: 8px;
-    transition: background 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.btn-facebook-pill:hover {
-    background: #1e1f20;
-    border-color: #8e918f;
-    transform: translateY(-1px);
-}
-
-.btn-facebook-pill .fb-circle {
-    position: absolute;
-    left: 6px;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #1877F2;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.btn-facebook-pill .fb-circle svg {
-    width: 18px;
-    height: 18px;
-}
-
 /* =========================================================
    BOTTOM SWITCH LINK
 ========================================================= */
@@ -1576,72 +1528,154 @@ body.is-signup .bg-video {
 /* =========================================================
    NON-SCROLLABLE LOGIN VIEW & COMPACT SIGN UP VIEW
 ========================================================= */
+html:not(.is-signup),
 body:not(.is-signup) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
     height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
 }
 body:not(.is-signup) .page-container {
+    height: 100vh;
     height: 100dvh;
-    padding: 8px 20px;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    padding: clamp(6px, 1.5vh, 18px) clamp(12px, 3vw, 20px);
     justify-content: center;
+    overflow: hidden;
 }
 body:not(.is-signup) .brand-header-center {
-    margin-bottom: 8px;
+    margin-bottom: clamp(4px, 1vh, 12px);
+}
+body:not(.is-signup) .cursive-top-tag {
+    font-size: clamp(17px, 2.4vh, 23px);
+    margin-bottom: clamp(4px, 0.8vh, 8px);
 }
 body:not(.is-signup) .glass-card {
-    padding: 18px 24px;
+    padding: clamp(12px, 2vh, 22px) clamp(14px, 4vw, 26px);
 }
 body:not(.is-signup) .signin-card-header {
-    margin-bottom: 10px;
+    margin-bottom: clamp(4px, 1vh, 10px);
 }
 body:not(.is-signup) .signin-card-header h2 {
-    font-size: 24px;
+    font-size: clamp(19px, 2.6vh, 25px);
 }
 body:not(.is-signup) .alert-box {
-    padding: 8px 12px;
-    margin-bottom: 10px;
+    padding: 7px 12px;
+    margin-bottom: 6px;
     font-size: 12px;
 }
 body:not(.is-signup) .input-group {
-    margin-bottom: 8px;
+    margin-bottom: clamp(5px, 0.9vh, 10px);
 }
 body:not(.is-signup) .pill-input {
-    min-height: 44px;
+    min-height: clamp(38px, 5vh, 46px);
+}
+body:not(.is-signup) .options-line {
+    margin-bottom: clamp(6px, 1vh, 12px);
+    font-size: 12px;
 }
 body:not(.is-signup) .btn-primary-action {
-    min-height: 44px;
+    min-height: clamp(40px, 5.2vh, 48px);
 }
 body:not(.is-signup) .divider-row {
-    margin: 9px 0;
+    margin: clamp(5px, 0.9vh, 10px) 0;
 }
-body:not(.is-signup) .btn-google-pill,
-body:not(.is-signup) .btn-facebook-pill {
-    min-height: 40px;
-    margin-bottom: 7px;
+body:not(.is-signup) .btn-google-pill {
+    min-height: clamp(38px, 4.8vh, 44px);
+    margin-bottom: clamp(4px, 0.8vh, 8px);
 }
-body:not(.is-signup) .btn-google-pill .g-circle,
-body:not(.is-signup) .btn-facebook-pill .fb-circle {
-    width: 28px;
-    height: 28px;
+body:not(.is-signup) .btn-google-pill .g-circle {
+    width: 26px;
+    height: 26px;
 }
 body:not(.is-signup) .footer-switch-text {
-    margin-top: 8px;
+    margin-top: clamp(4px, 0.9vh, 10px);
 }
 body:not(.is-signup) .trust-strip {
-    margin-top: 10px;
+    margin-top: clamp(4px, 1vh, 10px);
 }
-@media (max-height: 620px) {
+@media (max-width: 520px) {
+    body:not(.is-signup) .page-container {
+        padding: 8px 14px;
+        justify-content: center;
+    }
+    body:not(.is-signup) .brand-icon-wrap {
+        width: 36px;
+        height: 36px;
+    }
+    body:not(.is-signup) .brand-title {
+        font-size: 17px;
+    }
+    body:not(.is-signup) .brand-tagline {
+        font-size: 8.5px;
+    }
+    body:not(.is-signup) .cursive-top-tag {
+        font-size: 16px;
+        margin-bottom: 2px;
+    }
+    body:not(.is-signup) .cursive-top-tag .underline-svg {
+        width: 68px;
+        height: 5px;
+    }
+    body:not(.is-signup) .glass-card {
+        padding: 14px 16px;
+        border-radius: 20px;
+    }
+    body:not(.is-signup) .signin-card-header h2 {
+        font-size: 20px;
+    }
+    body:not(.is-signup) .signin-card-header p {
+        font-size: 11.5px;
+        margin-top: 2px;
+    }
+    body:not(.is-signup) .pill-input {
+        min-height: 42px;
+    }
+    body:not(.is-signup) .btn-primary-action {
+        min-height: 43px;
+        font-size: 14px;
+    }
+    body:not(.is-signup) .btn-google-pill {
+        min-height: 40px;
+        font-size: 13px;
+    }
+    body:not(.is-signup) .badges-container-center {
+        padding: 6px 10px;
+        gap: 8px;
+    }
+    body:not(.is-signup) .video-control-pill {
+        display: none;
+    }
+}
+@media (max-height: 380px) {
+    html:not(.is-signup),
     body:not(.is-signup) {
+        position: static;
         height: auto;
+        max-height: none;
         overflow-y: auto;
     }
     body:not(.is-signup) .page-container {
         height: auto;
+        max-height: none;
+        overflow: visible;
     }
 }
 
+html.is-signup,
 body.is-signup {
+    height: auto;
+    min-height: 100dvh;
+    max-height: none;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 body.is-signup .page-container {
@@ -1924,13 +1958,6 @@ body.is-signup .divider-row {
                         </svg>
                     </span>
                     <span>Sign in with Google</span>
-                </a>
-
-                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" onclick="return startKickstartFacebook('signin');">
-                    <span class="fb-circle" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.28-1.73 1.76-1.73z"/></svg>
-                    </span>
-                    <span>Continue with Facebook</span>
                 </a>
 
                 <!-- Switch to Signup -->
@@ -2237,13 +2264,6 @@ body.is-signup .divider-row {
                     <span>Sign up with Google</span>
                 </a>
 
-                <a href="../backend/facebook_oauth.php?start=1" class="btn-facebook-pill" onclick="return startKickstartFacebook('signup');">
-                    <span class="fb-circle" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="#ffffff"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.05.28-1.73 1.76-1.73z"/></svg>
-                    </span>
-                    <span>Continue with Facebook</span>
-                </a>
-
                 <!-- Switch to Login -->
                 <p class="footer-switch-text">
                     Already have an account?
@@ -2417,7 +2437,9 @@ function transitionToForm(target) {
     if (!currentForm || !nextForm || currentForm === nextForm) return;
 
     loginTransitionBusy = true;
+    document.documentElement.classList.toggle('is-signup', isSignup);
     document.body.classList.toggle('is-signup', isSignup);
+    if (!isSignup) window.scrollTo(0, 0);
 
     const enteringClass = isReturningToSignin ? 'enter-from-left' : 'enter-from-right';
     const exitingClass = isReturningToSignin ? 'exit-to-right' : 'exit-to-left';
@@ -2681,17 +2703,6 @@ window.startKickstartOAuth = function (provider, mode, button) {
     });
 
     tokenClient.requestAccessToken({ prompt: 'select_account' });
-    return false;
-};
-
-window.startKickstartFacebook = function (mode) {
-    let url = '../backend/facebook_oauth.php?start=1';
-    if (mode === 'signup') {
-        const roleSelect = document.querySelector('#signupForm select[name="role"]');
-        const role = roleSelect ? roleSelect.value : 'player';
-        url += '&role=' + encodeURIComponent(role);
-    }
-    window.location.href = url;
     return false;
 };
 

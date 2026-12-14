@@ -52,6 +52,49 @@ function activityProofFileIsAvailable(string $filename): bool
     return $size !== false && $size > 0;
 }
 
+function compressVideoProofWithFfmpeg(string $dir, string $filename): string
+{
+    $srcPath = $dir . DIRECTORY_SEPARATOR . $filename;
+    $origSize = @filesize($srcPath);
+    if ($origSize === false || $origSize <= 2500000) {
+        return $filename;
+    }
+    if (!function_exists('exec')) {
+        return $filename;
+    }
+    $disabled = array_map('trim', explode(',', (string)ini_get('disable_functions')));
+    if (in_array('exec', $disabled, true)) {
+        return $filename;
+    }
+
+    $ffOut = [];
+    $ffCode = 1;
+    @exec('ffmpeg -version 2>&1', $ffOut, $ffCode);
+    if ($ffCode !== 0) {
+        return $filename;
+    }
+
+    $compressedFilename = bin2hex(random_bytes(20)) . '.mp4';
+    $destPath = $dir . DIRECTORY_SEPARATOR . $compressedFilename;
+    $cmd = 'ffmpeg -y -i ' . escapeshellarg($srcPath)
+        . ' -vf ' . escapeshellarg("scale='min(720,iw)':-2")
+        . ' -c:v libx264 -preset veryfast -crf 28 -c:a aac -b:a 96k -movflags +faststart '
+        . escapeshellarg($destPath) . ' 2>&1';
+
+    $out = [];
+    $code = 1;
+    @exec($cmd, $out, $code);
+    if ($code === 0 && is_file($destPath)) {
+        $newSize = @filesize($destPath);
+        if ($newSize !== false && $newSize > 0 && $newSize < $origSize) {
+            @unlink($srcPath);
+            return $compressedFilename;
+        }
+        @unlink($destPath);
+    }
+    return $filename;
+}
+
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
     @ini_set('display_errors', '0');
     ob_start();
@@ -102,6 +145,7 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
         if (!is_writable($dir)) activityProofRespond(['success'=>false,'message'=>'Proof storage is not writable. Check the Railway volume mount path and permissions.'],500);
         $filename = bin2hex(random_bytes(20)) . '.' . $ext;
         if (!move_uploaded_file($file['tmp_name'], $dir . DIRECTORY_SEPARATOR . $filename)) activityProofRespond(['success'=>false,'message'=>'Could not save the video.'],500);
+        $filename = compressVideoProofWithFfmpeg($dir, $filename);
         $note = trim((string)($_POST['player_note'] ?? ''));
         if (strlen($note) > 4000) {
             @unlink($dir . DIRECTORY_SEPARATOR . $filename);

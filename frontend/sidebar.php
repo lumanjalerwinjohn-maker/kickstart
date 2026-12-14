@@ -98,11 +98,23 @@ if ($currentUserId > 0 && isset($conn)) {
                     <span>Player Requests</span>
                 </div>
                 <?php if ($pendingReqCount > 0): ?>
-                    <span style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
+                    <span data-pending-req-badge style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
                         <?= $pendingReqCount ?>
                     </span>
+                <?php else: ?>
+                    <span data-pending-req-badge style="display:none;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">0</span>
                 <?php endif; ?>
             </a>
+
+            <button type="button" class="nav-link" id="ksNotifSidebarBtnAdmin" onclick="window.ksToggleNotifDrawer && window.ksToggleNotifDrawer()" style="width:100%;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                    </span>
+                    <span>Notifications</span>
+                </div>
+                <span data-notif-unread-badge style="display:none;background:#f3b233;color:#1a060e;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">0</span>
+            </button>
 
             <a href="coach.php#activity-proof-review-section" class="nav-link">
                 <span class="nav-icon">
@@ -171,11 +183,23 @@ if ($currentUserId > 0 && isset($conn)) {
                     <span>Player Requests</span>
                 </div>
                 <?php if ($pendingReqCount > 0): ?>
-                    <span style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
+                    <span data-pending-req-badge style="background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">
                         <?= $pendingReqCount ?>
                     </span>
+                <?php else: ?>
+                    <span data-pending-req-badge style="display:none;background:#ef4444;color:#fff;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">0</span>
                 <?php endif; ?>
             </a>
+
+            <button type="button" class="nav-link" id="ksNotifSidebarBtnAdmin" onclick="window.ksToggleNotifDrawer && window.ksToggleNotifDrawer()" style="width:100%;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;text-align:left;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <span class="nav-icon">
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+                    </span>
+                    <span>Notifications</span>
+                </div>
+                <span data-notif-unread-badge style="display:none;background:#f3b233;color:#1a060e;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:10px;line-height:1.2;">0</span>
+            </button>
 
             <a href="coach.php#activity-proof-review-section" class="nav-link">
                 <span class="nav-icon">
@@ -264,13 +288,6 @@ if ($currentUserId > 0 && isset($conn)) {
                 <span>Leaderboard</span>
             </a>
 
-            <a href="certificate.php" class="nav-link <?= ($activeNav === 'certificate') ? 'active' : '' ?>">
-                <span class="nav-icon">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
-                </span>
-                <span>Certificates</span>
-            </a>
-
             <div style="font-size:10.5px;font-weight:800;letter-spacing:1.1px;color:rgba(255,255,255,0.42);text-transform:uppercase;padding:14px 14px 6px;">
                 FIELD &amp; GUIDE
             </div>
@@ -340,6 +357,374 @@ if ($currentUserId > 0 && isset($conn)) {
     </nav>
 
 </aside>
+
+<?php if ($isCoachRole && $currentUserId > 0): ?>
+<!-- Coach Notification Drawer & Live Toast -->
+<style>
+.ks-float-notif-btn {
+    position: fixed;
+    right: 22px;
+    bottom: <?= (($activeNav ?? '') !== 'chat') ? '90px' : '22px' ?>;
+    z-index: 1210;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(243, 178, 51, 0.65);
+    background: linear-gradient(135deg, #5b102c 0%, #2b0614 100%);
+    color: #f3b233;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5), 0 0 18px rgba(243, 178, 51, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.ks-float-notif-btn:hover {
+    transform: translateY(-2px) scale(1.06);
+}
+.ks-float-notif-btn.has-unread {
+    animation: ksBellPulse 2s infinite;
+}
+@keyframes ksBellPulse {
+    0%, 100% { box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 0 0 rgba(243,178,51,0.55); }
+    50% { box-shadow: 0 10px 26px rgba(0,0,0,0.5), 0 0 0 10px rgba(243,178,51,0); }
+}
+.ks-float-notif-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #16060d;
+}
+.ks-notif-toast-wrap {
+    position: fixed;
+    top: 18px;
+    right: 20px;
+    z-index: 1450;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 360px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+}
+@media (max-width: 768px) {
+    .ks-notif-toast-wrap {
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        width: auto;
+        max-width: none;
+    }
+    .ks-float-notif-btn {
+        right: 16px;
+        bottom: <?= (($activeNav ?? '') !== 'chat') ? '86px' : '18px' ?>;
+        width: 48px;
+        height: 48px;
+    }
+}
+.ks-notif-toast {
+    pointer-events: auto;
+    background: linear-gradient(145deg, rgba(45, 10, 24, 0.97), rgba(20, 5, 12, 0.98));
+    border: 1px solid rgba(243, 178, 51, 0.55);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    color: #f8fafc;
+    animation: ksNotifSlideIn 0.25s ease-out;
+}
+@keyframes ksNotifSlideIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.ks-notif-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 2, 5, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 1350;
+    display: none;
+}
+.ks-notif-drawer-backdrop.open { display: block; }
+.ks-notif-drawer {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    bottom: 16px;
+    width: 380px;
+    max-width: calc(100vw - 32px);
+    background: linear-gradient(180deg, rgba(31, 10, 20, 0.99), rgba(16, 5, 10, 0.99));
+    border: 1px solid rgba(243, 178, 51, 0.35);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    z-index: 1360;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    color: #f8fafc;
+}
+.ks-notif-drawer.open { display: flex; }
+.ks-notif-item {
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: background 0.15s ease;
+    text-align: left;
+    width: 100%;
+    background: transparent;
+    border-left: 3px solid transparent;
+    color: inherit;
+}
+.ks-notif-item:hover { background: rgba(255, 255, 255, 0.05); }
+.ks-notif-item.unread {
+    background: rgba(243, 178, 51, 0.08);
+    border-left-color: #f3b233;
+}
+</style>
+
+<button type="button" class="ks-float-notif-btn" id="ksFloatNotifBtn" onclick="window.ksToggleNotifDrawer()" aria-label="Coach Notifications" title="Coach Notifications">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    <span class="ks-float-notif-badge" id="ksFloatNotifBadge" data-notif-unread-badge>0</span>
+</button>
+
+<div class="ks-notif-toast-wrap" id="ksNotifToastWrap" aria-live="polite"></div>
+
+<div class="ks-notif-drawer-backdrop" id="ksNotifBackdrop" onclick="window.ksCloseNotifDrawer()"></div>
+<aside class="ks-notif-drawer" id="ksNotifDrawer" aria-label="Coach Notifications">
+    <div style="padding:14px 16px;background:linear-gradient(135deg,rgba(104,19,51,0.92),rgba(45,7,22,0.96));border-bottom:1px solid rgba(243,178,51,0.24);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div>
+            <div style="font-size:15px;font-weight:800;color:#fff;">🔔 Coach Notifications</div>
+            <div style="font-size:11.5px;color:rgba(255,255,255,0.65);">Player level requests &amp; alerts</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" onclick="window.ksMarkAllNotifsRead()" style="background:rgba(243,178,51,0.16);border:1px solid rgba(243,178,51,0.35);color:#f3b233;font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer;">Mark all read</button>
+            <button type="button" onclick="window.ksCloseNotifDrawer()" style="background:rgba(255,255,255,0.08);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:16px;">&times;</button>
+        </div>
+    </div>
+    <div id="ksNotifList" style="flex:1;overflow-y:auto;">
+        <div style="padding:24px;text-align:center;color:rgba(255,255,255,0.5);font-size:13px;">Loading notifications...</div>
+    </div>
+</aside>
+
+<script>
+(function() {
+    const CURRENT_COACH_ID = <?= (int)$currentUserId ?>;
+    const LAST_TOAST_KEY = 'ks_last_notif_id_' + CURRENT_COACH_ID;
+    let latestNotifications = [];
+
+    function esc(str) {
+        const d = document.createElement('div');
+        d.textContent = str == null ? '' : String(str);
+        return d.innerHTML;
+    }
+
+    function updateBadges(unreadCount, pendingReqCount) {
+        document.querySelectorAll('[data-notif-unread-badge]').forEach(el => {
+            if (unreadCount > 0) {
+                el.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+                el.style.display = el.classList.contains('ks-float-notif-badge') ? 'inline-flex' : 'inline-block';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+        const floatBtn = document.getElementById('ksFloatNotifBtn');
+        if (floatBtn) {
+            floatBtn.classList.toggle('has-unread', unreadCount > 0);
+        }
+        document.querySelectorAll('[data-pending-req-badge]').forEach(el => {
+            if (pendingReqCount > 0) {
+                el.textContent = String(pendingReqCount);
+                el.style.display = 'inline-block';
+            } else {
+                el.style.display = 'none';
+            }
+        });
+    }
+
+    function renderDrawerList(items) {
+        const listEl = document.getElementById('ksNotifList');
+        if (!listEl) return;
+        if (!items || items.length === 0) {
+            listEl.innerHTML = '<div style="padding:32px 18px;text-align:center;color:rgba(255,255,255,0.5);font-size:13px;">No notifications yet. When a player requests the next level, you will see it here.</div>';
+            return;
+        }
+        listEl.innerHTML = items.map(n => `
+            <button type="button" class="ks-notif-item ${n.is_read ? '' : 'unread'}" onclick="window.ksOpenNotif(${n.id}, '${esc(n.link || 'coach.php#pending-requests-section')}')">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:13px;font-weight:800;color:${n.is_read ? '#e2d4dc' : '#f3b233'};">${esc(n.title)}</span>
+                    ${n.is_read ? '' : '<span style="width:8px;height:8px;border-radius:50%;background:#f3b233;flex-shrink:0;"></span>'}
+                </div>
+                <div style="font-size:12.5px;line-height:1.45;color:rgba(255,255,255,0.82);margin-bottom:5px;">${esc(n.message)}</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.45);">${esc(n.created_at)}</div>
+            </button>
+        `).join('');
+    }
+
+    function playNotifAlert(n) {
+        try {
+            if (navigator.vibrate) {
+                navigator.vibrate([180, 80, 180]);
+            }
+        } catch (e) {}
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.11);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.36);
+            }
+        } catch (e) {}
+        try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && n) {
+                const sysNotif = new Notification(n.title || 'Kickstart Coach Alert', {
+                    body: n.message || '',
+                    icon: 'images/kickstart-app-icon-1024.png'
+                });
+                sysNotif.onclick = function() {
+                    window.focus();
+                    window.ksOpenNotif(n.id, n.link || 'coach.php#pending-requests-section');
+                };
+            }
+        } catch (e) {}
+    }
+
+    function showToast(n) {
+        const wrap = document.getElementById('ksNotifToastWrap');
+        if (!wrap) return;
+        const toast = document.createElement('div');
+        toast.className = 'ks-notif-toast';
+        const targetLink = n.link || 'coach.php#pending-requests-section';
+        toast.innerHTML = `
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+                <div style="font-size:13.5px;font-weight:800;color:#f3b233;">🔔 ${esc(n.title)}</div>
+                <button type="button" aria-label="Dismiss" style="background:none;border:none;color:rgba(255,255,255,0.6);cursor:pointer;font-size:16px;line-height:1;">&times;</button>
+            </div>
+            <div style="font-size:12.5px;line-height:1.45;color:rgba(255,255,255,0.88);margin:6px 0 10px;">${esc(n.message)}</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="ks-toast-go" style="background:linear-gradient(135deg,#f3b233,#d99416);color:#1a060e;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">Review Request &rarr;</button>
+            </div>
+        `;
+        const closeBtn = toast.querySelector('button[aria-label="Dismiss"]');
+        closeBtn.addEventListener('click', () => toast.remove());
+        toast.querySelector('.ks-toast-go').addEventListener('click', () => {
+            window.ksOpenNotif(n.id, targetLink);
+        });
+        wrap.appendChild(toast);
+        setTimeout(() => { if (toast.parentNode) toast.remove(); }, 20000);
+    }
+
+    async function pollNotifications() {
+        try {
+            const res = await fetch('../backend/notifications_api.php?action=poll&_t=' + Date.now(), {
+                credentials: 'same-origin',
+                cache: 'no-store'
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data || !data.success) return;
+
+            latestNotifications = Array.isArray(data.notifications) ? data.notifications : [];
+            const unreadCount = Number(data.unread_count || 0);
+            updateBadges(unreadCount, Number(data.pending_requests_count || 0));
+            renderDrawerList(latestNotifications);
+
+            const lastSeenId = Number(localStorage.getItem(LAST_TOAST_KEY) || 0);
+            const sessionKey = 'ks_notif_session_' + CURRENT_COACH_ID;
+            const sessionShown = sessionStorage.getItem(sessionKey) === '1';
+
+            const unreadNewest = latestNotifications.filter(n => !n.is_read && n.id > lastSeenId);
+            if (unreadNewest.length > 0) {
+                const maxId = Math.max(...unreadNewest.map(n => n.id));
+                localStorage.setItem(LAST_TOAST_KEY, String(maxId));
+                sessionStorage.setItem(sessionKey, '1');
+                unreadNewest.slice(0, 2).reverse().forEach(showToast);
+                playNotifAlert(unreadNewest[0]);
+            } else if (!sessionShown && unreadCount > 0) {
+                sessionStorage.setItem(sessionKey, '1');
+                const firstUnread = latestNotifications.find(n => !n.is_read);
+                if (firstUnread) {
+                    showToast(firstUnread);
+                }
+            }
+        } catch (e) {}
+    }
+
+    window.ksToggleNotifDrawer = function() {
+        try {
+            if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+        } catch (e) {}
+        const drawer = document.getElementById('ksNotifDrawer');
+        const backdrop = document.getElementById('ksNotifBackdrop');
+        if (!drawer || !backdrop) return;
+        const willOpen = !drawer.classList.contains('open');
+        drawer.classList.toggle('open', willOpen);
+        backdrop.classList.toggle('open', willOpen);
+        if (willOpen) pollNotifications();
+    };
+
+    window.ksCloseNotifDrawer = function() {
+        const drawer = document.getElementById('ksNotifDrawer');
+        const backdrop = document.getElementById('ksNotifBackdrop');
+        if (drawer) drawer.classList.remove('open');
+        if (backdrop) backdrop.classList.remove('open');
+    };
+
+    window.ksOpenNotif = async function(id, link) {
+        try {
+            await fetch('../backend/notifications_api.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'mark_read', id: id })
+            });
+        } catch (e) {}
+        window.ksCloseNotifDrawer();
+        window.location.href = link || 'coach.php#pending-requests-section';
+    };
+
+    window.ksMarkAllNotifsRead = async function() {
+        try {
+            await fetch('../backend/notifications_api.php', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'mark_all_read' })
+            });
+            pollNotifications();
+        } catch (e) {}
+    };
+
+    pollNotifications();
+    setInterval(pollNotifications, 5000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) pollNotifications();
+    });
+    window.addEventListener('focus', pollNotifications);
+})();
+</script>
+<?php endif; ?>
 
 <?php if (($activeNav ?? '') !== 'chat') { include __DIR__ . '/floating_chat.php'; } ?>
 

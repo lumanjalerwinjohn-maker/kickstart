@@ -37,72 +37,85 @@ $delay_ms = 2600;
             --run: <?= (int)$delay_ms ?>ms;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        html { background: #0f050b; }
+        html { background: #0f050b; height: 100%; }
 
         body {
+            min-height: 100vh;
             min-height: 100dvh;
             display: grid;
             place-items: center;
-            padding: 24px;
+            padding: max(20px, env(safe-area-inset-top)) clamp(16px, 5vw, 32px) max(20px, env(safe-area-inset-bottom));
             font-family: 'DM Sans', system-ui, sans-serif;
             color: var(--text);
             background:
                 radial-gradient(ellipse at 50% 38%, rgba(104, 19, 51, 0.55), transparent 62%),
                 var(--bg);
+            overflow: hidden;
             opacity: 0;
-            animation: ksLoadFadeIn 0.28s ease-out forwards;
-            transition: opacity 0.3s ease-out;
+            transform: translate3d(0, 6px, 0);
+            animation: ksLoadFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
         }
-        body.is-leaving { opacity: 0; }
-        @keyframes ksLoadFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        body.is-leaving {
+            opacity: 0;
+            transform: translate3d(0, -4px, 0) scale(0.99);
+        }
+        @keyframes ksLoadFadeIn {
+            from { opacity: 0; transform: translate3d(0, 6px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
 
         main {
             width: 100%;
-            max-width: 420px;
+            max-width: min(420px, 100%);
             text-align: center;
         }
 
         .brand {
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
-            font-size: clamp(32px, 9vw, 44px);
+            font-size: clamp(30px, 8vw, 46px);
             letter-spacing: -0.5px;
-            margin-bottom: 40px;
+            margin-bottom: clamp(28px, 5vh, 42px);
         }
 
         /* A ball rolling along the touchline */
         .pitch {
             position: relative;
-            height: 56px;
-            margin-bottom: 28px;
+            height: clamp(48px, 8vw, 56px);
+            margin-bottom: clamp(20px, 4vh, 28px);
         }
         .line {
             position: absolute;
             left: 0; right: 0; bottom: 6px;
             height: 4px;
-            border-radius: 2px;
+            border-radius: 999px;
             background: rgba(255, 255, 255, 0.12);
             overflow: hidden;
         }
         .fill {
             height: 100%;
             width: 100%;
-            background: var(--gold);
+            background: linear-gradient(90deg, #d98f16, var(--gold), #ffd36e);
+            box-shadow: 0 0 12px rgba(243, 178, 51, 0.55);
             transform: scaleX(0);
             transform-origin: left;
-            animation: fill var(--run) cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+            will-change: transform;
+            animation: fill var(--run) cubic-bezier(0.37, 0, 0.18, 1) forwards;
         }
         .ball-track {
             position: absolute;
-            left: 0; right: 44px; bottom: 10px;
-            height: 44px;
+            left: 0; right: clamp(36px, 7vw, 44px); bottom: 10px;
+            height: clamp(36px, 7vw, 44px);
             will-change: transform;
-            animation: slideTrack var(--run) cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+            animation: slideTrack var(--run) cubic-bezier(0.37, 0, 0.18, 1) forwards;
         }
         .ball {
-            width: 44px; height: 44px;
+            width: clamp(36px, 7vw, 44px);
+            height: clamp(36px, 7vw, 44px);
             will-change: transform;
-            animation: spinBall var(--run) cubic-bezier(0.45, 0.05, 0.3, 1) forwards;
+            animation: spinBall var(--run) cubic-bezier(0.37, 0, 0.18, 1) forwards;
         }
         .ball svg { display: block; width: 100%; height: 100%; }
 
@@ -120,9 +133,21 @@ $delay_ms = 2600;
         }
 
         .status {
-            font-size: 15px;
+            font-size: clamp(14px, 3.5vw, 15.5px);
             color: var(--muted);
             min-height: 1.5em;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+        .status.is-swapping {
+            opacity: 0;
+            transform: translate3d(0, 3px, 0);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body, .fill, .ball-track, .ball, .status {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -155,18 +180,26 @@ $delay_ms = 2600;
     <script>
         var destination = <?= json_encode($destination) ?>;
         var delay = <?= (int)$delay_ms ?>;
+        var statusEl = document.getElementById('status');
 
         setTimeout(function () {
-            document.getElementById('status').textContent = 'Kick-off';
-        }, delay * 0.8);
+            if (!statusEl) return;
+            statusEl.classList.add('is-swapping');
+            setTimeout(function () {
+                statusEl.textContent = 'Kick-off';
+                statusEl.classList.remove('is-swapping');
+            }, 180);
+        }, Math.max(0, delay * 0.78 - 180));
 
         setTimeout(function () {
-            document.body.classList.add('is-leaving');
+            requestAnimationFrame(function () {
+                document.body.classList.add('is-leaving');
+            });
         }, delay + 40);
 
         setTimeout(function () {
             window.location.replace(destination);
-        }, delay + 320);
+        }, delay + 380);
     </script>
 </body>
 </html>

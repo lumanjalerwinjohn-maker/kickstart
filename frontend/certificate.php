@@ -4,6 +4,10 @@ require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/
 
 $user = requireAuth($conn);
 $isStaff = in_array($user['role'] ?? 'player', ['coach', 'admin'], true);
+if (!$isStaff) {
+    header("Location: index.php?error=unauthorized");
+    exit();
+}
 $activeNav = 'certificate';
 
 // Staff (Coach/Admin) can select a player to generate a certificate for; players view their own

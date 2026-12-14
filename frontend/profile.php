@@ -1,6 +1,11 @@
 <?php
 require_once file_exists(__DIR__ . '/../backend/auth.php') ? __DIR__ . '/../backend/auth.php' : __DIR__ . '/auth.php';
 require_once file_exists(__DIR__ . '/../backend/tier_helper.php') ? __DIR__ . '/../backend/tier_helper.php' : __DIR__ . '/tier_helper.php';
+if (file_exists(__DIR__ . '/../backend/notifications_helper.php')) {
+    require_once __DIR__ . '/../backend/notifications_helper.php';
+} else {
+    require_once __DIR__ . '/notifications_helper.php';
+}
 
 $currentUser = requireAuth($conn);
 $userId = (int)$currentUser['id'];
@@ -193,6 +198,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['request_level'])) {
         $stmtReq = @$conn->prepare("INSERT INTO level_requests (user_id, requested_level, status, evidence_file, evidence_type, player_note) VALUES (?, ?, 'pending', ?, ?, ?)");
         $stmtReq->bind_param("issss", $userId, $targetTier, $emptyEvidence, $defaultType, $playerNote);
         if ($stmtReq->execute()) {
+            $newReqId = (int)($stmtReq->insert_id ?: $conn->insert_id);
+            notifyCoachesOfLevelRequest($conn, $user, $newReqId, $targetTier, $playerNote);
             $saveMsg = "Next tier unlock request (" . htmlspecialchars($targetTier) . ") submitted to your coach!";
             $pendingReq = getPendingLevelRequest($conn, $userId);
         } else {

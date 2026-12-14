@@ -3,13 +3,12 @@ if (session_status() === PHP_SESSION_NONE) {
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
         || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     @session_set_cookie_params([
-        'lifetime' => 60 * 60 * 24 * 30,
+        'lifetime' => 0,
         'path'     => '/',
         'secure'   => $isHttps,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
-    @ini_set('session.gc_maxlifetime', (string)(60 * 60 * 24 * 30));
     @session_start();
 }
 
@@ -180,19 +179,8 @@ function kickstartClearRememberCookie(): void {
  * Get currently logged-in user array, or null if guest.
  */
 function getCurrentUser($conn = null) {
-    if (!isset($_SESSION['user_id']) && !empty($_COOKIE['kickstart_auth'])) {
-        $parts = explode('|', (string)$_COOKIE['kickstart_auth']);
-        if (count($parts) === 3) {
-            [$uidStr, $expStr, $sig] = $parts;
-            $uid = (int)$uidStr;
-            $exp = (int)$expStr;
-            $expected = hash_hmac('sha256', $uid . '|' . $exp, kickstartAuthSecret());
-            if ($uid > 0 && $exp > time() && hash_equals($expected, $sig)) {
-                $_SESSION['user_id'] = $uid;
-            } else {
-                kickstartClearRememberCookie();
-            }
-        }
+    if (!empty($_COOKIE['kickstart_auth'])) {
+        kickstartClearRememberCookie();
     }
 
     if (!isset($_SESSION['user_id'])) {
@@ -246,7 +234,7 @@ function loginUser($user) {
     $_SESSION['avatar'] = $user['avatar'] ?? '⚽';
     $_SESSION['profile_picture'] = $user['profile_picture'] ?? null;
     $_SESSION['role'] = $user['role'] ?? 'player';
-    kickstartSetRememberCookie((int)$user['id']);
+    kickstartClearRememberCookie();
 
     global $conn;
     if ($conn) {

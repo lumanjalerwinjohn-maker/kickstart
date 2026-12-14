@@ -49,12 +49,24 @@ if (!$action && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 function ensureChatEnhancements($conn) {
-    if (!empty($_SESSION['chat_schema_v2'])) return;
+    if (!empty($_SESSION['chat_schema_v3'])) return;
     if ($conn instanceof PgMysqliCompat) {
         @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_url VARCHAR(500) DEFAULT NULL");
         @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS media_type VARCHAR(20) DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_to_id INTEGER DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_preview VARCHAR(180) DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS reply_sender VARCHAR(100) DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS reactions TEXT DEFAULT NULL");
+        @$conn->query("ALTER TABLE messages ADD COLUMN IF NOT EXISTS is_unsent SMALLINT NOT NULL DEFAULT 0");
+
         @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS media_url VARCHAR(500) DEFAULT NULL");
         @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS media_type VARCHAR(20) DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS reply_to_id INTEGER DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS reply_preview VARCHAR(180) DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS reply_sender VARCHAR(100) DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS reactions TEXT DEFAULT NULL");
+        @$conn->query("ALTER TABLE chat_group_messages ADD COLUMN IF NOT EXISTS is_unsent SMALLINT NOT NULL DEFAULT 0");
+
         @$conn->query("CREATE TABLE IF NOT EXISTS chat_call_signals (
             id SERIAL PRIMARY KEY,
             caller_id INTEGER NOT NULL,
@@ -65,9 +77,24 @@ function ensureChatEnhancements($conn) {
             status VARCHAR(20) NOT NULL DEFAULT 'active',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
+        @$conn->query("CREATE TABLE IF NOT EXISTS chat_typing (
+            user_id INTEGER NOT NULL,
+            target_type VARCHAR(10) NOT NULL,
+            target_id INTEGER NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, target_type, target_id)
+        )");
     } else {
         foreach (['messages', 'chat_group_messages'] as $tbl) {
-            foreach (["media_url VARCHAR(500) DEFAULT NULL", "media_type VARCHAR(20) DEFAULT NULL"] as $colDef) {
+            foreach ([
+                "media_url VARCHAR(500) DEFAULT NULL",
+                "media_type VARCHAR(20) DEFAULT NULL",
+                "reply_to_id INT DEFAULT NULL",
+                "reply_preview VARCHAR(180) DEFAULT NULL",
+                "reply_sender VARCHAR(100) DEFAULT NULL",
+                "reactions TEXT DEFAULT NULL",
+                "is_unsent TINYINT(1) NOT NULL DEFAULT 0"
+            ] as $colDef) {
                 $colName = explode(' ', $colDef)[0];
                 $chk = @$conn->query("SHOW COLUMNS FROM $tbl LIKE '$colName'");
                 if ($chk && $chk->num_rows == 0) {
@@ -85,10 +112,32 @@ function ensureChatEnhancements($conn) {
             status VARCHAR(20) NOT NULL DEFAULT 'active',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        @$conn->query("CREATE TABLE IF NOT EXISTS chat_typing (
+            user_id INT NOT NULL,
+            target_type VARCHAR(10) NOT NULL,
+            target_id INT NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, target_type, target_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
-    $_SESSION['chat_schema_v2'] = true;
+    $_SESSION['chat_schema_v3'] = true;
 }
 ensureChatEnhancements($conn);
+
+function decodeReactions($raw) {
+    if (empty($raw)) return new stdClass();
+    $dec = json_decode($raw, true);
+    if (!is_array($dec) || empty($dec)) return new stdClass();
+    return $dec;
+}
+
+function touchUserSeen($conn, $uid) {
+    $s = @$conn->prepare("UPDATE users SET last_seen = NOW() WHERE id = ?");
+    if ($s) {
+        $s->bind_param("i", $uid);
+        @$s->execute();
+    }
+}
 
 // Group auto-enrollment for default groups removed — groups are user-created only
 
@@ -124,13 +173,20 @@ if ($action === 'send') {
         exit();
     }
 
+    $replyToId    = isset($_POST['reply_to_id']) && (int)$_POST['reply_to_id'] > 0 ? (int)$_POST['reply_to_id'] : null;
+    $replyPreview = $replyToId ? mb_substr(trim((string)($_POST['reply_preview'] ?? '')), 0, 180) : null;
+    $replySender  = $replyToId ? mb_substr(trim((string)($_POST['reply_sender'] ?? '')), 0, 100) : null;
+
     // Insert message
-    $stmtIns = $conn->prepare("INSERT INTO messages (sender_id, receiver_id, message, is_read, created_at) VALUES (?, ?, ?, 0, NOW())");
-    $stmtIns->bind_param("iis", $userId, $receiverId, $message);
+    $stmtIns = $conn->prepare("INSERT INTO messages (sender_id, receiver_id, message, reply_to_id, reply_preview, reply_sender, is_read, created_at) VALUES (?, ?, ?, ?, ?, ?, 0, NOW())");
+    $stmtIns->bind_param("iisiss", $userId, $receiverId, $message, $replyToId, $replyPreview, $replySender);
 
     if ($stmtIns->execute()) {
         $msgId = $stmtIns->insert_id;
         $now = date('Y-m-d H:i:s');
+        $clrTyp = @$conn->prepare("DELETE FROM chat_typing WHERE user_id = ? AND target_type = 'dm' AND target_id = ?");
+        if ($clrTyp) { $clrTyp->bind_param("ii", $userId, $receiverId); @$clrTyp->execute(); }
+        touchUserSeen($conn, $userId);
 
         global $firestore;
         if (isset($firestore)) {
@@ -149,15 +205,20 @@ if ($action === 'send') {
         echo json_encode([
             'success' => true,
             'message' => [
-                'id'          => $msgId,
-                'sender_id'   => $userId,
-                'receiver_id' => $receiverId,
-                'message'     => $message,
-                'is_read'     => 0,
-                'created_at'  => $now,
-                'time'        => date('g:i A', strtotime($now)),
-                'date'        => date('M j, Y', strtotime($now)),
-                'is_me'       => true
+                'id'            => $msgId,
+                'sender_id'     => $userId,
+                'receiver_id'   => $receiverId,
+                'message'       => $message,
+                'reply_to_id'   => $replyToId,
+                'reply_preview' => $replyPreview,
+                'reply_sender'  => $replySender,
+                'reactions'     => new stdClass(),
+                'is_unsent'     => 0,
+                'is_read'       => 0,
+                'created_at'    => $now,
+                'time'          => date('g:i A', strtotime($now)),
+                'date'          => date('M j, Y', strtotime($now)),
+                'is_me'         => true
             ]
         ]);
     } else {
@@ -178,9 +239,11 @@ if ($action === 'fetch') {
         exit();
     }
 
+    touchUserSeen($conn, $userId);
+
     if ($afterId > 0) {
         $stmtM = $conn->prepare("
-            SELECT id, sender_id, receiver_id, message, media_url, media_type, is_read, created_at
+            SELECT id, sender_id, receiver_id, message, media_url, media_type, reply_to_id, reply_preview, reply_sender, reactions, is_unsent, is_read, created_at
             FROM messages
             WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
               AND id > ?
@@ -189,7 +252,7 @@ if ($action === 'fetch') {
         $stmtM->bind_param("iiiii", $userId, $withId, $withId, $userId, $afterId);
     } else {
         $stmtM = $conn->prepare("
-            SELECT id, sender_id, receiver_id, message, media_url, media_type, is_read, created_at
+            SELECT id, sender_id, receiver_id, message, media_url, media_type, reply_to_id, reply_preview, reply_sender, reactions, is_unsent, is_read, created_at
             FROM messages
             WHERE (sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?)
             ORDER BY id ASC
@@ -211,17 +274,23 @@ if ($action === 'fetch') {
 
         $cTime = strtotime($row['created_at']);
         $messages[] = [
-            'id'          => (int)$row['id'],
-            'sender_id'   => (int)$row['sender_id'],
-            'receiver_id' => (int)$row['receiver_id'],
-            'message'     => $row['message'],
-            'media_url'   => $row['media_url'] ?? null,
-            'media_type'  => $row['media_type'] ?? null,
-            'is_read'     => (int)$row['is_read'],
-            'created_at'  => $row['created_at'],
-            'time'        => date('g:i A', $cTime),
-            'date'        => date('M j, Y', $cTime),
-            'is_me'       => $isMe
+            'id'            => (int)$row['id'],
+            'sender_id'     => (int)$row['sender_id'],
+            'receiver_id'   => (int)$row['receiver_id'],
+            'message'       => $row['message'],
+            'media_url'     => $row['media_url'] ?? null,
+            'media_type'    => $row['media_type'] ?? null,
+            'reply_to_id'   => !empty($row['reply_to_id']) ? (int)$row['reply_to_id'] : null,
+            'reply_preview' => $row['reply_preview'] ?? null,
+            'reply_sender'  => $row['reply_sender'] ?? null,
+            'reactions'     => decodeReactions($row['reactions'] ?? null),
+            'is_unsent'     => (int)($row['is_unsent'] ?? 0),
+            'is_read'       => (int)$row['is_read'],
+            'created_at'    => $row['created_at'],
+            'timestamp'     => $cTime,
+            'time'          => date('g:i A', $cTime),
+            'date'          => date('M j, Y', $cTime),
+            'is_me'         => $isMe
         ];
     }
 
@@ -232,10 +301,66 @@ if ($action === 'fetch') {
         $stmtRead->execute();
     }
 
+    // Check last message read by partner (for live Seen indicator)
+    $lastReadId = 0;
+    $stmtLR = $conn->prepare("SELECT MAX(id) AS max_read_id FROM messages WHERE sender_id = ? AND receiver_id = ? AND is_read = 1");
+    if ($stmtLR) {
+        $stmtLR->bind_param("ii", $userId, $withId);
+        $stmtLR->execute();
+        $lrRow = $stmtLR->get_result()->fetch_assoc();
+        $lastReadId = (int)($lrRow['max_read_id'] ?? 0);
+    }
+
+    // Check partner online & typing status
+    $partnerOnline = false;
+    $stmtPO = $conn->prepare("SELECT (last_seen >= DATE_SUB(NOW(), INTERVAL 75 SECOND)) AS is_online FROM users WHERE id = ? LIMIT 1");
+    if ($stmtPO) {
+        $stmtPO->bind_param("i", $withId);
+        $stmtPO->execute();
+        $poRow = $stmtPO->get_result()->fetch_assoc();
+        $partnerOnline = !empty($poRow['is_online']);
+    }
+
+    $isTyping = false;
+    $stmtTyp = $conn->prepare("SELECT 1 FROM chat_typing WHERE user_id = ? AND target_type = 'dm' AND target_id = ? AND updated_at >= DATE_SUB(NOW(), INTERVAL 5 SECOND) LIMIT 1");
+    if ($stmtTyp) {
+        $stmtTyp->bind_param("ii", $withId, $userId);
+        $stmtTyp->execute();
+        $isTyping = ($stmtTyp->get_result()->num_rows > 0);
+    }
+
+    // Sync recent reactions & unsent states for incremental polls
+    $recentStates = [];
+    if ($afterId > 0) {
+        $stmtSt = $conn->prepare("
+            SELECT id, reactions, is_unsent
+            FROM messages
+            WHERE ((sender_id = ? AND receiver_id = ?) OR (sender_id = ? AND receiver_id = ?))
+              AND id <= ?
+            ORDER BY id DESC
+            LIMIT 60
+        ");
+        if ($stmtSt) {
+            $stmtSt->bind_param("iiiii", $userId, $withId, $withId, $userId, $afterId);
+            $stmtSt->execute();
+            $stRes = $stmtSt->get_result();
+            while ($st = $stRes->fetch_assoc()) {
+                $recentStates[(int)$st['id']] = [
+                    'reactions' => decodeReactions($st['reactions'] ?? null),
+                    'is_unsent' => (int)($st['is_unsent'] ?? 0)
+                ];
+            }
+        }
+    }
+
     echo json_encode([
-        'success'  => true,
-        'messages' => $messages,
-        'count'    => count($messages)
+        'success'        => true,
+        'messages'       => $messages,
+        'count'          => count($messages),
+        'last_read_id'   => $lastReadId,
+        'partner_online' => $partnerOnline,
+        'is_typing'      => $isTyping,
+        'recent_states'  => empty($recentStates) ? new stdClass() : $recentStates
     ]);
     exit();
 }
@@ -276,13 +401,20 @@ if ($action === 'group_send') {
     $chkMember->bind_param("ii", $groupId, $userId);
     $chkMember->execute();
 
+    $replyToId    = isset($_POST['reply_to_id']) && (int)$_POST['reply_to_id'] > 0 ? (int)$_POST['reply_to_id'] : null;
+    $replyPreview = $replyToId ? mb_substr(trim((string)($_POST['reply_preview'] ?? '')), 0, 180) : null;
+    $replySender  = $replyToId ? mb_substr(trim((string)($_POST['reply_sender'] ?? '')), 0, 100) : null;
+
     // Insert message
-    $stmtIns = $conn->prepare("INSERT INTO chat_group_messages (group_id, sender_id, message, created_at) VALUES (?, ?, ?, NOW())");
-    $stmtIns->bind_param("iis", $groupId, $userId, $message);
+    $stmtIns = $conn->prepare("INSERT INTO chat_group_messages (group_id, sender_id, message, reply_to_id, reply_preview, reply_sender, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())");
+    $stmtIns->bind_param("iisiss", $groupId, $userId, $message, $replyToId, $replyPreview, $replySender);
 
     if ($stmtIns->execute()) {
         $msgId = $stmtIns->insert_id;
         $now = date('Y-m-d H:i:s');
+        $clrTyp = @$conn->prepare("DELETE FROM chat_typing WHERE user_id = ? AND target_type = 'group' AND target_id = ?");
+        if ($clrTyp) { $clrTyp->bind_param("ii", $userId, $groupId); @$clrTyp->execute(); }
+        touchUserSeen($conn, $userId);
 
         global $firestore;
         if (isset($firestore)) {
@@ -311,7 +443,13 @@ if ($action === 'group_send') {
                 'sender_jersey'   => (int)($user['jersey_number'] ?? 10),
                 'sender_position' => $user['position'] ?? 'Player',
                 'message'         => $message,
+                'reply_to_id'     => $replyToId,
+                'reply_preview'   => $replyPreview,
+                'reply_sender'    => $replySender,
+                'reactions'       => new stdClass(),
+                'is_unsent'       => 0,
                 'created_at'      => $now,
+                'timestamp'       => strtotime($now),
                 'time'            => date('g:i A', strtotime($now)),
                 'date'            => date('M j, Y', strtotime($now)),
                 'is_me'           => true
@@ -386,10 +524,12 @@ if ($action === 'group_fetch') {
     $groupData['members'] = $members;
     $groupData['member_count'] = count($members);
 
+    touchUserSeen($conn, $userId);
+
     // Fetch messages
     if ($afterId > 0) {
         $stmtM = $conn->prepare("
-            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.created_at,
+            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.reply_to_id, m.reply_preview, m.reply_sender, m.reactions, m.is_unsent, m.created_at,
                    u.full_name AS sender_name, u.username AS sender_username, u.role AS sender_role,
                    u.avatar AS sender_avatar, u.profile_picture AS sender_picture,
                    u.jersey_number AS sender_jersey, u.position AS sender_position
@@ -401,7 +541,7 @@ if ($action === 'group_fetch') {
         $stmtM->bind_param("ii", $groupId, $afterId);
     } else {
         $stmtM = $conn->prepare("
-            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.created_at,
+            SELECT m.id, m.group_id, m.sender_id, m.message, m.media_url, m.media_type, m.reply_to_id, m.reply_preview, m.reply_sender, m.reactions, m.is_unsent, m.created_at,
                    u.full_name AS sender_name, u.username AS sender_username, u.role AS sender_role,
                    u.avatar AS sender_avatar, u.profile_picture AS sender_picture,
                    u.jersey_number AS sender_jersey, u.position AS sender_position
@@ -435,18 +575,61 @@ if ($action === 'group_fetch') {
             'message'         => $row['message'],
             'media_url'       => $row['media_url'] ?? null,
             'media_type'      => $row['media_type'] ?? null,
+            'reply_to_id'     => !empty($row['reply_to_id']) ? (int)$row['reply_to_id'] : null,
+            'reply_preview'   => $row['reply_preview'] ?? null,
+            'reply_sender'    => $row['reply_sender'] ?? null,
+            'reactions'       => decodeReactions($row['reactions'] ?? null),
+            'is_unsent'       => (int)($row['is_unsent'] ?? 0),
             'created_at'      => $row['created_at'],
+            'timestamp'       => $cTime,
             'time'            => date('g:i A', $cTime),
             'date'            => date('M j, Y', $cTime),
             'is_me'           => $isMe
         ];
     }
 
+    // Group typing names
+    $typingNames = [];
+    $stmtGT = $conn->prepare("
+        SELECT u.full_name
+        FROM chat_typing ct
+        JOIN users u ON ct.user_id = u.id
+        WHERE ct.target_type = 'group' AND ct.target_id = ? AND ct.user_id != ?
+          AND ct.updated_at >= DATE_SUB(NOW(), INTERVAL 5 SECOND)
+    ");
+    if ($stmtGT) {
+        $stmtGT->bind_param("ii", $groupId, $userId);
+        $stmtGT->execute();
+        $gtRes = $stmtGT->get_result();
+        while ($gt = $gtRes->fetch_assoc()) {
+            $first = explode(' ', trim((string)$gt['full_name']))[0];
+            if ($first !== '') $typingNames[] = $first;
+        }
+    }
+
+    $recentStates = [];
+    if ($afterId > 0) {
+        $stmtSt = $conn->prepare("SELECT id, reactions, is_unsent FROM chat_group_messages WHERE group_id = ? AND id <= ? ORDER BY id DESC LIMIT 60");
+        if ($stmtSt) {
+            $stmtSt->bind_param("ii", $groupId, $afterId);
+            $stmtSt->execute();
+            $stRes = $stmtSt->get_result();
+            while ($st = $stRes->fetch_assoc()) {
+                $recentStates[(int)$st['id']] = [
+                    'reactions' => decodeReactions($st['reactions'] ?? null),
+                    'is_unsent' => (int)($st['is_unsent'] ?? 0)
+                ];
+            }
+        }
+    }
+
     echo json_encode([
-        'success'  => true,
-        'group'    => $groupData,
-        'messages' => $messages,
-        'count'    => count($messages)
+        'success'       => true,
+        'group'         => $groupData,
+        'messages'      => $messages,
+        'count'         => count($messages),
+        'typing_names'  => $typingNames,
+        'recent_states' => empty($recentStates) ? new stdClass() : $recentStates
     ]);
     exit();
 }
@@ -753,6 +936,7 @@ if ($action === 'contacts') {
 // ACTION: UNREAD TOTAL COUNT
 // ─────────────────────────────────────────────
 if ($action === 'unread_count') {
+    touchUserSeen($conn, $userId);
     $stmtU = $conn->prepare("SELECT COUNT(*) as cnt FROM messages WHERE receiver_id = ? AND is_read = 0");
     $stmtU->bind_param("i", $userId);
     $stmtU->execute();
@@ -984,6 +1168,131 @@ if ($action === 'delete_group') {
     } else {
         echo json_encode(['success' => false, 'error' => 'Failed to delete group chat']);
     }
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: TYPING INDICATOR
+// ─────────────────────────────────────────────
+if ($action === 'typing') {
+    $targetType = ($_POST['target_type'] ?? 'dm') === 'group' ? 'group' : 'dm';
+    $targetId   = isset($_POST['target_id']) ? (int)$_POST['target_id'] : 0;
+    $isTyping   = isset($_POST['is_typing']) ? (bool)$_POST['is_typing'] : true;
+
+    if ($targetId <= 0) {
+        echo json_encode(['success' => false]);
+        exit();
+    }
+
+    if (!$isTyping) {
+        $del = $conn->prepare("DELETE FROM chat_typing WHERE user_id = ? AND target_type = ? AND target_id = ?");
+        if ($del) {
+            $del->bind_param("isi", $userId, $targetType, $targetId);
+            @$del->execute();
+        }
+    } else {
+        if ($conn instanceof PgMysqliCompat) {
+            $ins = $conn->prepare("INSERT INTO chat_typing (user_id, target_type, target_id, updated_at) VALUES (?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT (user_id, target_type, target_id) DO UPDATE SET updated_at = CURRENT_TIMESTAMP");
+        } else {
+            $ins = $conn->prepare("INSERT INTO chat_typing (user_id, target_type, target_id, updated_at) VALUES (?, ?, ?, NOW()) ON DUPLICATE KEY UPDATE updated_at = NOW()");
+        }
+        if ($ins) {
+            $ins->bind_param("isi", $userId, $targetType, $targetId);
+            @$ins->execute();
+        }
+    }
+    echo json_encode(['success' => true]);
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: REACT TO MESSAGE (TOGGLE EMOJI)
+// ─────────────────────────────────────────────
+if ($action === 'react') {
+    $targetType = ($_POST['target_type'] ?? 'dm') === 'group' ? 'group' : 'dm';
+    $messageId  = isset($_POST['message_id']) ? (int)$_POST['message_id'] : 0;
+    $emoji      = trim((string)($_POST['emoji'] ?? ''));
+
+    $allowedEmojis = ['👍', '❤️', '😂', '😮', '😢', '🙏'];
+    if ($messageId <= 0 || !in_array($emoji, $allowedEmojis, true)) {
+        echo json_encode(['success' => false, 'error' => 'Invalid reaction']);
+        exit();
+    }
+
+    $tbl = ($targetType === 'group') ? 'chat_group_messages' : 'messages';
+    $stmtGet = $conn->prepare("SELECT id, reactions, is_unsent FROM $tbl WHERE id = ? LIMIT 1");
+    $stmtGet->bind_param("i", $messageId);
+    $stmtGet->execute();
+    $row = $stmtGet->get_result()->fetch_assoc();
+    if (!$row || !empty($row['is_unsent'])) {
+        echo json_encode(['success' => false, 'error' => 'Message not available']);
+        exit();
+    }
+
+    $map = [];
+    if (!empty($row['reactions'])) {
+        $dec = json_decode($row['reactions'], true);
+        if (is_array($dec)) $map = $dec;
+    }
+
+    $hadThis = isset($map[$emoji]) && is_array($map[$emoji]) && in_array($userId, $map[$emoji], true);
+    foreach ($map as $em => $uids) {
+        if (!is_array($uids)) continue;
+        $filtered = array_values(array_filter($uids, function($id) use ($userId) { return (int)$id !== $userId; }));
+        if (empty($filtered)) {
+            unset($map[$em]);
+        } else {
+            $map[$em] = $filtered;
+        }
+    }
+    if (!$hadThis) {
+        $map[$emoji] = $map[$emoji] ?? [];
+        $map[$emoji][] = $userId;
+    }
+
+    $jsonOut = empty($map) ? null : json_encode($map, JSON_UNESCAPED_UNICODE);
+    $stmtUp = $conn->prepare("UPDATE $tbl SET reactions = ? WHERE id = ?");
+    $stmtUp->bind_param("si", $jsonOut, $messageId);
+    $stmtUp->execute();
+
+    echo json_encode([
+        'success'   => true,
+        'reactions' => empty($map) ? new stdClass() : $map
+    ]);
+    exit();
+}
+
+// ─────────────────────────────────────────────
+// ACTION: UNSEND MESSAGE (SENDER ONLY)
+// ─────────────────────────────────────────────
+if ($action === 'unsend') {
+    $targetType = ($_POST['target_type'] ?? 'dm') === 'group' ? 'group' : 'dm';
+    $messageId  = isset($_POST['message_id']) ? (int)$_POST['message_id'] : 0;
+    if ($messageId <= 0) {
+        echo json_encode(['success' => false, 'error' => 'Invalid message ID']);
+        exit();
+    }
+
+    $tbl = ($targetType === 'group') ? 'chat_group_messages' : 'messages';
+    $stmtChk = $conn->prepare("SELECT id, sender_id FROM $tbl WHERE id = ? LIMIT 1");
+    $stmtChk->bind_param("i", $messageId);
+    $stmtChk->execute();
+    $row = $stmtChk->get_result()->fetch_assoc();
+    if (!$row) {
+        echo json_encode(['success' => false, 'error' => 'Message not found']);
+        exit();
+    }
+    if ((int)$row['sender_id'] !== $userId) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'You can only unsend your own messages']);
+        exit();
+    }
+
+    $stmtUn = $conn->prepare("UPDATE $tbl SET is_unsent = 1, message = '', media_url = NULL, media_type = NULL, reactions = NULL WHERE id = ?");
+    $stmtUn->bind_param("i", $messageId);
+    $stmtUn->execute();
+
+    echo json_encode(['success' => true, 'message_id' => $messageId]);
     exit();
 }
 

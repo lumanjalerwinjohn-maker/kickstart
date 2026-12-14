@@ -145,3 +145,77 @@ HTML;
 
     return sendAcademyEmail($toEmail, $toName, $subject, $htmlBody, $textBody);
 }
+
+function sendLevelRequestNotificationEmail(
+    string $toEmail,
+    string $coachName,
+    string $playerName,
+    string $playerUsername,
+    string $targetTier,
+    string $playerNote = '',
+    string $reviewUrl = ''
+): array {
+    $safeCoach  = htmlspecialchars($coachName !== '' ? $coachName : 'Coach', ENT_QUOTES, 'UTF-8');
+    $safePlayer = htmlspecialchars($playerName !== '' ? $playerName : $playerUsername, ENT_QUOTES, 'UTF-8');
+    $safeUser   = htmlspecialchars($playerUsername, ENT_QUOTES, 'UTF-8');
+    $safeTier   = htmlspecialchars($targetTier, ENT_QUOTES, 'UTF-8');
+    $safeNote   = $playerNote !== '' ? nl2br(htmlspecialchars($playerNote, ENT_QUOTES, 'UTF-8')) : '';
+    $safeUrl    = htmlspecialchars($reviewUrl, ENT_QUOTES, 'UTF-8');
+
+    $subject = "New Next-Level Request: {$playerName} ({$targetTier})";
+
+    $noteBlock = $safeNote !== ''
+        ? "<div style=\"margin:16px 0;padding:12px 14px;background:rgba(255,255,255,0.05);border-left:3px solid #f3b233;border-radius:8px;font-size:13px;color:#e2d4dc;\"><strong>Player note:</strong><br>{$safeNote}</div>"
+        : '';
+
+    $ctaBlock = $safeUrl !== ''
+        ? "<div style=\"text-align:center;margin:24px 0;\"><a href=\"{$safeUrl}\" style=\"display:inline-block;padding:13px 28px;background:linear-gradient(135deg,#f3b233,#d99416);color:#1a060e;font-weight:800;font-size:14px;text-decoration:none;border-radius:999px;\">Review Request in Coach Portal</a></div>"
+        : '';
+
+    $htmlBody = <<<HTML
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#12050b;font-family:'Segoe UI',Arial,sans-serif;color:#f5eef2;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;background:#12050b;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="540" cellspacing="0" cellpadding="0" style="max-width:540px;width:100%;background:#1f0a14;border:1px solid rgba(243,178,51,0.35);border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="background:linear-gradient(135deg,#681333,#4a0d24);padding:24px 28px;border-bottom:2px solid #f3b233;">
+              <div style="font-size:20px;font-weight:800;color:#ffffff;letter-spacing:0.4px;">
+                Kickstart <span style="color:#f3b233;">Football Academy</span>
+              </div>
+              <div style="font-size:11px;font-weight:700;color:#2dd4bf;letter-spacing:1.4px;margin-top:4px;text-transform:uppercase;">
+                COACH NOTIFICATION
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px;">
+              <h2 style="margin:0 0 12px;font-size:20px;color:#ffffff;">Next Level Unlock Request</h2>
+              <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#e2d4dc;">
+                Hi <strong>{$safeCoach}</strong>,
+              </p>
+              <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#e2d4dc;">
+                <strong>{$safePlayer}</strong> (@{$safeUser}) has requested coach approval to unlock the <strong style="color:#f3b233;">{$safeTier}</strong> tier.
+              </p>
+              {$noteBlock}
+              {$ctaBlock}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+HTML;
+
+    $textBody = "Hi {$coachName},\n\n"
+        . "{$playerName} (@{$playerUsername}) has requested coach approval to unlock the {$targetTier} tier.\n"
+        . ($playerNote !== '' ? "Player note: {$playerNote}\n\n" : "\n")
+        . ($reviewUrl !== '' ? "Review request: {$reviewUrl}\n" : '');
+
+    return sendAcademyEmail($toEmail, $coachName, $subject, $htmlBody, $textBody);
+}
