@@ -617,6 +617,7 @@ include __DIR__ . '/sidebar.php';
                 <a href="lessons.php?category=Training&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Training') ? 'active' : '' ?>">⚽ Training</a>
                 <a href="lessons.php?category=Tutorial&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Tutorial') ? 'active' : '' ?>">🎯 Skill Tutorials</a>
                 <a href="lessons.php?category=DIY&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'DIY') ? 'active' : '' ?>">🔨 DIY &amp; At-Home</a>
+                <a href="lessons.php?category=Goalkeeper&difficulty=<?= urlencode($diffFilter) ?>" class="ftab <?= ($catFilter === 'Goalkeeper') ? 'active' : '' ?>">🧤 Goalkeeper</a>
             </div>
 
             <!-- Search Field -->
