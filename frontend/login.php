@@ -2169,7 +2169,7 @@ body.is-signup .divider-row {
                     </div>
                     <button type="submit" class="btn-primary-action" style="margin-bottom: 12px;">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                        Send Reset Link
+                        Send
                     </button>
                 </form>
 
