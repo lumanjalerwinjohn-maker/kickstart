@@ -94,7 +94,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['role'] = $uRole;
 
                 $defaultDest = ($uRole === 'admin') ? 'admin.php' : (($uRole === 'coach') ? 'coach.php' : 'index.php');
-                header('Location: ' . getSafeRedirectUrl($redirectParam, $defaultDest));
+                $safeDest = getSafeRedirectUrl($redirectParam, $defaultDest);
+                header('Location: loading.php?fast=1&msg=' . urlencode('Preparing your training') . '&redirect=' . urlencode($safeDest));
                 exit;
             }
 
@@ -267,13 +268,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 loginUser($newUser);
                 $_SESSION['role'] = $role;
 
-                if ($role === 'admin') {
-                    header('Location: admin.php');
-                } elseif ($role === 'coach') {
-                    header('Location: coach.php');
-                } else {
-                    header('Location: index.php');
-                }
+                $dest = ($role === 'admin') ? 'admin.php' : (($role === 'coach') ? 'coach.php' : 'index.php');
+                header('Location: loading.php?fast=1&msg=' . urlencode('Welcome to Kickstart') . '&redirect=' . urlencode($dest));
                 exit;
             }
         }
@@ -1530,8 +1526,70 @@ body.is-signup .bg-video {
 }
 
 /* =========================================================
-   COMPACT SIGN UP VIEW
+   NON-SCROLLABLE LOGIN VIEW & COMPACT SIGN UP VIEW
 ========================================================= */
+body:not(.is-signup) {
+    height: 100dvh;
+    overflow: hidden;
+}
+body:not(.is-signup) .page-container {
+    height: 100dvh;
+    padding: 8px 20px;
+    justify-content: center;
+}
+body:not(.is-signup) .brand-header-center {
+    margin-bottom: 8px;
+}
+body:not(.is-signup) .glass-card {
+    padding: 18px 24px;
+}
+body:not(.is-signup) .signin-card-header {
+    margin-bottom: 10px;
+}
+body:not(.is-signup) .signin-card-header h2 {
+    font-size: 24px;
+}
+body:not(.is-signup) .alert-box {
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+}
+body:not(.is-signup) .input-group {
+    margin-bottom: 8px;
+}
+body:not(.is-signup) .pill-input {
+    min-height: 44px;
+}
+body:not(.is-signup) .btn-primary-action {
+    min-height: 44px;
+}
+body:not(.is-signup) .divider-row {
+    margin: 9px 0;
+}
+body:not(.is-signup) .btn-google-pill {
+    min-height: 40px;
+    margin-bottom: 7px;
+}
+body:not(.is-signup) .btn-google-pill .g-circle {
+    width: 28px;
+    height: 28px;
+}
+body:not(.is-signup) .footer-switch-text {
+    margin-top: 8px;
+}
+body:not(.is-signup) .trust-strip {
+    margin-top: 10px;
+}
+@media (max-height: 620px) {
+    body:not(.is-signup) {
+        height: auto;
+        overflow-y: auto;
+    }
+    body:not(.is-signup) .page-container {
+        height: auto;
+    }
+}
+
 body.is-signup {
     overflow-y: auto;
 }
@@ -2548,7 +2606,8 @@ window.startKickstartOAuth = function (provider, mode, button) {
                 });
                 const data = await res.json();
                 if (data && data.success) {
-                    window.location.href = data.redirect || 'index.php';
+                    const dest = data.redirect || 'index.php';
+                    window.location.href = 'loading.php?fast=1&msg=' + encodeURIComponent('Entering the pitch') + '&redirect=' + encodeURIComponent(dest);
                 } else {
                     setBtnLoading(false);
                     window.alert((data && data.error) ? data.error : 'Google sign-in failed.');

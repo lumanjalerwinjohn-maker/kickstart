@@ -728,6 +728,106 @@ if ($currentUserId > 0 && isset($conn)) {
 
 <?php if (($activeNav ?? '') !== 'chat') { include __DIR__ . '/floating_chat.php'; } ?>
 
+<!-- Unique Kickstart Global Loading Overlay -->
+<style>
+.ks-global-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(ellipse at 50% 40%, rgba(104, 19, 51, 0.72), rgba(15, 5, 11, 0.96) 65%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+}
+.ks-global-loader.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.18s ease, visibility 0s;
+}
+.ks-gl-brand {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    color: #fff;
+    margin-bottom: 24px;
+    letter-spacing: -0.4px;
+}
+.ks-gl-pitch {
+    position: relative;
+    width: min(300px, 78vw);
+    height: 48px;
+    margin-bottom: 16px;
+}
+.ks-gl-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+}
+.ks-gl-fill {
+    height: 100%;
+    width: 45%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #f3b233, #2dd4bf);
+    animation: ksGlSweep 1.1s ease-in-out infinite;
+}
+.ks-gl-ball {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    animation: ksGlRoll 1.1s ease-in-out infinite alternate;
+}
+.ks-gl-text {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f3b233;
+    letter-spacing: 0.3px;
+}
+@keyframes ksGlSweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(260%); }
+}
+@keyframes ksGlRoll {
+    0% { transform: translateX(0) rotate(0deg); }
+    100% { transform: translateX(calc(min(300px, 78vw) - 34px)) rotate(360deg); }
+}
+</style>
+<div id="ksGlobalLoader" class="ks-global-loader" role="status" aria-live="polite" aria-hidden="true">
+    <div class="ks-gl-brand">Kick<span style="color:#f3b233;">start</span></div>
+    <div class="ks-gl-pitch" aria-hidden="true">
+        <div class="ks-gl-ball">
+            <svg viewBox="0 0 44 44" width="34" height="34">
+                <circle cx="22" cy="22" r="21" fill="#fff" stroke="#e5d9de" stroke-width="1"/>
+                <polygon points="22,12 31,18.5 27.5,29 16.5,29 13,18.5" fill="#250713"/>
+                <g stroke="#250713" stroke-width="1.5" stroke-linecap="round">
+                    <line x1="22" y1="12" x2="22" y2="3"/>
+                    <line x1="31" y1="18.5" x2="40" y2="15"/>
+                    <line x1="27.5" y1="29" x2="33" y2="38"/>
+                    <line x1="16.5" y1="29" x2="11" y2="38"/>
+                    <line x1="13" y1="18.5" x2="4" y2="15"/>
+                </g>
+            </svg>
+        </div>
+        <div class="ks-gl-line"><div class="ks-gl-fill"></div></div>
+    </div>
+    <div id="ksGlobalLoaderText" class="ks-gl-text">Loading...</div>
+</div>
+
 <!-- Core Standalone Kickstart JavaScript -->
 <script src="script.js"></script>
 <script>

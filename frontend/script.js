@@ -7,19 +7,56 @@
 
 'use strict';
 
-// Smooth page navigation transitions (zero white flicker)
+// Unique Kickstart Global Loader for navigation, buttons & forms
+window.ksShowLoader = function (label) {
+    const el = document.getElementById('ksGlobalLoader');
+    const txt = document.getElementById('ksGlobalLoaderText');
+    if (!el) return;
+    if (txt) txt.textContent = label || 'Loading...';
+    el.classList.add('active');
+    el.setAttribute('aria-hidden', 'false');
+    clearTimeout(window.__ksLoaderSafety);
+    window.__ksLoaderSafety = setTimeout(function () {
+        el.classList.remove('active');
+    }, 8000);
+};
+
+window.ksHideLoader = function () {
+    const el = document.getElementById('ksGlobalLoader');
+    if (!el) return;
+    el.classList.remove('active');
+    el.setAttribute('aria-hidden', 'true');
+};
+
 window.addEventListener('pageshow', function () {
     document.body.classList.remove('ks-page-leaving');
+    window.ksHideLoader();
 });
+
 document.addEventListener('click', function (e) {
-    const link = e.target.closest('a.nav-link');
-    if (!link || link.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.defaultPrevented) return;
+    const link = e.target.closest('a[href]');
+    if (!link || link.target === '_blank' || link.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (link.closest('#ksFloatChatBox, #ksNotifDrawer')) return;
     const href = link.getAttribute('href') || '';
-    if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+    if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) return;
     if (link.pathname === window.location.pathname && link.hash) return;
+    if (link.origin !== window.location.origin) return;
+
     e.preventDefault();
+    const isLogout = href.indexOf('logout.php') !== -1;
+    const label = isLogout ? 'Signing out of Kickstart...' : ('Loading ' + (link.textContent.trim().replace(/\s+/g, ' ').slice(0, 28) || 'page') + '...');
+    window.ksShowLoader(label);
     document.body.classList.add('ks-page-leaving');
-    setTimeout(function () { window.location.href = link.href; }, 120);
+    setTimeout(function () { window.location.href = link.href; }, 140);
+});
+
+document.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+    const form = e.target;
+    if (!form || form.closest('#ksFloatChatBox') || form.classList.contains('activity-proof-review-form')) return;
+    if (form.id === 'lessonProofForm' || form.id === 'drillProofForm') return;
+    window.ksShowLoader('Saving & updating...');
 });
 
 /* ─────────────────────────────────────────────────────────

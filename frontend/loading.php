@@ -12,7 +12,9 @@ if ($destination === '' || (preg_match('/^https?:\/\//i', $destination) && !preg
     $destination = $defaultDest;
 }
 
-$delay_ms = 2600;
+$customMsg = trim((string)($_GET['msg'] ?? 'Getting your training ready'));
+if ($customMsg === '') $customMsg = 'Getting your training ready';
+$delay_ms = isset($_GET['fast']) ? 1100 : 2600;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -174,7 +176,7 @@ $delay_ms = 2600;
             <div class="line"><div class="fill"></div></div>
         </div>
 
-        <p class="status" id="status">Getting your training ready</p>
+        <p class="status" id="status"><?= htmlspecialchars($customMsg, ENT_QUOTES, 'UTF-8') ?></p>
     </main>
 
     <script>

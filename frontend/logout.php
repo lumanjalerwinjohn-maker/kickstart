@@ -12,7 +12,8 @@ if (isset($_SESSION['user_id']) && isset($conn) && $conn) {
 }
 
 logoutUser();
-$redirectUrl = isset($_GET['timeout']) ? 'login.php?timeout=1' : 'login.php?msg=logged_out';
-header("Location: " . $redirectUrl);
+$finalLogin = isset($_GET['timeout']) ? 'login.php?timeout=1' : 'login.php?msg=logged_out';
+$msg = isset($_GET['timeout']) ? 'Session timed out' : 'Signing out of Kickstart';
+header("Location: loading.php?fast=1&msg=" . urlencode($msg) . "&redirect=" . urlencode($finalLogin));
 exit();
 
