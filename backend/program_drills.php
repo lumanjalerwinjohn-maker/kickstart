@@ -9,7 +9,7 @@ function ensureProgramDrills($conn): void
     if ($conn instanceof PgMysqliCompat) {
         @$conn->query("ALTER TABLE drills ALTER COLUMN reps TYPE VARCHAR(150)");
     }
-    $chk = @$conn->query("SELECT id FROM drills WHERE id = 201 AND video_id = 'XxKLHd1_oVs' LIMIT 1");
+    $chk = @$conn->query("SELECT id FROM drills WHERE id = 225 LIMIT 1");
     if ($chk && $chk->num_rows > 0) return;
 
     $programDrills = [
@@ -31,8 +31,14 @@ function ensureProgramDrills($conn): void
         // Role-Specific Programs
         [210, "GK Set-Position, Low Scoop & Distribution", "Goalkeeper", "Easy", "16 mins", "4 sets x 10 Low Scoops + 10 W-Catch Volleys", "1 Ball + Wall or Partner", "Exact Goalkeeper Program: Master ready stance on balls of feet, clean W-hand shape behind the ball, and fast accurate counter-attack throws.", "GK Key: Eyes level on contact, elbows tucked, and release within 2 seconds of securing the ball.", "PY1oJFuM5qU", "images/drill1.jpg"],
         [211, "GK Reaction Saves & Lateral Collapse Dives", "Goalkeeper", "Medium", "20 mins", "4 sets x 6 Low Dives + 6 High-Tip Saves", "1 Ball + Soft Grass/Turf", "Exact Goalkeeper Program: Sharpen explosive lateral push-off, attacking the ball at a 45-degree forward angle, and rapid recovery for second-phase shots.", "GK Key: Step with the near foot toward the ball first—never dive backwards behind the goal line.", "SuCDYA970zk", "images/drill2.jpg"],
-        [218, "GK 1v1 Shot-Stopping & Angle Closing", "Goalkeeper", "Hard", "22 mins", "4 sets x 6 1v1 Smothers + 6 Reflex Parries", "2 Cones (Goal) + 1 Ball", "Exact Goalkeeper Program: Sprint out to narrow the shooting angle, drop into a low spread-block barrier, and react cleanly to deflected close-range shots.", "GK Key: Set your feet just before the striker's plant foot lands; keep chest big and hands low-wide.", "SuCDYA970zk", "images/drill3.jpg"],
-        [219, "GK High Claims, Cross Command & Counter Kick", "Goalkeeper", "Very Hard", "24 mins", "4 sets x 8 High Claims + 8 Counter Launches", "1 Ball + Penalty Box Space", "Exact Goalkeeper Program: Command your penalty area on aerial crosses, attack the ball at its highest point with knee protection, and launch instant counterattacks.", "GK Key: Call 'KEEPER!' early and loudly, catch at peak jump height, and scan wide channels on landing.", "PY1oJFuM5qU", "images/drill1.jpg"],
+        [218, "GK 1v1 Shot-Stopping & Angle Closing", "Goalkeeper", "Hard", "22 mins", "4 sets x 6 1v1 Smothers + 6 Reflex Parries", "2 Cones (Goal) + 1 Ball", "Exact Goalkeeper Program: Sprint out to narrow the shooting angle, drop into a low spread-block barrier, and react cleanly to deflected close-range shots.", "GK Key: Set your feet just before the striker's plant foot lands; keep chest big and hands low-wide.", "TviVDUBTQVU", "images/drill3.jpg"],
+        [219, "GK High Claims, Cross Command & Counter Kick", "Goalkeeper", "Very Hard", "24 mins", "4 sets x 8 High Claims + 8 Counter Launches", "1 Ball + Penalty Box Space", "Exact Goalkeeper Program: Command your penalty area on aerial crosses, attack the ball at its highest point with knee protection, and launch instant counterattacks.", "GK Key: Call 'KEEPER!' early and loudly, catch at peak jump height, and scan wide channels on landing.", "HpUskyktYbQ", "images/drill1.jpg"],
+        [220, "GK Footwork, Cross-Step & Angle Recovery", "Goalkeeper", "Easy", "15 mins", "4 sets x 8 Side-Shuffles + 8 Cross-Step Saves", "4 Cones + 1 Ball", "Exact Goalkeeper Program: Master rapid lateral shuffles, crossover steps across the goal line, and balanced set-positions before every strike.", "GK Key: Stay light on the balls of your feet and plant both feet still at the moment the striker kicks.", "kdyg5mVHmnc", "images/drill2.jpg"],
+        [221, "GK Speed Ladder, Quick-Set & Reflex Saves", "Goalkeeper", "Medium", "18 mins", "4 sets x 6 Ladder Bursts + 6 Reflex Catches", "Cones/Ladder + 1 Ball + Wall", "Exact Goalkeeper Program: Combine explosive footwork speed with split-second close-range reaction saves off wall rebounds or partner volleys.", "GK Key: Keep hands at chest-hip height ready to react up or down without dropping your elbows.", "TviVDUBTQVU", "images/drill3.jpg"],
+        [222, "GK Complete Distribution: Roll, Throw & Goal Kick", "Goalkeeper", "Easy", "18 mins", "4 sets x 8 Bowls + 8 Overarm Throws + 6 Kicks", "3 Cones (Target Zones) + 1 Ball", "Exact Goalkeeper Program: Build calm, accurate distribution from the back using underarm rolls, javelin throws, and crisp driven goal kicks.", "GK Key: Scan teammates before securing the ball; follow through smoothly toward your target cone.", "Y_Oll67U9IQ", "images/drill1.jpg"],
+        [223, "GK Side-Volley & Counter-Attack Ping", "Goalkeeper", "Medium", "20 mins", "4 sets x 8 Low Side-Volleys + 6 Half-Volleys", "2 Target Cones (30m+) + 1 Ball", "Exact Goalkeeper Program: Turn saves into instant counterattacks with flat, piercing side-volleys and clean half-volleys to wide wingers.", "GK Key: Drop the ball from hip height (never toss it high), turn side-on, and lock your kicking ankle.", "dzQNmyddveI", "images/drill2.jpg"],
+        [224, "GK Aerial Crosses, Punching & Box Command", "Goalkeeper", "Hard", "22 mins", "4 sets x 8 In-Swing Claims + 6 Clear Punches", "2 Cones (6-Yard Box) + 1 Ball", "Exact Goalkeeper Program: Attack in-swinging and out-swinging crosses on an upward arc, driving off your inside leg with your outside knee raised for protection.", "GK Key: Commit 100% once you call 'KEEPER!' and punch high and wide outside the penalty box when crowded.", "HpUskyktYbQ", "images/drill3.jpg"],
+        [225, "GK Sweeper-Keeper Positioning & Double-Save Chaos", "Goalkeeper", "Very Hard", "24 mins", "4 sets x 5 Through-Ball Sweeps + Double Saves", "4 Cones + 1 Ball + Partner/Wall", "Exact Goalkeeper Program: Read passes behind the high defensive line, clear first-time as a sweeper-keeper, and recover immediately for second-ball saves.", "GK Key: Hold a proactive starting position at the edge of your box and react instantly to body shape cues.", "TviVDUBTQVU", "images/drill1.jpg"],
 
         [212, "Defender 1v1 Jockeying & Weak-Foot Clearance", "Defender", "Easy", "16 mins", "4 sets x 8 Jockey Shuffles + 8 Clearances", "4 Cones + 1 Ball", "Exact Defender Program: Perfect low side-on jockeying posture to delay attackers, force them onto their weak foot, and clear cleanly with both feet.", "Defender Key: Keep 1.5m cushion, stay on your toes, and never cross your feet while backpedaling.", "V1s4G0v5K0Q", "images/drill1.jpg"],
         [213, "Defender Recovery Sprint & Diagonal Switch", "Defender", "Medium", "20 mins", "4 sets x 6 Recovery Sprints + 8 Switches", "4 Cones + 1 Ball", "Exact Defender Program: Train defensive line transitions from high press to recovery sprint, followed by composed 25m+ diagonal switches out of pressure.", "Defender Key: Drop hips sharply on the turn and scan over your shoulder every 3 strides.", "S0STHSOPPSM", "images/drill2.jpg"],
@@ -65,7 +71,7 @@ function ensureProgramDrills($conn): void
 function ensureProgramLessons($conn): void
 {
     if (!$conn) return;
-    $chk = @$conn->query("SELECT id FROM lessons WHERE id = 105 LIMIT 1");
+    $chk = @$conn->query("SELECT id FROM lessons WHERE id = 109 LIMIT 1");
     if ($chk && $chk->num_rows > 0) return;
 
     $gkLessons = [
@@ -74,6 +80,10 @@ function ensureProgramLessons($conn): void
         [103, "Football Stamina & Match Endurance Guide", "Endurance", "Easy", "Follow along with football-specific stamina and aerobic conditioning drills to last all 90 minutes at peak intensity.", "XxKLHd1_oVs"],
         [104, "Leg Strengthening for Speed & Shooting Power", "Leg Strengthening", "Medium", "Footballer lower-body strength and plyometric workout to build explosive sprint acceleration, balance, and shot power.", "HHVF4K2aFTA"],
         [105, "10-Minute Core Strengthening for Footballers", "Core Strengthening", "Easy", "Follow-along core stability and rotational strength routine designed to improve balance, shielding, and injury prevention.", "Jc75w4ksvLg"],
+        [106, "Goalkeeper Footwork & Box Positioning Drills", "Goalkeeper", "Easy", "5 essential goalkeeper footwork drills covering side-shuffles, crossover steps, and fast angle adjustments.", "kdyg5mVHmnc"],
+        [107, "Goalkeeper Speed & Reaction Reflex Training", "Goalkeeper", "Medium", "Sharpen explosive foot speed, quick-set timing, and close-range shot-stopping reflexes with pro goalkeeper drills.", "TviVDUBTQVU"],
+        [108, "Complete Goalkeeper Distribution & Side-Volley", "Goalkeeper", "Medium", "Master accurate underarm bowls, overarm throws, goal kicks, and low counter-attacking side-volleys.", "Y_Oll67U9IQ"],
+        [109, "Catching Crosses & High Claims Like a Pro", "Goalkeeper", "Hard", "Learn how to judge ball flight, attack crosses at peak height, protect your space with your knee, and command your box.", "HpUskyktYbQ"],
     ];
     foreach ($gkLessons as $gl) {
         $chkL = @$conn->query("SELECT id FROM lessons WHERE id = {$gl[0]} LIMIT 1");
