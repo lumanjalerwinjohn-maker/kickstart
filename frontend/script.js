@@ -7,6 +7,11 @@
 
 'use strict';
 
+// Hide .php extension from the visible browser URL bar
+if (window.history && window.history.replaceState && /\.php$/i.test(window.location.pathname)) {
+    window.history.replaceState(null, '', window.location.pathname.replace(/\.php$/i, '') + window.location.search + window.location.hash);
+}
+
 // Unique Kickstart Global Loader for navigation, buttons & forms
 window.ksShowLoader = function (label) {
     const el = document.getElementById('ksGlobalLoader');

@@ -17,6 +17,19 @@
     # Route root request / to frontend/index.php
     RewriteRule ^$ frontend/index.php [L]
 
+    # Route extensionless frontend pages (e.g. /login, /frontend/login -> frontend/login.php)
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/frontend/$1.php -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/kickstart/frontend/$1.php -f
+    RewriteRule ^([^./]+)$ frontend/$1.php [L,QSA]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{DOCUMENT_ROOT}/frontend/$1.php -f [OR]
+    RewriteCond %{DOCUMENT_ROOT}/kickstart/frontend/$1.php -f
+    RewriteRule ^frontend/([^./]+)$ frontend/$1.php [L,QSA]
+
     # Route frontend pages requested at root level to frontend/
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d

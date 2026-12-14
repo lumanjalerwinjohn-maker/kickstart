@@ -45,12 +45,6 @@ if (isset($_SESSION['user_id'])) {
     exit;
 }
 
-if (($_GET['msg'] ?? '') === 'offline') {
-    $error = 'Connection lost. Please log in again.';
-} elseif (($_GET['timeout'] ?? '') === '1') {
-    $error = 'You were away from the browser for 1 minute or more. Please log in again.';
-}
-
 /* =========================================================
    LOGIN AND REGISTRATION PROCESSING
 ========================================================= */
@@ -2716,6 +2710,12 @@ window.startKickstartOAuth = function (provider, mode, button) {
     togglePlayerBmi();
     updateBmiPreview();
 })();
+</script>
+<script>
+// Hide .php extension in browser URL bar cleanly
+if (window.history && window.history.replaceState && /\.php$/i.test(window.location.pathname)) {
+    window.history.replaceState(null, '', window.location.pathname.replace(/\.php$/i, '') + window.location.search + window.location.hash);
+}
 </script>
 <style>
 .bmi-signup-group {

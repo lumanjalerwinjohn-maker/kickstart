@@ -9,7 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Enable Apache mod_rewrite, allow .htaccess overrides, and expose container env vars to PHP
 RUN a2enmod rewrite headers \
     && sed -i 's/AllowOverride None/AllowOverride All/g' /etc/apache2/apache2.conf \
-    && printf "variables_order = \"EGPCS\"\nupload_max_filesize = 40M\npost_max_size = 45M\nmax_file_uploads = 5\n" > /usr/local/etc/php/conf.d/env.ini
+    && printf "variables_order = \"EGPCS\"\nexpose_php = Off\nupload_max_filesize = 40M\npost_max_size = 45M\nmax_file_uploads = 5\n" > /usr/local/etc/php/conf.d/env.ini
 
 # Copy application files
 WORKDIR /var/www/html
